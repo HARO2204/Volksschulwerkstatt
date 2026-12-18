@@ -1357,6 +1357,73 @@ T({id:'d-diktat',fach:'D',stufen:[1,2,3,4],t:'Diktat-Woche',quer:true,info:'Woch
   const dw=st.querySelector('.dw'),show=v=>{dw.innerHTML=v?esc(W[i]||''):'<span style="color:var(--muted);font-size:.5em">Was war das für ein Wort? Schreibe es auf.</span>';st.querySelector('.dn').textContent=W.length?`Wort ${i+1} von ${W.length}`:'Gib im Arbeitsblatt Lernwörter ein.'};
   act(st,{blitz(){clearTimers();show(true);TIMERS.push(setTimeout(()=>show(false),2000))},zeig(){clearTimers();show(true)},weiter(){clearTimers();i=(i+1)%Math.max(1,W.length);show(true)},
    alle(){clearTimers();dw.innerHTML=`<div style="font-size:.55em;display:flex;flex-wrap:wrap;gap:.4em 1.2em;justify-content:center">${W.map(esc).join('<span style="color:var(--muted)">·</span>')}</div>`}});show(true)}});
+// ===== LERNWÖRTER ÜBEN =====
+function dWords(){let txt=null;for(const k of [S.stufe,1,2,3,4]){const v=S.opts['d-diktat@'+k];if(v&&v.txt!=null){txt=v.txt;break}}
+  if(txt==null){try{txt=localStorage.getItem('vsw-d-diktat-txt')}catch(e){}}
+  if(txt==null)txt=TOPICS.find(t=>t.id==='d-diktat').opts.find(x=>x.id==='txt').d;return dLines(txt)}
+const LWART=/^(der|die|das|ein|eine|den|dem)\s+/i;
+function lwParse(e){const m=e.match(LWART),art=m?m[1]:'',raw=m?e.slice(m[0].length).trim():e.trim();
+  const sy=raw.includes('-')?raw.split('-'):lwSilben(raw);return {e:e.replace(/-/g,''),art,w:raw.replace(/-/g,''),sy}}
+function lwSilben(w){const V='aeiouäöüyAEIOUÄÖÜY',lw=w.toLowerCase(),U=[];let i=0;
+  while(i<lw.length){const r=lw.slice(i);let m=r.match(/^(sch|ch|ck|ph|qu)/)||r.match(/^(ie|ei|ai|au|eu|äu|aa|ee|oo)/);
+   const len=m?m[1].length:1,v=V.includes(r[0])&&!(m&&/^(sch|ch|ck|ph|qu)/.test(m[1]));U.push({t:w.slice(i,i+len),v});i+=len}
+  const nuc=U.map((u,k)=>u.v?k:-1).filter(k=>k>=0);if(nuc.length<2)return [w];
+  const cuts=[];for(let a=0;a<nuc.length-1;a++){const c=nuc[a+1]-nuc[a]-1;cuts.push(c<=1?nuc[a]+1:nuc[a+1]-1)}
+  const out=[];let st=0;cuts.forEach(c=>{out.push(U.slice(st,c).map(u=>u.t).join(''));st=c});out.push(U.slice(st).map(u=>u.t).join(''));return out}
+const lwUp=w=>w.replace(/ß/g,'ẞ').toUpperCase().replace(/ẞ/g,'ß');
+function lwList(o,s,max){const W=(o.quelle==='e'?dLines(o.txt):dWords()).slice(0,10).map(lwParse);return W.slice(0,Math.min(max,W.length))}
+function lwSuchsel(W,C,Rr){const G=Array.from({length:Rr},()=>Array(C).fill('')),pos=[];
+  for(const p of shuffle(W).sort((a,b)=>b.w.length-a.w.length)){const w=lwUp(p.w);let ok=false;
+   for(let t=0;t<600&&!ok;t++){const len=w.length,dir=Rr<len?0:C<len?1:(rng()<.55?0:1);if((dir?Rr:C)<len)break;
+    const r=dir?R(0,Rr-len):R(0,Rr-1),c=dir?R(0,C-1):R(0,C-len);let fit=true;
+    for(let k=0;k<len;k++){const ch=G[r+(dir?k:0)][c+(dir?0:k)];if(ch&&ch!==w[k]){fit=false;break}}
+    if(fit){for(let k=0;k<len;k++){G[r+(dir?k:0)][c+(dir?0:k)]=w[k];pos.push((r+(dir?k:0))*C+c+(dir?0:k))}ok=true;p.in=true}}}
+  const AB='ABCDEFGHIJKLMNOPRSTUWZ';for(const row of G)for(let k=0;k<C;k++)if(!row[k])row[k]=pick([...AB]);return {G,pos:new Set(pos)}}
+T({id:'d-lernw',fach:'D',stufen:[1,2,3,4],t:'Lernwörter üben',info:'Übungsblätter aus den Lernwörtern der Diktat-Woche: Buchstabensalat, Lückenwörter, Silben, Wörterschlange, Suchsel, ABC und Dosendiktat. Die Wörter kommen automatisch aus der Diktat-Woche.',
+ opts:[opt('art','Übung',[['salat','Buchstabensalat'],['luecke','Lückenwörter'],['silben','Silben schwingen'],['schlange','Wörterschlange'],['such','Suchsel (Wörter suchen)'],['abc','Nach dem ABC ordnen'],['dose','Dosendiktat-Streifen']],'salat'),
+  {...opt('lv','Lücken',[['v','Selbstlaute fehlen'],['b','jeder zweite Buchstabe fehlt']],'v'),when:['luecke']},
+  {...opt('liste','Wörterliste',[['j','unter dem Suchsel zeigen'],['n','nicht zeigen']],'j'),when:['such']},
+  opt('quelle','Wörter',[['d','aus der Diktat-Woche'],['e','eigene Wörter']],'d'),
+  {...opt('txt','Eigene Wörter (ein Wort pro Zeile, Silben mit - trennen, z. B. Ja-cke)',[],'die Jacke\ndie Katze\ndie Biene'),type:'text',rows:5,when:['e'],whenKey:'quelle'}],
+ blatt(o,s,k){const fs=k<=1?3.3:3.1,max=o.art==='such'?sz(s,10,6,4):o.art==='dose'?sz(s,10,6,4):sz(s,10,5,3),W=lwList(o,s,max);
+  const leer=!W.length,hint=leer?'Es sind noch keine Lernwörter eingetragen. Trage sie bei „Diktat-Woche“ ein oder wähle „eigene Wörter“.':'';
+  const lin=n=>Array(n).fill(`<div>${lineatur('','')}</div>`).join(''),artTxt=p=>p.art?`${p.art} `:'';
+  if(o.art==='salat'){const cols=s>0.4?2:3,ml=Math.max(4,...W.map(p=>p.w.length+(p.art?2:0))),ts=Math.min(4.4,(88/cols-4)/ml/1.32),wl=()=>s>0.9?lineatur('',''):`<div style="height:${sz(s,7,6,5.5)}cqw;border-bottom:.22cqw solid #8b94a8"></div>`;
+   return {title:'Buchstabensalat',anw:'Die Buchstaben sind durcheinander. Schreibe das Lernwort richtig auf.',hinweis:hint,
+    html:`<div class="g" style="grid-template-columns:repeat(${cols},1fr);gap:${sz(s,2.2,1.6,1.2)}cqw 4cqw">${W.map(p=>{let m=[...p.w];for(let t=0;t<9&&m.join('')===p.w;t++)m=shuffle([...p.w]);
+     return `<div><div style="display:flex;flex-wrap:wrap;gap:.7cqw;align-items:center;font-size:${fs*.85}cqw">${p.art?`<span style="margin-right:.8cqw;color:#5a6378">${p.art}</span>`:''}${m.map(c=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:${ts.toFixed(2)}cqw;height:${ts.toFixed(2)}cqw;font-size:${Math.min(fs*.85,ts*.62).toFixed(2)}cqw;border:.25cqw solid #2f5fd0;border-radius:.8cqw;background:#eef3fb;font-weight:700">${esc(c)}</span>`).join('')}<span class="sol" style="margin-left:1.4cqw">${esc(p.e)}</span></div>${wl()}</div>`}).join('')}</div>`}}
+  if(o.art==='luecke'){const V=/[aeiouäöü]/i;
+   return {title:'Lückenwörter',anw:o.lv==='v'?'Welche Selbstlaute fehlen? Ergänze die Lernwörter.':'Ergänze die fehlenden Buchstaben.',hinweis:hint,
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:3},1fr);gap:${sz(s,4,3,2.4)}cqw 4cqw;font-size:${fs*1.05}cqw">${W.map(p=>`<div style="white-space:nowrap">${p.art?`<span style="color:#5a6378">${p.art} </span>`:''}${[...p.w].map((c,i)=>(o.lv==='v'?V.test(c):i%2===1)?`<span style="display:inline-block;min-width:1.4em;border-bottom:.25cqw solid #1d2433;text-align:center;margin:0 .08em"><span class="sol">${esc(c)}</span></span>`:`<b>${esc(c)}</b>`).join('')}</div>`).join('')}</div>
+     ${s>0.9?`<div class="ws-sub">Schreibe drei Lernwörter ab.</div>${lin(3)}`:''}`}}
+  if(o.art==='silben'){
+   return {title:'Silben schwingen',anw:'Sprich das Lernwort und schwinge die Silben. Zeichne die Silbenbögen und kreuze an, wie viele Silben es hat.',hinweis:hint+(W.length?(hint?' ':'')+'Die Silben werden automatisch getrennt. Falls eine Trennung nicht stimmt, trage das Wort bei den eigenen Wörtern mit Bindestrich ein (z. B. Ja-cke).':''),
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,1.6,1.2,.8)}cqw">${W.map(p=>`<div style="display:flex;align-items:center;gap:3cqw;border-bottom:.2cqw solid #e1e6ef;padding-bottom:${sz(s,1.4,1,.6)}cqw"><div style="flex:1;font-size:${fs*1.15}cqw;letter-spacing:.05em;padding-bottom:.6em">${p.art?`<span style="color:#5a6378">${p.art} </span>`:''}${p.sy.map(x=>`<span class="syl">${esc(x)}</span>`).join('')}</div><div class="tick">${[1,2,3,4].map(n=>`<span class="${n===p.sy.length?'y':''}">${n}</span>`).join('')}</div></div>`).join('')}</div>`}}
+  if(o.art==='schlange'){const per=s>0.4?5:W.length,gr=[];for(let i=0;i<W.length;i+=per)gr.push(W.slice(i,i+per));
+   return {title:'Wörterschlange',anw:'Finde die Lernwörter in der Schlange. Ziehe Trennstriche und schreibe die Wörter auf.',hinweis:hint,
+    html:gr.map(g=>`<div class="snake">${g.map(p=>lwUp(p.w)).join('<span class="sep"></span>')}</div><div class="sol" style="font-size:2.4cqw">${g.map(p=>esc(p.e)).join(', ')}</div>${lin(s>0.9?(gr.length>1?2:3):s>0.4?2:1)}`).join('')}}
+  if(o.art==='such'){const C=s>0.9?12:s>0.4?12:14,Rr=s>0.9?11:s>0.4?6:4,{G,pos}=lwSuchsel(W,C,Rr),miss=W.filter(p=>!p.in);const cw=s>0.9?6.2:s>0.4?5.2:4.4;
+   return {title:'Lernwörter-Suchsel',anw:'Finde die Lernwörter. Sie stehen von links nach rechts oder von oben nach unten. Kreise sie ein.',
+    hinweis:[hint,miss.length?`Diese Wörter passen nicht ins Suchsel: ${miss.map(p=>p.w).join(', ')}. Wähle ein größeres Format oder kürzere Wörter.`:''].filter(Boolean).join(' '),
+    html:`<div style="display:grid;grid-template-columns:repeat(${C},${cw}cqw);justify-content:center;border:.3cqw solid #1d2433;width:max-content;margin:0 auto">${G.flat().map((ch,i)=>`<div style="position:relative;width:${cw}cqw;height:${cw}cqw;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${cw*.55}cqw;border:.1cqw solid #c7cfdd">${pos.has(i)?`<span class="sol" style="position:absolute;inset:8%;background:#ffe08a;border-radius:.6cqw;z-index:0"></span>`:''}<span style="position:relative">${esc(ch)}</span></div>`).join('')}</div>
+     ${o.liste!=='n'?`<div class="wbank" style="margin-top:2cqw;font-size:${fs*.85}cqw">${W.filter(p=>p.in).map(p=>`<span>☐ ${esc(p.w)}</span>`).join('')}</div>`:''}`}}
+  if(o.art==='abc'){const sorted=[...W].sort((a,b)=>a.w.localeCompare(b.w,'de')),mix=shuffle(W);
+   return {title:'Nach dem ABC ordnen',anw:'Ordne die Lernwörter nach dem ABC. Schreibe die Nummern in die Kästchen. Schreibe die Wörter dann der Reihe nach auf.',hinweis:hint,
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:3},1fr);gap:${sz(s,2.4,1.8,1.2)}cqw 4cqw;font-size:${fs}cqw">${mix.map(p=>`<div style="display:flex;align-items:center;gap:1.6cqw"><span class="bx"><span class="sol">${sorted.indexOf(p)+1}</span></span>${esc(p.e)}</div>`).join('')}</div>
+     ${s>0.4?`<div class="ws-sub">Schreibe die Wörter nach dem ABC auf.</div>${lin(s>0.9?Math.min(6,Math.ceil(W.length/2)+1):2)}`:''}`}}
+  return {title:'Dosendiktat',anw:'Schneide die Streifen aus. Lies ein Wort, merke es dir und wirf den Streifen in die Dose. Schreibe das Wort auswendig auf. Vergleiche am Ende.',hinweis:hint,
+   html:`<div class="g" style="grid-template-columns:1fr 1fr;gap:0">${W.map((p,i)=>`<div style="border:.25cqw dashed #8b94a8;margin:-.125cqw;padding:${sz(s,2,1.6,1.1)}cqw 2cqw;display:flex;align-items:center;gap:1.6cqw;min-width:0"><span style="font-size:2.2cqw;color:#8b94a8">✂</span><span style="font-size:${fs*1.1}cqw;font-weight:700;white-space:nowrap">${esc(p.e)}</span><span style="margin-left:auto;font-size:2cqw;color:#8b94a8">${i+1}</span></div>`).join('')}</div>
+    ${s>0.9?`<div class="ws-sub">Hier schreibst du die Wörter auf.</div>${lin(Math.min(4,W.length))}`:''}`}},
+ tafel(st){let W=dWords().map(lwParse),i=0,built=[],m=[];
+  st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="neu">Nächstes Wort</button><button class="btn" data-a="zur">Zurück</button><button class="btn" data-a="loes">Lösung</button><span class="hint">Tippe die Buchstaben in der richtigen Reihenfolge an.</span></div><div class="canvas col"><div class="lwz" style="font-size:3em;font-weight:800;min-height:1.4em;letter-spacing:.06em"></div><div class="lwb" style="display:flex;flex-wrap:wrap;gap:.4em;justify-content:center"></div><div class="qfb"></div></div>`;
+  const draw=()=>{const p=W[i];if(!p){st.querySelector('.lwz').textContent='';st.querySelector('.qfb').textContent='Trage bei „Diktat-Woche“ Lernwörter ein.';return}
+   st.querySelector('.lwz').innerHTML=(p.art?`<span style="color:var(--muted)">${p.art} </span>`:'')+(built.map(j=>esc(m[j])).join('')||'<span style="color:var(--muted)">…</span>');
+   st.querySelector('.lwb').innerHTML=m.map((c,j)=>`<button class="btn" data-j="${j}" style="font-size:2em!important;min-width:1.8em;${built.includes(j)?'opacity:.25':''}" ${built.includes(j)?'disabled':''}>${esc(c)}</button>`).join('');
+   const w=built.map(j=>m[j]).join('');st.querySelector('.qfb').textContent=w.length===p.w.length?(w===p.w?'Super, richtig!':'Noch nicht ganz – tippe „Zurück“.'):''};
+  const neu=()=>{if(!W.length){draw();return}i=(i+1)%W.length;built=[];m=[...W[i].w];for(let t=0;t<9&&m.join('')===W[i].w;t++)m=shuffle([...W[i].w]);draw()};
+  on(st,'click','[data-j]',b=>{built.push(+b.dataset.j);draw()});
+  act(st,{neu,zur(){built.pop();draw()},loes(){const p=W[i];built=[];const used=new Set();[...p.w].forEach(c=>{const j=m.findIndex((x,q)=>x===c&&!used.has(q));used.add(j);built.push(j)});draw()}});
+  i=-1;neu()}});
 T({id:'d-eigen',fach:'D',stufen:[1,2,3,4],t:'Eigene Sätze',info:'Schreib deine eigenen Sätze oder Wörter – das Blatt macht daraus eine Abschreib- und Nachspurvorlage in Schreibschrift oder Druckschrift.',
  opts:[opt('modus','So gestaltest du das Blatt',[['frei','direkt in die Zeilen schreiben'],['auto','Sätze im Textfeld eingeben (automatisch)']],'frei'),
   {...opt('txt','Deine Sätze oder Wörter (eine Zeile pro Satz)',[],'Heute scheint die Sonne.\nWir gehen in den Garten.\nMein Hund heißt Bello.'),type:'text',rows:4,when:['auto'],whenKey:'modus'},
@@ -1919,10 +1986,10 @@ T({id:'s-stab',fach:'S',stufen:[1,2,3,4],t:'Stabschrecken',info:'Die Stabschreck
   {...opt('hilfe','Hilfe',[['j','mit Wörterkasten'],['t','mit Lesetext'],['n','ohne Hilfe']],'j'),when:['st','kt']},
   {...opt('merk','Merkkasten',[['u','Insekten (unten)'],['n','ohne']],'u'),when:['st','kt']}],def:{1:{hilfe:'j'},3:{hilfe:'t'},4:{hilfe:'t'}},
  blatt(o,s,k){const fs=k<=1?3.1:2.9,merk=o.merk!=='n'&&s>0.9&&!(o.art==='st'&&o.hilfe==='t');
-  if(o.art==='st'){const txt=o.hilfe==='t',rows=s>0.9?STF:s>0.4?STF.slice(0,txt?3:4):STF.slice(0,2),wb=o.hilfe==='j';
+  if(o.art==='st'){const txt=o.hilfe==='t'&&s>0.4,rows=s>0.9?STF:s>0.4?STF.slice(0,txt?3:4):STF.slice(0,2),wb=o.hilfe==='j'||(o.hilfe==='t'&&!txt);
    const lese=txt?`<div style="border:.25cqw solid #c7cfdd;border-radius:1.4cqw;padding:1.4cqw 2cqw;font-size:${fs*.92}cqw;line-height:1.5;background:#fbfcfe">${rows.map(r=>r[2]).join(' ')}</div>`:'';
    const bank=wb?`<div class="wbank" style="font-size:2.3cqw">${shuffle(rows.map(r=>r[1])).map(x=>`<span>${x}</span>`).join('')}</div>`:'';
-   return {title:'Steckbrief: Stabschrecke',anw:txt?'Lies den Text. Fülle dann den Steckbrief aus.':wb?'Fülle den Steckbrief aus. Die Wörter im Kasten helfen dir.':'Was weißt du über die Stabschrecke? Fülle den Steckbrief aus.',
+   return {hinweis:o.hilfe==='t'&&!txt?'Für den Lesetext ist ⅓ A4 zu klein. Hier steht stattdessen ein Wörterkasten.':'',title:'Steckbrief: Stabschrecke',anw:txt?'Lies den Text. Fülle dann den Steckbrief aus.':wb?'Fülle den Steckbrief aus. Die Wörter im Kasten helfen dir.':'Was weißt du über die Stabschrecke? Fülle den Steckbrief aus.',
     html:`<div style="display:flex;gap:3cqw;align-items:center"><div style="flex:none;width:${txt?sz(s,32,26,22):sz(s,44,34,26)}cqw;border:.3cqw solid #2f9a5b;border-radius:2cqw;background:#f1faf4;padding:1cqw">${stImg('100%')}</div>
      <div style="flex:1;font-size:${fs}cqw"><b>Name:</b><div style="border-bottom:.22cqw solid #8b94a8;min-height:5cqw;display:flex;align-items:flex-end"><span style="font-size:1.1em;font-weight:700">die Stabschrecke</span></div></div></div>
      ${lese}${bank}<div style="display:flex;flex-direction:column;gap:${sz(s,2,1.4,1)}cqw;font-size:${fs}cqw">${rows.map(([l,v])=>`<div><b>${l}:</b><div style="border-bottom:.22cqw solid #8b94a8;min-height:${txt?4.4:5.2}cqw;display:flex;align-items:flex-end">${sol(v)}</div></div>`).join('')}</div>${merk?stMerk():''}`}}
