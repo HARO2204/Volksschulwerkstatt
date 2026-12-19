@@ -17,3 +17,7 @@ Jedes Blatt passt auf eine A4-Seite, auf Wunsch auch ½ oder ⅓ A4 (mehrfach au
 ## Schreibschrift
 
 Die Online-Version verwendet eine nachgezeichnete Ersatz-Schreibschrift. Wer eine Schriftdatei der österreichischen Schulschrift besitzt, kann sie bei den Schreibschrift-Themen mit **„Schulschrift laden“** einbinden. Die Schrift wird nur im eigenen Browser gespeichert und nicht hochgeladen.
+
+## Design der Arbeitsblätter
+
+Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, breites Band, Ecken – in der Farbe des Fachs), ein Aufgabenkasten um Arbeitsauftrag und Aufgaben sowie Lochmarken für den Locher (nur A4 ganz, mit freiem Heftrand) einschalten. Die Auswahl bleibt im Browser gespeichert.
