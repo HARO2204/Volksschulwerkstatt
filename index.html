@@ -1,13 +1,5 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Druckbare Arbeitsblätter für die Volksschule (Österreich): Mathematik, Deutsch, Sachunterricht, Schreibschrift und Vorlagen.">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
-<title>Volksschul-Werkstatt</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Volksschul-Werkstatt</title><meta name="claude:search" content="Sammlung druckbarer Arbeitsblätter für die Volksschule (1. bis 4. Klasse) nach dem österreichischen Lehrplan, mit Übungen für die interaktive Tafel. Man wählt Klasse und Thema in Mathematik, Deutsch und Sachunterricht, stellt Optionen ein und druckt das Blatt oder speichert es als PDF. Auch bekannt als Arbeitsblattgenerator oder Übungsblatt-Werkstatt.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +132,7 @@ table.t th{background:#eef2fa;font-size:2.4cqw}
 .match .L{justify-content:flex-end}
 .match .dot{width:1.6cqw;height:1.6cqw;border-radius:50%;background:#1d2433;flex:none}
 .match svg.ml{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.show-sol .hlv{background:#f5d76e;border-radius:.2em}.show-sol .hla{outline:.25cqw solid #2f9a5b;outline-offset:.05em;border-radius:.3em}
 .syl{position:relative;display:inline-block}
 .show-sol .syl::after{content:"";position:absolute;left:6%;right:6%;bottom:-.45em;height:.45em;border:.25cqw solid #d9432f;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
 .tick{display:inline-flex;gap:1cqw}
@@ -1424,6 +1417,171 @@ T({id:'d-lernw',fach:'D',stufen:[1,2,3,4],t:'Lernwörter üben',info:'Übungsbl�
   on(st,'click','[data-j]',b=>{built.push(+b.dataset.j);draw()});
   act(st,{neu,zur(){built.pop();draw()},loes(){const p=W[i];built=[];const used=new Set();[...p.w].forEach(c=>{const j=m.findIndex((x,q)=>x===c&&!used.has(q));used.add(j);built.push(j)});draw()}});
   i=-1;neu()}});
+// ===== SILBEN UND AUFPASS-STELLEN =====
+// [Silben, Begleiter, o = erste Silbe offen / g = geschlossen]
+const SW=[['Ro-se','die','o'],['Na-se','die','o'],['Ho-se','die','o'],['Ra-be','der','o'],['Ha-se','der','o'],['Lu-pe','die','o'],['Ru-der','das','o'],['Bü-gel','der','o'],['Ku-gel','die','o'],['Hu-pe','die','o'],['O-fen','der','o'],['E-sel','der','o'],['Mö-we','die','o'],['Ga-bel','die','o'],['Na-del','die','o'],['Ei-mer','der','o'],['Bo-den','der','o'],['Ha-fen','der','o'],['Kä-fer','der','o'],['Wa-gen','der','o'],['Rie-se','der','o'],['Zie-gel','der','o'],['Fie-ber','das','o'],['Flie-ge','die','o'],['Spie-gel','der','o'],['Wie-ge','die','o'],['Rei-fen','der','o'],['Tau-be','die','o'],['Schu-le','die','o'],['Rü-be','die','o'],
+ ['Mut-ter','die','g'],['Pup-pe','die','g'],['Tas-se','die','g'],['Hüt-te','die','g'],['Wol-le','die','g'],['Kis-sen','das','g'],['Löf-fel','der','g'],['Ham-mer','der','g'],['Kel-ler','der','g'],['Rob-be','die','g'],['Hum-mel','die','g'],
+ ['Zu-cker','der','g'],['Bä-cker','der','g'],['We-cker','der','g'],['A-cker','der','g'],['Brü-cke','die','g'],['Rü-cken','der','g'],['Da-ckel','der','g'],['Ba-cke','die','g'],
+ ['Pfüt-ze','die','g'],['Spit-ze','die','g'],['Hit-ze','die','g'],['Spat-zen','die','g'],['Schät-ze','die','g'],['Plät-ze','die','g'],
+ ['Fin-ger','der','g'],['Win-ter','der','g'],['Lin-se','die','g'],['Kir-sche','die','g'],['Hil-fe','die','g'],['Kür-bis','der','g'],['Gar-ten','der','g'],['Kar-te','die','g'],['Tor-te','die','g'],['Fens-ter','das','g'],['Am-sel','die','g'],['Bir-ne','die','g']]
+ .map(([sy,art,t])=>{const w=sy.replace(/-/g,'');let a=/ck/.test(w)?'ck':/tz/.test(w)?'tz':/(bb|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/.test(w)?w.match(/(bb|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/)[1]:/ie/.test(w)?'ie':'';
+   const end=(w.match(/(el|en|er)$/)||[])[1]||'';return {sy:sy.split('-'),w,art,t,a,end}});
+const SVOK=/(ie|ei|au|eu|äu|[aeiouäöü])/i;
+function silWord(x,mark){return x.sy.map((s,i)=>{let h=esc(s);if(mark&&i===0){const m=s.match(SVOK);if(m){const k=s.indexOf(m[0]);h=esc(s.slice(0,k))+`<span class="hlv">${esc(m[0])}</span>`+esc(s.slice(k+m[0].length))}}return `<span class="syl">${h}</span>`}).join('')}
+function silAuf(x){if(!x.a)return esc(x.w);const k=x.w.indexOf(x.a);return esc(x.w.slice(0,k))+`<span class="hla">${esc(x.a)}</span>`+esc(x.w.slice(k+x.a.length))}
+const SOK=(cls,on)=>`<span style="display:inline-flex;align-items:center;gap:.8cqw"><span class="bx" style="min-width:1.6em;height:1.3em">${on?sol('✗'):''}</span>${cls}</span>`;
+T({id:'d-silbe',fach:'D',stufen:[1,2,3],t:'Silben und Aufpass-Stellen',info:'Silben schwingen, offene und geschlossene erste Silbe unterscheiden, Aufpass-Stellen (Doppelbuchstaben, ck, tz, ie) begründen und Endungen -el, -en, -er.',
+ opts:[opt('art','Übung',[['kreuz','Offen oder geschlossen? (ankreuzen)'],['sort','Offen oder geschlossen? (in Tabelle schreiben)'],['gespr','Rechtschreibgespräch: Warum?'],['end','Endungen -el, -en, -er']],'kreuz')],
+ def:{1:{art:'kreuz'},3:{art:'gespr'}},
+ blatt(o,s,k){const fs=k<=1?3.2:3;
+  if(o.art==='kreuz'){const it=shuffle([...shuffle(SW.filter(x=>x.t==='o')).slice(0,sz(s,5,2,1)),...shuffle(SW.filter(x=>x.t==='g')).slice(0,sz(s,5,2,1))]);
+   return {title:'Offene und geschlossene Silben',anw:'Schwinge das Wort und zeichne die Silbenbögen. Markiere den Selbstlaut (Vokal) in der ersten Silbe. Ist die erste Silbe offen oder geschlossen? Kreuze an.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,2.4,1.8,1.2)}cqw 3cqw">${it.map(x=>`<div style="border:.25cqw solid #c7cfdd;border-radius:1.4cqw;padding:${sz(s,1.6,1.2,1)}cqw 2cqw;display:flex;flex-direction:column;gap:${sz(s,1.6,1.2,.8)}cqw"><div style="font-size:${fs*1.25}cqw;letter-spacing:.06em;padding-bottom:.5em">${silWord(x,true)}</div><div style="display:flex;gap:3cqw;font-size:${fs*.75}cqw">${SOK('offen',x.t==='o')}${SOK('geschlossen',x.t==='g')}</div></div>`).join('')}</div>
+     ${s>0.9?`<div style="margin-top:2cqw;border:.3cqw solid #2f9a5b;border-radius:1.4cqw;background:#f1faf4;padding:1.4cqw 2.4cqw;font-size:${fs*.82}cqw;line-height:1.5"><b>Merke:</b><br>▸ Endet die erste Silbe mit einem Selbstlaut, ist sie <b>offen</b>: Ro-se.<br>▸ Endet die erste Silbe mit einem Mitlaut, ist sie <b>geschlossen</b>: Tas-se.</div>`:''}`}}
+  if(o.art==='sort'){const N=sz(s,12,8,4),it=shuffle([...shuffle(SW.filter(x=>x.t==='o')).slice(0,N/2),...shuffle(SW.filter(x=>x.t==='g')).slice(0,N/2)]),rows=N/2;
+   const col=t=>it.filter(x=>x.t===t);
+   return {title:'Offen oder geschlossen?',anw:'Schwinge die Wörter. Ist die erste Silbe offen oder geschlossen? Schreibe die Wörter in die richtige Spalte.',
+    html:`<div class="wbank" style="font-size:${fs*.9}cqw">${it.map(x=>`<span>${esc(x.w)}</span>`).join('')}</div>
+     <table class="t" style="font-size:${fs*.9}cqw;margin-top:1.6cqw"><tr><th style="width:50%">erste Silbe offen</th><th>erste Silbe geschlossen</th></tr>${Array.from({length:rows},(_,i)=>`<tr><td style="height:${sz(s,7.4,6.4,4.6)}cqw;text-align:left">${col('o')[i]?sol(col('o')[i].sy.join('-')):''}</td><td style="text-align:left">${col('g')[i]?sol(col('g')[i].sy.join('-')):''}</td></tr>`).join('')}</table>`}}
+  if(o.art==='gespr'){const N=sz(s,4,2,1),it=shuffle(SW.filter(x=>x.a)).slice(0,N);
+   const why=x=>{const ok=x.a==='ie'?'die erste Silbe offen ist.':'die erste Silbe geschlossen ist.',no=x.a==='ie'?'die erste Silbe geschlossen ist.':'die erste Silbe offen ist.';return shuffle([[ok,1],[no,0],['das Wort zwei Silben hat.',0]])};
+   return {title:'Rechtschreibgespräch',anw:'Schwinge das Wort. Kreise die Aufpass-Stelle ein. Warum schreibst du das Wort so? Kreuze die richtige Begründung an.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,2.4,1.8,1.2)}cqw">${it.map(x=>`<div style="border:.25cqw solid #c7cfdd;border-radius:1.4cqw;padding:${sz(s,1.6,1.2,1)}cqw 2.4cqw"><div style="display:flex;align-items:baseline;gap:3cqw;flex-wrap:wrap"><span style="font-size:${fs*1.25}cqw;letter-spacing:.05em">${esc(x.art)} ${silAuf(x)}</span><span style="font-size:${fs*.85}cqw">Ich schreibe <b>${esc(x.w)}</b> mit <b>${x.a}</b>, weil …</span></div>
+      <div style="display:flex;flex-direction:column;gap:.6cqw;margin-top:1cqw;font-size:${fs*.82}cqw">${why(x).map(([t,r])=>`<div style="display:flex;align-items:center;gap:1.4cqw"><span class="bx" style="min-width:1.5em;height:1.3em">${r?sol('✗'):''}</span>… ${t}</div>`).join('')}</div></div>`).join('')}</div>
+     ${s>0.9?`<div class="ws-sub">Schreibe die Wörter ab. Zeichne die Silbenbögen.</div>${Array(1).fill(`<div>${lineatur('','')}</div>`).join('')}`:''}`}}
+  const E=SW.filter(x=>x.end),N=sz(s,12,8,4),it=shuffle(E).slice(0,N);
+  const gap=x=>{const st=x.w.slice(0,-2);return `${esc(x.art)} ${esc(st)}<span style="display:inline-block;min-width:1.2em;border-bottom:.25cqw solid #1d2433;text-align:center">${sol('e')}</span>${x.end[1]}`};
+  return {title:'Wörter mit -el, -en, -er',anw:'Schwinge die Wörter. Setze den fehlenden Selbstlaut ein. In der zweiten Silbe hörst du ihn kaum!',
+   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?3:2},1fr);gap:${sz(s,3,2.4,1.6)}cqw 3cqw;font-size:${fs*1.05}cqw">${it.map(x=>`<div style="white-space:nowrap">${gap(x)}</div>`).join('')}</div>
+    ${s>0.4?`<div class="ws-sub">Ordne die Wörter: Wo hörst du -el, -en oder -er? Schreibe sie auf.</div><div class="g" style="grid-template-columns:repeat(3,1fr);gap:2cqw;font-size:${fs*.9}cqw">${['el','en','er'].map(e=>`<div style="border:.25cqw solid #c7cfdd;border-radius:1.2cqw;padding:1cqw 1.4cqw;min-height:${sz(s,30,14,0)}cqw"><b style="font-size:1.2em">-${e}</b><div class="sol" style="margin-top:.6cqw;line-height:1.6">${it.filter(x=>x.end===e).map(x=>esc(x.w)).join('<br>')}</div></div>`).join('')}</div>`:''}`}},
+ tafel(st){let x,pt=0,n=0,done;
+  st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="neu">Nächstes Wort</button><span class="spt" style="margin-left:auto;font-weight:700"></span></div><div class="canvas col"><div class="sw" style="font-size:4em;letter-spacing:.06em;padding-bottom:.4em"></div><div style="font-size:1.3em;margin:.3em 0">Ist die erste Silbe offen oder geschlossen?</div><div class="qch"><button class="btn qbtn" data-r="o" style="font-size:1.3em!important">offen</button><button class="btn qbtn" data-r="g" style="font-size:1.3em!important">geschlossen</button></div><div class="qfb"></div></div>`;
+  const draw=()=>{const sw=st.querySelector('.sw');sw.innerHTML=done?`<div class="show-sol" style="display:inline-block">${silWord(x,true)}</div>`:esc(x.w);st.querySelector('.spt').textContent=n?`${pt} von ${n} richtig`:''};
+  const neu=()=>{x=pick(SW);done=false;st.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('ok','no'));st.querySelector('.qfb').textContent='';draw()};
+  on(st,'click','.qbtn',b=>{if(done)return;done=true;n++;const ok=b.dataset.r===x.t;if(ok)pt++;b.classList.add(ok?'ok':'no');
+   st.querySelector('.qfb').textContent=(ok?'Richtig! ':'Schau genau: ')+`${x.sy.join('-')} – die erste Silbe endet mit einem ${x.t==='o'?'Selbstlaut, sie ist offen':'Mitlaut, sie ist geschlossen'}.`;draw()});
+  act(st,{neu});neu()}});
+
+// ===== ABC: Lösungswort und Themen-ABC =====
+const ABCLW=['SCHULE','WINTER','FERIEN','SONNE','FREUND','GARTEN','KUCHEN','BLUMEN','SCHNEE','LACHEN','TIGER','ZEBRA','PAUSE','HERBST','WOLKE','FROSCH','KAKAO','PIRAT'];
+const ABCTH={t:['Tier','Mein Tier-ABC'],e:['Essen','Mein Essens-ABC'],s:['Schule','Mein Schul-ABC'],n:['Namen','Mein Namen-ABC'],p:['Spielzeug','Mein Spielzeug-ABC'],f:['frei','Mein ABC']};
+function abcLW(s,fs){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',w=pick(ABCLW),need=[...new Set(w)],extra=shuffle([...A].filter(c=>!need.includes(c)&&c!=='A')).slice(0,Math.max(0,9-need.length)),miss=new Set([...need,...extra]);
+  const cell=(c,i)=>miss.has(c)?`<div style="display:flex;flex-direction:column;align-items:center"><span style="font-size:${fs*.55}cqw;color:#5a6378">${i+1}</span><span style="display:inline-block;width:${fs*1.15}cqw;border-bottom:.25cqw solid #1d2433;text-align:center;height:${fs*1.3}cqw">${sol(c)}</span></div>`:`<div style="display:flex;flex-direction:column;align-items:center"><span style="font-size:${fs*.55}cqw;visibility:hidden">0</span><b style="height:${fs*1.3}cqw">${c}</b></div>`;
+  const row=a=>`<div style="display:flex;justify-content:center;gap:${fs*.32}cqw">${a.map(i=>cell(A[i],i)).join('')}</div>`;
+  return `<div style="background:#eef2fa;border-radius:1.4cqw;padding:2cqw;font-size:${fs}cqw;display:flex;flex-direction:column;gap:1.4cqw">${row([...Array(13).keys()])}${row([...Array(13).keys()].map(i=>i+13))}
+   <div style="display:flex;align-items:flex-end;gap:1.2cqw;justify-content:center;margin-top:1cqw;flex-wrap:wrap"><b style="margin-right:1cqw">Lösungswort:</b>${[...w].map(c=>`<div style="display:flex;flex-direction:column;align-items:center"><span style="width:${fs*1.4}cqw;height:${fs*1.5}cqw;border:.25cqw solid #2f5fd0;border-radius:.6cqw;background:#fff;display:flex;align-items:center;justify-content:center">${sol(c)}</span><span style="font-size:${fs*.55}cqw">${A.indexOf(c)+1}</span></div>`).join('')}</div></div>`}
+{const t=TOPICS.find(t=>t.id==='d-abc');t.stufen=[1,2,3];t.info='Fehlende Buchstaben finden, Lösungswort über die ABC-Nummern, Wörter nach dem ABC ordnen und ein eigenes Themen-ABC von A bis Z schreiben.';
+ t.opts[0]=opt('art','Übung',[['f','Fehlende Buchstaben'],['lw','Lösungswort mit ABC-Nummern'],['o','Nach dem ABC ordnen'],['g','Fehlende Buchstaben und ordnen'],['th','Themen-ABC von A bis Z']],'g');
+ t.opts.push({...opt('th','Thema',Object.entries(ABCTH).map(([k,v])=>[k,v[0]]),'t'),when:['th']},{...opt('qxy','Q, X, Y',[['j','mit Q, X und Y'],['n','ohne Q, X und Y']],'n'),when:['th']});
+ const old=t.blatt;t.blatt=function(o,s,k){const fs=k<=1?3.2:3;
+  if(o.art==='lw'){const n=sz(s,2,1,1);return {title:'ABC-Rätsel',anw:'Setze die fehlenden Buchstaben ein. Die Zahl zeigt dir, der wievielte Buchstabe im ABC es ist. Finde dann das Lösungswort.',
+    html:Array.from({length:n},()=>abcLW(s,s>0.4?fs*1.05:fs*.95)).join(`<div style="height:3cqw"></div>`)}}
+  if(o.art==='th'){const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>o.qxy==='j'||!'QXY'.includes(c)),th=ABCTH[o.th]||ABCTH.t,part=s>0.9?L:s>0.4?L.slice(0,Math.ceil(L.length/2)):L.slice(0,6);
+   const half=Math.ceil(part.length/2),rh=s>0.9?(o.qxy==='j'?8.4:9.2):6.8;
+   const col=a=>`<div style="display:flex;flex-direction:column;gap:.5cqw">${a.map(c=>`<div style="display:flex;align-items:center;gap:1.4cqw"><span style="flex:none;width:${rh*.75}cqw;height:${rh*.75}cqw;border-radius:1cqw;background:#f5d76e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${rh*.45}cqw">${c}</span><div style="flex:1;height:${rh}cqw">${lineatur('','',700).replace('<svg ','<svg preserveAspectRatio="none" style="width:100%;height:100%;display:block" ')}</div></div>`).join('')}</div>`;
+   return {title:th[1],anw:o.th==='f'?'Wähle ein Thema. Finde zu jedem Buchstaben ein passendes Wort und schreibe es auf.':`Finde zu jedem Buchstaben ein Wort zum Thema „${th[0]}“. Schreibe es mit Begleiter auf.`,
+    hinweis:s<0.9?'Auf ½ und ⅓ A4 steht nur ein Teil des ABC. Für das ganze ABC wähle A4.':'',
+    html:`<div class="g" style="grid-template-columns:1fr 1fr;gap:0 3cqw;align-items:start">${col(part.slice(0,half))}${col(part.slice(half))}</div>`}}
+  return old.call(this,o,s,k)}}
+
+// ===== TEXTE VERFASSEN =====
+const ANLTG=[['Kresse säen',['Ich lege Watte in eine Schale.','Ich mache die Watte nass.','Ich streue die Kressesamen auf die Watte.','Ich stelle die Schale ans Fenster.','Nach ein paar Tagen kann ich die Kresse ernten.']],
+ ['Zähne putzen',['Ich nehme meine Zahnbürste.','Ich gebe etwas Zahnpasta darauf.','Ich putze alle Zähne gründlich.','Ich spüle meinen Mund mit Wasser aus.','Ich wasche die Zahnbürste ab.']],
+ ['Hände waschen',['Ich mache meine Hände nass.','Ich nehme etwas Seife.','Ich reibe die Hände lange ein.','Ich spüle die Seife ab.','Ich trockne die Hände mit dem Handtuch ab.']],
+ ['Einen Schneemann bauen',['Ich rolle eine große Kugel für den Bauch.','Ich rolle eine kleinere Kugel und setze sie darauf.','Ich rolle eine kleine Kugel für den Kopf.','Ich stecke zwei Äste als Arme hinein.','Zum Schluss bekommt der Schneemann Augen und eine Nase.']],
+ ['Einen Brief schicken',['Ich schreibe einen Brief.','Ich falte den Brief und stecke ihn in ein Kuvert.','Ich schreibe die Adresse auf das Kuvert.','Ich klebe eine Briefmarke darauf.','Ich werfe den Brief in den Postkasten.']],
+ ['Blumen gießen',['Ich hole die Gießkanne.','Ich fülle die Gießkanne mit Wasser.','Ich gieße die Blumen langsam.','Ich stelle die Gießkanne zurück an ihren Platz.']],
+ ['Die Schultasche packen',['Ich schaue auf meinen Stundenplan.','Ich lege die Hefte und Bücher bereit.','Ich spitze meine Stifte.','Ich packe alles in die Schultasche.','Ich stelle die Schultasche zur Tür.']],
+ ['Einen Kakao machen',['Ich hole eine Tasse aus dem Schrank.','Ich gieße Milch in die Tasse.','Ich gebe zwei Löffel Kakaopulver dazu.','Ich rühre gut um.','Jetzt kann ich meinen Kakao trinken.']]];
+const DANN=[['Im Zoo','Am Samstag gehen wir in den Zoo. Dann sehen wir die Affen. Dann füttern wir die Ziegen. Dann essen wir ein Eis. Dann fahren wir mit dem Bus nach Hause.'],
+ ['Mein Morgen','Ich stehe um sieben Uhr auf. Dann ziehe ich mich an. Dann frühstücke ich. Dann putze ich meine Zähne. Dann gehe ich in die Schule.'],
+ ['Das Vogelhaus','Wir bauen ein Vogelhaus. Dann sägen wir die Bretter. Dann schlagen wir Nägel hinein. Dann malen wir das Haus bunt an. Dann hängen wir es in den Baum.'],
+ ['Kuchen backen','Lisa backt mit Oma einen Kuchen. Dann rührt sie den Teig. Dann gibt sie den Teig in die Form. Dann kommt der Kuchen in den Ofen. Dann darf Lisa ein Stück probieren.'],
+ ['Am See','Wir fahren mit den Rädern zum See. Dann breiten wir unsere Decke aus. Dann springen wir ins Wasser. Dann spielen wir Ball. Dann radeln wir müde nach Hause.']];
+const UEB=[['Mein Haustier','Ich habe einen kleinen Hasen. Er heißt Flocke. Sein Fell ist weiß und weich. Jeden Tag bekommt er frisches Heu und eine Karotte.'],
+ ['Im Schwimmbad','Heute ist es sehr heiß. Wir springen ins kühle Wasser. Mein Bruder rutscht die lange Rutsche hinunter. Danach essen wir ein Eis.'],
+ ['Der erste Schnee','Am Morgen ist draußen alles weiß. Schnell ziehe ich Haube und Handschuhe an. Ich fange Schneeflocken mit der Zunge. Dann baue ich einen Schneemann.'],
+ ['Ausflug in den Wald','Unsere Klasse wandert in den Wald. Wir hören einen Specht klopfen. Unter einem Baum finden wir Pilze. Wir dürfen sie aber nicht pflücken.'],
+ ['Mein Hobby','Ich spiele sehr gern Fußball. Zweimal in der Woche habe ich Training. Am Wochenende spielen wir gegen andere Mannschaften. Letzte Woche habe ich ein Tor geschossen.'],
+ ['Beim Zahnarzt','Heute muss ich zum Zahnarzt. Ich bin ein bisschen aufgeregt. Der Zahnarzt schaut in meinen Mund. Alle Zähne sind gesund und ich bekomme einen Sticker.'],
+ ['Mias Fest','Mia wird acht Jahre alt. Sie feiert mit ihren Freunden im Garten. Es gibt einen Kuchen mit acht Kerzen. Alle singen ein Lied für Mia.']];
+const UEBX=['Auf dem Bauernhof','Mein Lieblingsessen','Der Regentag','Im Kino','Das Wettrennen','Die verlorene Haube'];
+const HALB=[['Wenn es regnet,','nehme ich einen Schirm mit.'],['Im Winter','fallen Schneeflocken vom Himmel.'],['Der Hund wedelt mit dem Schwanz,','weil er sich freut.'],['Nach der Pause','gehen wir in die Klasse zurück.'],['Ich wasche meine Hände,','bevor ich esse.'],['Die Bienen fliegen','von Blüte zu Blüte.'],['Am Abend','putze ich meine Zähne.'],['Der Bäcker backt','frisches Brot und Semmeln.'],['Wenn die Ampel rot ist,','bleibe ich stehen.'],['Meine Oma liest mir','eine spannende Geschichte vor.'],['Im Herbst','werden die Blätter bunt.'],['Der Igel rollt sich zusammen,','wenn ihm Gefahr droht.']];
+const FALSCH=['Im Sommer ist es draußen {kalt|heiß}.','Die Schnecke kriecht sehr {schnell|langsam}.','In der Nacht ist der Himmel {hell|dunkel}.','Der Elefant ist ein sehr {kleines|großes} Tier.','Mit der Schere {male|schneide} ich Papier.','Im Winter trage ich eine {Badehose|Haube}.','Die Kuh gibt uns {Saft|Milch}.','Ich höre mit meinen {Augen|Ohren}.','Der Fisch {fliegt|schwimmt} im Teich.','Zum Frühstück {trinke|esse} ich ein Butterbrot.','Das Eis schmeckt süß und {warm|kalt}.','In der Schule {schlafen|lernen} wir lesen und schreiben.','Der Vogel baut sein Nest im {Keller|Baum}.','Ein Jahr hat zwölf {Wochen|Monate}.'];
+const SANF=['Zuerst','Dann','Danach','Jetzt','Anschließend','Nun','Später','Zum Schluss'];
+const sanfBox=(fs,ohne)=>`<div class="wbank" style="font-size:${fs*.85}cqw"><b>Satzanfänge:</b>${SANF.filter(x=>x!==ohne).map(x=>`<span>${x}</span>`).join('')}</div>`;
+const tlin=n=>Array(n).fill(`<div>${lineatur('','')}</div>`).join('');
+T({id:'d-texte',fach:'D',stufen:[2,3,4],t:'Texte verfassen',info:'Anleitungen in die richtige Reihenfolge bringen, verschiedene Satzanfänge verwenden, Überschriften finden, Satzhälften verbinden und falsche Wörter im Satz finden.',
+ opts:[opt('art','Übung',[['reih','Reihenfolge: Anleitung'],['dann','Satzanfänge verbessern'],['ueb','Passende Überschrift'],['halb','Satzhälften verbinden'],['falsch','Welches Wort passt nicht?']],'reih')],
+ blatt(o,s,k){const fs=k<=2?3.1:2.9;
+  if(o.art==='reih'){const [ti,st]=pick(ANLTG),mix=shuffle(st.map((t,i)=>[t,i+1]));
+   return {title:`Anleitung: ${ti}`,anw:'Lies die Sätze. In welcher Reihenfolge machst du das? Nummeriere.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,1.8,1.3,.9)}cqw;font-size:${fs}cqw">${mix.map(([t,n])=>`<div style="display:flex;align-items:center;gap:2cqw"><span class="bx" style="min-width:1.8em">${sol(n)}</span>${esc(t)}</div>`).join('')}</div>
+     ${s>0.9?`<div class="ws-sub">Schreibe die Anleitung in der richtigen Reihenfolge auf. Beginne die Sätze verschieden.</div>${sanfBox(fs)}${tlin(5)}`:s>0.4?`<div class="ws-sub">Schreibe den ersten Satz mit „Zuerst“ auf.</div>${tlin(1)}`:''}`}}
+  if(o.art==='dann'){const [ti,tx]=pick(DANN),parts=tx.split(/(?<=\.)\s+/).slice(0,s<0.4?3:9);
+   return {title:`Satzanfänge: ${ti}`,anw:'In diesem Text beginnen viele Sätze mit „Dann“. Streiche „Dann“ durch und schreibe einen anderen Satzanfang darüber.',
+    html:`${sanfBox(s<0.4?fs*.8:fs,'Dann')}<div style="background:#eef2fa;border-radius:1.4cqw;padding:${s<0.4?1.6:3}cqw;font-size:${fs*1.05}cqw;line-height:${s<0.4?2.2:2.6};margin-top:1.4cqw">${parts.map(p=>p.startsWith('Dann ')?`<span style="position:relative">Dann<span class="sol" style="position:absolute;left:-4%;right:-4%;top:52%;border-top:.3cqw solid #d9432f"></span></span>${esc(p.slice(4))}`:esc(p)).join(' ')}</div>
+     ${s>0.9?`<div class="ws-sub">Schreibe den Text mit den neuen Satzanfängen ab.</div>${tlin(5)}`:''}`}}
+  if(o.art==='ueb'){const N=sz(s,3,2,1),it=shuffle(UEB).slice(0,N),bank=shuffle([...it.map(x=>x[0]),...shuffle(UEBX).slice(0,N)]),cols=['#e3f1e6','#e4ecf8','#f1e6f5'];
+   return {title:'Eine passende Überschrift',anw:'Lies die Texte. Welche Überschrift passt? Schreibe sie auf die Linie über dem Text.',
+    html:`<div class="wbank" style="font-size:${fs*.9}cqw">${bank.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="g" style="grid-template-columns:repeat(${s>0.9?1:N},1fr);gap:2cqw;margin-top:1.6cqw">${it.map(([h,t],i)=>`<div style="background:${cols[i%3]};border-radius:1.4cqw;padding:1.6cqw 2.4cqw"><div style="border-bottom:.25cqw solid #5a6378;min-height:${fs*1.6}cqw;font-weight:700;font-size:${fs}cqw">${sol(h)}</div><div style="font-size:${fs*(s<0.9?.85:.95)}cqw;line-height:${s<0.9?1.45:1.6};margin-top:1cqw">${esc(t)}</div></div>`).join('')}</div>
+     ${s>0.9?`<div class="ws-sub">Wähle eine übrige Überschrift. Schreibe zwei Sätze dazu.</div>${tlin(2)}`:''}`}}
+  if(o.art==='halb'){const N=sz(s,7,4,3),it=shuffle(HALB).slice(0,N);
+   return {title:'Satzhälften verbinden',anw:'Welche Satzhälften passen zusammen? Verbinde sie.',
+    html:`<div style="font-size:${fs*.82}cqw;line-height:1.2">${matchHTML(it,sz(s,10.4,9,8.4),x=>`<span style="border:.25cqw solid #c7cfdd;border-radius:1cqw;padding:.6cqw 1.2cqw;background:#fff">${esc(x)}</span>`,x=>`<span style="border:.25cqw solid #c7cfdd;border-radius:1cqw;padding:.6cqw 1.2cqw;background:#fff">${esc(x)}</span>`)}</div>
+     ${s>0.9?`<div class="ws-sub">Schreibe drei Sätze ganz auf.</div>${tlin(3)}`:''}`}}
+  const N=sz(s,7,4,2),it=shuffle(FALSCH).slice(0,N).map(x=>{const m=x.match(/\{([^|]+)\|([^}]+)\}/);return {pre:x.slice(0,m.index),w:m[1],r:m[2],post:x.slice(m.index+m[0].length)}});
+  return {title:'Welches Wort passt nicht?',anw:'In jedem Satz passt ein Wort nicht. Streiche es durch und schreibe das richtige Wort darüber.',
+   html:`<div class="wbank" style="font-size:${fs*.9}cqw">${shuffle(it.map(x=>x.r)).map(x=>`<span>${esc(x)}</span>`).join('')}</div><div style="display:flex;flex-direction:column;gap:0;font-size:${fs*1.05}cqw;line-height:${sz(s,3.2,3,2.8)};margin-top:1cqw">${it.map(x=>`<div>${esc(x.pre)}<span style="position:relative;display:inline-block">${esc(x.w)}<span class="sol" style="position:absolute;left:-6%;right:-6%;top:52%;border-top:.3cqw solid #d9432f"></span><span class="sol" style="position:absolute;left:0;bottom:62%;font-size:.8em;line-height:1;white-space:nowrap">${esc(x.r)}</span></span>${esc(x.post)}</div>`).join('')}</div>
+    ${s>0.9?`<div class="ws-sub">Schreibe zwei Sätze richtig ab.</div>${tlin(2)}`:''}`}},
+ tafel(st){let A,order,pick2=[];
+  st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="neu">Neue Anleitung</button><button class="btn" data-a="zur">Zurück</button><span class="hint">Tippe die Sätze in der richtigen Reihenfolge an.</span></div><div class="canvas col"><div class="tt" style="font-family:var(--font-d);font-weight:800;font-size:1.6em;color:var(--green)"></div><div class="tsel" style="display:flex;flex-direction:column;gap:.4em;width:min(100%,760px)"></div><div class="topt" style="display:flex;flex-direction:column;gap:.4em;width:min(100%,760px);margin-top:.8em"></div><div class="qfb"></div></div>`;
+  const draw=()=>{st.querySelector('.tt').textContent=A[0];st.querySelector('.tsel').innerHTML=pick2.map((j,i)=>`<div style="font-size:1.2em;padding:.3em .6em;border-radius:.4em;background:${A[1][i]===order[j]?'#e3f1e6':'#fde6e2'}"><b>${i+1}.</b> ${esc(order[j])}</div>`).join('');
+   st.querySelector('.topt').innerHTML=order.map((t,j)=>pick2.includes(j)?'':`<button class="btn" data-j="${j}" style="font-size:1.1em!important;text-align:left;justify-content:flex-start">${esc(t)}</button>`).join('');
+   const ok=pick2.every((j,i)=>A[1][i]===order[j]);st.querySelector('.qfb').textContent=pick2.length===order.length?(ok?'Super! Die Reihenfolge stimmt.':'Fast – die roten Sätze stehen noch falsch. Tippe „Zurück“.'):''};
+  const neu=()=>{A=pick(ANLTG);order=shuffle(A[1]);pick2=[];draw()};
+  on(st,'click','[data-j]',b=>{pick2.push(+b.dataset.j);draw()});act(st,{neu,zur(){pick2.pop();draw()}});neu()}});
+
+// ===== DAS KANN ICH JETZT =====
+const KANN={z10:['Zahlen bis 10',['Ich kann bis 10 zählen.','Ich kann die Ziffern 0 bis 9 schön schreiben.','Ich erkenne Mengen bis 10 auf einen Blick.','Ich kann Zahlen bis 10 vergleichen.','Ich kenne die Zerlegungen der 10.']],
+ z20:['Rechnen bis 20',['Ich kann bis 20 vorwärts und rückwärts zählen.','Ich kann Plusaufgaben bis 20 rechnen.','Ich kann Minusaufgaben bis 20 rechnen.','Ich kann über den Zehner rechnen.','Ich kenne die Nachbarzahlen.']],
+ z100:['Zahlen und Rechnen bis 100',['Ich kann Zahlen bis 100 lesen und schreiben.','Ich kenne Zehner und Einer.','Ich finde Zahlen am Zahlenstrahl.','Ich kann bis 100 plus und minus rechnen.','Ich kann Zahlen bis 100 vergleichen.']],
+ ee:['Einmaleins',['Ich kenne die Malreihen.','Ich kann Malaufgaben rechnen.','Ich kann Geteiltaufgaben rechnen.','Ich erkenne Umkehraufgaben.','Ich kann Rechengeschichten lösen.']],
+ uhr:['Uhrzeit',['Ich kann die volle Stunde ablesen.','Ich kann die halbe Stunde ablesen.','Ich kenne Viertel nach und Viertel vor.','Ich kann eine Uhrzeit selbst einzeichnen.','Ich weiß, wie viele Minuten eine Stunde hat.']],
+ geld:['Geld',['Ich kenne alle Münzen und Scheine.','Ich kann Geldbeträge zusammenzählen.','Ich kann ausrechnen, wie viel Geld ich zurückbekomme.','Ich weiß, dass 1 Euro 100 Cent sind.']],
+ form:['Formen',['Ich erkenne Kreis, Dreieck, Quadrat und Rechteck.','Ich kann Formen mit dem Lineal zeichnen.','Ich finde Formen in meiner Umgebung.','Ich kann Muster fortsetzen.']],
+ buch:['Buchstaben und Anlaute',['Ich kenne alle Buchstaben.','Ich höre den Anlaut eines Wortes.','Ich kann große und kleine Buchstaben schreiben.','Ich kann kurze Wörter lesen.','Ich kann Wörter so aufschreiben, wie ich sie höre.']],
+ silb:['Silben',['Ich kann Wörter in Silben schwingen.','Ich kann Silbenbögen zeichnen.','Ich finde den Selbstlaut in jeder Silbe.','Ich erkenne offene und geschlossene Silben.','Ich finde die Aufpass-Stelle in einem Wort.']],
+ abc:['Das ABC',['Ich kann das ABC aufsagen.','Ich finde fehlende Buchstaben im ABC.','Ich kann Wörter nach dem ABC ordnen.','Ich kann Wörter in einer Wörterliste nachschlagen.']],
+ recht:['Rechtschreibung',['Ich schreibe Nomen groß.','Ich weiß, wann ich ie schreibe.','Ich weiß, wann ich ck und tz schreibe.','Ich höre Doppelbuchstaben (Doppelmitlaute).','Ich kontrolliere meine Wörter selbst.']],
+ satz:['Sätze und Satzzeichen',['Ich beginne jeden Satz mit einem großen Buchstaben.','Ich setze am Satzende einen Punkt.','Ich kenne Fragezeichen und Rufzeichen.','Ich erkenne, wo ein Satz endet.']],
+ lesen:['Lesen',['Ich lese einen kurzen Text flüssig.','Ich verstehe, was ich gelesen habe.','Ich kann Fragen zum Text beantworten.','Ich finde eine passende Überschrift.','Ich lese gern.']],
+ texte:['Texte schreiben',['Ich bringe Sätze in die richtige Reihenfolge.','Ich verwende verschiedene Satzanfänge.','Ich kann eine Anleitung schreiben.','Ich finde eine passende Überschrift.','Ich lese meinen Text noch einmal durch.']],
+ schreib:['Schreibschrift',['Ich kann alle kleinen Buchstaben in Schreibschrift.','Ich kann alle großen Buchstaben in Schreibschrift.','Ich verbinde die Buchstaben richtig.','Ich schreibe in der richtigen Größe in die Lineatur.','Ich kann Sätze in Schreibschrift abschreiben.']],
+ wald:['Tiere im Wald',['Ich kenne mindestens fünf Waldtiere.','Ich weiß, was diese Tiere fressen.','Ich weiß, wo die Tiere wohnen.','Ich weiß, wie Tiere den Winter verbringen.','Ich verhalte mich im Wald rücksichtsvoll.']],
+ zeit:['Jahreszeiten, Wochentage und Monate',['Ich kenne die vier Jahreszeiten.','Ich kann die Wochentage der Reihe nach aufzählen.','Ich kenne die zwölf Monate.','Ich weiß, welcher Tag heute ist.']],
+ klasse:['Miteinander in der Klasse',['Ich höre zu, wenn jemand spricht.','Ich halte mich an unsere Regeln.','Ich helfe anderen Kindern.','Ich arbeite leise und konzentriert.','Ich räume meinen Platz auf.']],
+ e:['eigene Sätze',[]]};
+function face(k,sz){const m=[`<path d="M30 58 Q50 80 70 58 Z" fill="#1d2433"/>`,`<path d="M32 60 Q50 74 68 60" fill="none" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/>`,`<line x1="34" y1="64" x2="66" y2="64" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/>`,`<path d="M32 70 Q50 56 68 70" fill="none" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/>`][k];
+  return `<svg viewBox="0 0 100 100" style="width:${sz}cqw;height:${sz}cqw;flex:none"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#1d2433" stroke-width="5"/><circle cx="35" cy="40" r="6" fill="#1d2433"/><circle cx="65" cy="40" r="6" fill="#1d2433"/>${m}</svg>`}
+T({id:'v-kann',fach:'V',stufen:[1,2,3,4],t:'Das kann ich jetzt',info:'Selbsteinschätzung zum Abschluss eines Themas: Ich-kann-Sätze mit Smileys zum Anmalen, dazu Felder für sicher geschriebene Wörter, „Ich weiß jetzt“ und „Mir hat gefallen“.',
+ opts:[opt('th','Thema',Object.entries(KANN).map(([k,v])=>[k,v[0]]),'silb'),
+  {...opt('eig','Eigene Ich-kann-Sätze (ein Satz pro Zeile)',[],'Ich kann …\nIch kann …\nIch kann …'),type:'text',rows:5,when:['e'],whenKey:'th'},
+  opt('gs','Gesichter',[['4','4 Gesichter'],['3','3 Gesichter']],'4'),
+  opt('wo','Wörter-Feld',[['j','„Diese Wörter kann ich sicher schreiben“'],['n','ohne']],'j'),
+  opt('fe','Felder unten',[['j','„Ich weiß jetzt“ und „Mir hat gefallen“'],['n','ohne']],'j'),
+  opt('un','Unterschrift',[['n','ohne'],['j','Unterschrift der Eltern']],'n')],
+ def:{1:{th:'buch'},2:{th:'silb'},3:{th:'recht'},4:{th:'texte'}},
+ blatt(o,s,k){const th=KANN[o.th]||KANN.silb,L=(o.th==='e'?dLines(o.eig):th[1]).slice(0,8),n=Math.min(L.length,sz(s,8,4,3)),fs=k<=1?3.1:2.9,F=o.gs==='3'?[0,2,3]:[0,1,2,3],fsz=sz(s,5.2,4.6,4.2);
+  const box=(t,h)=>`<div style="border:.3cqw solid #8fb3e8;border-radius:1.6cqw;padding:1.4cqw 2cqw;background:#fff;min-height:${h}cqw"><div style="font-size:${fs*.9}cqw;font-weight:700;margin-bottom:.8cqw">${t}</div></div>`;
+  return {title:'Das kann ich jetzt',anw:(o.th==='e'?'':`Thema: ${th[0]}. `)+'Lies die Sätze und schätze dich ein. Male das passende Gesicht an.',
+   html:`<div style="background:#eef4fc;border-radius:1.8cqw;padding:${sz(s,2,1.4,1)}cqw;display:flex;flex-direction:column;gap:${sz(s,1.6,1.2,.8)}cqw">
+    ${o.wo==='j'&&s>0.4?`<div style="border:.3cqw solid #8fb3e8;border-radius:1.6cqw;padding:1.4cqw 2cqw;background:#fff"><div style="font-size:${fs*.9}cqw;font-weight:700">Diese Wörter kann ich jetzt sicher schreiben:</div>${s>0.9?tlin(2):''}</div>`:''}
+    <div style="border:.3cqw solid #8fb3e8;border-radius:1.6cqw;padding:1.4cqw 2cqw;background:#fff;display:flex;flex-direction:column;gap:${sz(s,1.4,1,.6)}cqw">${L.slice(0,n).map(t=>`<div style="display:flex;align-items:center;gap:2cqw;font-size:${fs*.92}cqw"><span style="flex:1">• ${esc(t)}</span><span style="display:flex;gap:.8cqw">${F.map(f=>face(f,fsz)).join('')}</span></div>`).join('')}</div>
+    ${o.fe==='j'&&s>0.9?`<div class="g" style="grid-template-columns:1fr 1fr;gap:1.6cqw">${box('Ich weiß jetzt:',sz(s,26,12,0))}${box('Mir hat gefallen:',sz(s,26,12,0))}</div>`:''}
+    ${o.un==='j'?`<div style="display:flex;justify-content:flex-end;align-items:flex-end;gap:1.4cqw;font-size:${fs*.85}cqw;margin-top:1cqw">Unterschrift der Eltern:<span style="display:inline-block;width:32cqw;border-bottom:.2cqw solid #1d2433"></span></div>`:''}</div>`,
+   hinweis:L.length>n?`Auf diesem Format haben nur ${n} der ${L.length} Sätze Platz.`:''}}});
+
 T({id:'d-eigen',fach:'D',stufen:[1,2,3,4],t:'Eigene Sätze',info:'Schreib deine eigenen Sätze oder Wörter – das Blatt macht daraus eine Abschreib- und Nachspurvorlage in Schreibschrift oder Druckschrift.',
  opts:[opt('modus','So gestaltest du das Blatt',[['frei','direkt in die Zeilen schreiben'],['auto','Sätze im Textfeld eingeben (automatisch)']],'frei'),
   {...opt('txt','Deine Sätze oder Wörter (eine Zeile pro Satz)',[],'Heute scheint die Sonne.\nWir gehen in den Garten.\nMein Hund heißt Bello.'),type:'text',rows:4,when:['auto'],whenKey:'modus'},
@@ -2153,5 +2311,4 @@ window.addEventListener('hashchange',fromHash);fromHash();
 
 </script>
 
-</body>
-</html>
+</body></html>
