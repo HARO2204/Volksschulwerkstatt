@@ -2449,6 +2449,101 @@ function flMasse(s,k){const fs=3,N=sz(s,14,8,4);
   return {title:'Flächenmaße umrechnen',anw:'Rechne um. Die Umwandlungszahl bei Flächenmaßen ist 100.',
    html:`${s>0.4?`<div style="display:flex;justify-content:center;gap:1.2cqw;flex-wrap:wrap;font-size:${fs*.9}cqw;font-weight:700;margin-bottom:2cqw">${['km²','ha','a','m²','dm²','cm²','mm²'].map((u,i,A)=>`<span class="bx" style="min-width:3em">${u}</span>${i<A.length-1?'<span style="color:#2f5fd0">·100 →</span>':''}`).join('')}</div>`:''}<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.2,2.6,1.8)}cqw 4cqw;font-size:${fs}cqw">${shuffle(it).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>${s>0.9?mkMerk('Flächenmaße',['1 cm² = 100 mm²  ·  1 dm² = 100 cm²  ·  1 m² = 100 dm²','1 a = 100 m²  ·  1 ha = 100 a  ·  1 km² = 100 ha','Vom größeren zum kleineren Maß: mal 100. Vom kleineren zum größeren: durch 100.'],fs*.8,'#2f5fd0','#eef3fb'):''}`}}
 
+// ---------- Geometrie ----------
+function gridSVG(C,Rw,cell,inner,extra=''){let g='';for(let i=0;i<=C;i++)g+=`<line x1="${i}" y1="0" x2="${i}" y2="${Rw}" stroke="#b9c7df" stroke-width=".04"/>`;for(let i=0;i<=Rw;i++)g+=`<line x1="0" y1="${i}" x2="${C}" y2="${i}" stroke="#b9c7df" stroke-width=".04"/>`;
+  return `<svg viewBox="-.1 -.1 ${C+.2} ${Rw+.2}" style="width:${(C*cell).toFixed(2)}cqw;height:${(Rw*cell).toFixed(2)}cqw;display:block;flex:none;${extra}">${g}${inner}</svg>`}
+const cellR=(x,y,f,sol)=>`<rect x="${x}" y="${y}" width="1" height="1" ${sol?`class="sol" style="fill:${f}"`:`fill="${f}"`} stroke="#1d2433" stroke-width=".05"/>`;
+function growShape(hw,H,n,touchX){const set=new Set(),k=(x,y)=>y*100+x;let y0=R(1,H-2);set.add(k(touchX,y0));let guard=0;
+  while(set.size<n&&guard++<500){const a=[...set][R(0,set.size-1)],x=a%100,y=Math.floor(a/100),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),nx=x+dx,ny=y+dy;if(nx>=0&&nx<hw&&ny>=0&&ny<H)set.add(k(nx,ny))}
+  return set}
+const LAGE=[['🍎','Apfel'],['⚽','Ball'],['🏠','Haus'],['🚗','Auto'],['⭐','Stern'],['🐟','Fisch'],['🌳','Baum'],['🐱','Katze'],['🐕','Hund'],['🎁','Geschenk'],['🍌','Banane'],['🌙','Mond']];
+const NETZ_OK=[[[0,1],[1,1],[2,1],[3,1],[0,0],[0,2]],[[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]],[[0,1],[1,1],[2,1],[3,1],[0,0],[1,2]],[[0,1],[1,1],[2,1],[3,1],[0,0],[2,2]],[[0,1],[1,1],[2,1],[3,1],[0,0],[3,2]],[[0,1],[1,1],[2,1],[3,1],[1,0],[2,2]],
+ [[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]],[[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]],[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]]];
+const NETZ_NO=[[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,1],[1,1],[2,1],[3,1],[4,1],[1,0]],[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]],[[0,1],[1,1],[2,1],[3,1],[1,0],[2,0]],[[0,1],[1,1],[2,1],[3,1],[0,0],[3,0]],[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],[[0,1],[1,1],[2,1],[3,1],[0,0],[1,0]],[[0,0],[1,0],[2,0],[1,1],[1,2],[2,2]]];
+function netzTrans(n){let p=n.map(([x,y])=>[x,y]);const r=R(0,3);for(let i=0;i<r;i++)p=p.map(([x,y])=>[-y,x]);if(rng()<.5)p=p.map(([x,y])=>[-x,y]);const mx=Math.min(...p.map(a=>a[0])),my=Math.min(...p.map(a=>a[1]));return p.map(([x,y])=>[x-mx,y-my])}
+function netzSVG(p,cs){const W=Math.max(...p.map(a=>a[0]))+1,H=Math.max(...p.map(a=>a[1]))+1;return `<svg viewBox="-.1 -.1 ${W+.2} ${H+.2}" style="width:${(W*cs).toFixed(2)}cqw;height:${(H*cs).toFixed(2)}cqw">${p.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="#fde2b8" stroke="#1d2433" stroke-width=".06"/>`).join('')}</svg>`}
+const MUF={K:(c)=>`<circle cx="50" cy="50" r="34" fill="${c}" stroke="#1d2433" stroke-width="4"/>`,D:(c)=>`<polygon points="50,14 88,84 12,84" fill="${c}" stroke="#1d2433" stroke-width="4" stroke-linejoin="round"/>`,Q:(c)=>`<rect x="18" y="18" width="64" height="64" fill="${c}" stroke="#1d2433" stroke-width="4"/>`,S:(c)=>`<polygon points="50,10 61,38 92,38 67,57 76,88 50,70 24,88 33,57 8,38 39,38" fill="${c}" stroke="#1d2433" stroke-width="4" stroke-linejoin="round"/>`};
+const MCOL=['#e5484d','#2f6fd6','#f2c230','#3aa55d'];
+const mShape=(e,w,sol)=>`<svg viewBox="0 0 100 100" style="width:${w}cqw;height:${w}cqw;flex:none">${sol?`<g class="sol">${MUF[e[0]](e[1])}</g>`:MUF[e[0]](e[1])}</svg>`;
+function winkelSVG(a,rot,w,showArc){const r=40,cx=50,cy=50,p=(d)=>[cx+r*Math.cos((rot+d)*Math.PI/180),cy-r*Math.sin((rot+d)*Math.PI/180)],[x1,y1]=p(0),[x2,y2]=p(a);
+  return `<svg viewBox="0 0 100 100" style="width:${w}cqw;height:${w}cqw;flex:none"><line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#1d2433" stroke-width="2.6" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#1d2433" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#1d2433"/></svg>`}
+
+T({id:'m-geo',fach:'M',stufen:[1,2,3,4],t:'Geometrie',info:'Lagebeziehungen, Muster fortsetzen, Symmetrie (Spiegelbild ergänzen), rechte Winkel mit dem Geodreieck, Würfelnetze und Vergrößern im Raster.',
+ opts:[opt('art','Übung',[['lage','Oben, unten, links, rechts'],['muster','Muster fortsetzen'],['sym','Symmetrie: Spiegelbild ergänzen'],['winkel','Rechter Winkel'],['netz','Würfelnetze'],['raster','Vergrößern im Raster']],'lage'),
+  {...opt('achse','Spiegelachse',[['v','senkrecht'],['h','waagrecht'],['g','gemischt']],'v'),when:['sym']}],
+ def:{1:{art:'lage'},2:{art:'sym'},3:{art:'winkel',achse:'g'},4:{art:'netz',achse:'g'}},
+ blatt(o,s,k){const fs=k<=2?3.1:2.9;
+  if(o.art==='lage'){const it=shuffle(LAGE).slice(0,9),em=sz(s,9,6.4,5);
+   const grid=`<div style="display:grid;grid-template-columns:repeat(3,${(em*1.7).toFixed(2)}cqw);grid-auto-rows:${(em*1.5).toFixed(2)}cqw;border:.3cqw solid #1d2433;flex:none">${it.map(x=>`<div style="display:flex;align-items:center;justify-content:center;border:.15cqw solid #b9c7df;font-size:${em}cqw;line-height:1">${x[0]}</div>`).join('')}</div>`;
+   const D=[['links von',-1,0],['rechts von',1,0],['über',0,-1],['unter',0,1]],Q=[];
+   for(const i of shuffle([...Array(9).keys()])){const x=i%3,y=Math.floor(i/3);for(const [w,dx,dy] of shuffle(D)){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<3&&ny>=0&&ny<3&&!Q.some(q=>q[0]===i&&q[1]===w)){Q.push([i,w,ny*3+nx]);break}}}
+   const N=sz(s,8,4,3),qs=Q.slice(0,N).map(([a,w,b])=>`<div style="display:flex;align-items:center;gap:1.2cqw;white-space:nowrap">Was ist ${w} <span style="font-size:1.4em;line-height:1;flex:none;display:inline-flex">${it[a][0]}</span>? ${gap(5.4,it[b][1])}</div>`).join('');
+   return {title:'Oben, unten, links, rechts',anw:'Schau genau: Was ist links, rechts, über oder unter dem Bild? Schreibe das Wort auf.',
+    html:`<div style="display:flex;gap:4cqw;align-items:flex-start;${s>0.9?'flex-direction:column;align-items:center':''}">${grid}<div style="display:flex;flex-direction:column;gap:${sz(s,2.8,1.6,1)}cqw 3cqw;font-size:${fs}cqw">${qs}</div></div>${s>0.9?`<div class="wbank" style="font-size:${fs*.9}cqw;margin-top:2cqw">${it.map(x=>`<span>${x[1]}</span>`).join('')}</div>`:''}`}}
+  if(o.art==='muster'){const N=sz(s,6,3,2),w=sz(s,6.2,5.4,4.6),rows=[];
+   for(let i=0;i<N;i++){const L=k<=1?R(2,3):R(2,4),unit=Array.from({length:L},()=>[pick(Object.keys(MUF)),pick(MCOL)]);if(unit.every(u=>u[0]===unit[0][0]&&u[1]===unit[0][1]))unit[1]=[unit[0][0]==='K'?'Q':'K',unit[1][1]];
+    const shown=L*2+R(0,L-1),total=Math.min(13,shown+L+2),seq=Array.from({length:total},(_,j)=>unit[j%L]);
+    rows.push(`<div style="display:flex;gap:.8cqw;align-items:center;flex-wrap:nowrap">${seq.map((e,j)=>j<shown?mShape(e,w):`<span style="width:${w}cqw;height:${w}cqw;border:.2cqw dashed #9aa3b5;border-radius:1cqw;display:inline-flex;flex:none">${mShape(e,w,true)}</span>`).join('')}</div>`)}
+   return {title:'Muster fortsetzen',anw:'Wie geht das Muster weiter? Zeichne und male die Formen in die leeren Kästchen.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,4,2.6,1.6)}cqw">${rows.join('')}</div>`}}
+  if(o.art==='sym'){const N=sz(s,2,1,1),cell=sz(s,3.6,3,2.4),figs=[];
+   for(let i=0;i<N;i++){const ax=o.achse==='g'?(i%2?'h':'v'):o.achse,hw=k<=2?4:5,H=sz(s,8,7,6),n=k<=2?R(6,9):R(9,14),sh=growShape(hw,H,n,hw-1),col=pick(['#9fbdec','#bfe3c9','#f7c8a8','#e4c6f0']);
+    const C=hw*2,Rw=H,hz=ax==='h',P=(x,y)=>hz?[y,x]:[x,y];let inner='';sh.forEach(c=>{const x=c%100,y=Math.floor(c/100);inner+=cellR(...P(x,y),col)+cellR(...P(C-1-x,y),'#f5a25d',true)});
+    inner+=hz?`<line x1="-.1" y1="${hw}" x2="${Rw+.1}" y2="${hw}" stroke="#d9432f" stroke-width=".14" stroke-dasharray=".4 .25"/>`:`<line x1="${hw}" y1="-.1" x2="${hw}" y2="${Rw+.1}" stroke="#d9432f" stroke-width=".14" stroke-dasharray=".4 .25"/>`;
+    const svg=hz?gridSVG(Rw,C,cell*(s>0.9?1:.8),inner):gridSVG(C,Rw,cell,inner);
+    figs.push(`<div style="display:flex;justify-content:center">${svg}</div>`)}
+   return {title:'Symmetrie',anw:'Die rote Linie ist ein Spiegel. Male das Spiegelbild auf der anderen Seite an.',
+    html:`<div style="display:flex;${s>0.9?'flex-direction:column':''};gap:4cqw;align-items:center;justify-content:center">${figs.join('')}</div>${s>0.9?mkMerk('Symmetrie',['Eine Figur ist symmetrisch, wenn beide Hälften gleich sind.','Zähle die Kästchen bis zur Spiegelachse. Das Spiegelbild ist gleich weit entfernt.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+  if(o.art==='winkel'){const N=sz(s,8,4,4),w=sz(s,15,12,9.5),A=shuffle([90,90,90,90,45,60,120,135,80,100,110,70]).slice(0,N);
+   const cards=A.map(a=>`<div class="card" style="gap:.6cqw">${winkelSVG(a,R(0,11)*30,w)}<div style="display:flex;gap:2cqw;font-size:${fs*.9}cqw">${['ja','nein'].map(z=>`<span style="display:inline-flex;align-items:center;gap:.5cqw"><span class="bx" style="min-width:1.2em;height:1.1em">${(z==='ja')===(a===90)?sol('✗'):''}</span>${z}</span>`).join('')}</div></div>`).join('');
+   let draw='';if(s>0.9){const L=[0,1,2].map(()=>{const r=R(0,5)*30+R(0,1)*15,x=50,y=50,dx=Math.cos(r*Math.PI/180)*34,dy=-Math.sin(r*Math.PI/180)*34,nx=-dy*.7,ny=dx*.7;
+     return `<svg viewBox="0 0 100 100" style="width:22cqw;height:22cqw"><line x1="${x-dx}" y1="${y-dy}" x2="${x+dx}" y2="${y+dy}" stroke="#1d2433" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.6" fill="#d9432f"/><line class="sol" x1="${x}" y1="${y}" x2="${x+nx}" y2="${y+ny}" stroke="#d9432f" stroke-width="2" stroke-dasharray="4 3"/></svg>`});
+    draw=`<div class="ws-sub" style="font-size:${fs*1.05}cqw;margin-top:3cqw;font-weight:800">Zeichne mit dem Geodreieck beim roten Punkt eine Linie, die einen rechten Winkel bildet.</div><div style="display:flex;justify-content:space-around;margin-top:1cqw">${L.join('')}</div>`}
+   return {title:'Rechte Winkel',anw:'Ist das ein rechter Winkel? Prüfe mit dem Geodreieck oder mit einem gefalteten Papier. Kreuze an.',
+    html:`<div class="g" style="grid-template-columns:repeat(4,1fr);gap:1.6cqw">${cards}</div>${draw}${s>0.9?mkMerk('Rechter Winkel',['Ein rechter Winkel ist so wie die Ecke von einem Blatt Papier.','Lege das Geodreieck mit der Mittellinie auf eine Linie: Die Kante zeigt den rechten Winkel.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+  if(o.art==='netz'){const N=sz(s,8,4,3),cs=sz(s,4.2,3.4,2.6),ok=shuffle(NETZ_OK),no=shuffle(NETZ_NO),L=shuffle(Array.from({length:N},(_,i)=>i%2?[no[i%no.length],false]:[ok[i%ok.length],true]));
+   const cards=L.map(([n,v])=>`<div class="card" style="gap:1cqw;justify-content:space-between">${netzSVG(netzTrans(n),cs)}<div style="display:flex;gap:2cqw;font-size:${fs*.9}cqw">${['ja','nein'].map(z=>`<span style="display:inline-flex;align-items:center;gap:.5cqw"><span class="bx" style="min-width:1.2em;height:1.1em">${(z==='ja')===v?sol('✗'):''}</span>${z}</span>`).join('')}</div></div>`).join('');
+   return {title:'Würfelnetze',anw:'Kann man aus dem Netz einen Würfel falten? Kreuze an. Tipp: Zeichne das Netz auf Kästchenpapier ab, schneide es aus und probiere es.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?4:3},1fr);gap:1.6cqw">${cards}</div>${s>0.9?mkMerk('Würfelnetze',['Ein Würfel hat 6 gleiche Quadrate als Flächen.','Es gibt genau 11 verschiedene Würfelnetze.','Kein Netz hat 4 Quadrate, die zusammen ein großes Quadrat bilden.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+  const N=sz(s,2,1,1),c1=sz(s,2.6,2.2,1.8),out=[];
+  for(let i=0;i<N;i++){const f=figGen(4,4),col=pick(['#9fbdec','#bfe3c9','#f7c8a8']);let a='',b='';f.cells.forEach(c=>{const x=c%100,y=Math.floor(c/100);a+=cellR(x+1,y+1,col);for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]])b+=cellR(2*x+1+dx,2*y+1+dy,'#f5a25d',true)});
+   out.push(`<div style="display:flex;gap:4cqw;align-items:flex-start;justify-content:center">${gridSVG(6,6,c1,a)}<span style="font-size:${fs*1.4}cqw;align-self:center">→</span>${gridSVG(10,10,c1,b)}</div>`)}
+  return {title:'Vergrößern im Raster',anw:'Zeichne die Figur doppelt so groß: Aus jedem Kästchen werden 2 mal 2 Kästchen.',
+   html:`<div style="display:flex;flex-direction:column;gap:4cqw">${out.join('')}</div>${s>0.9?mkMerk('Vergrößern',['Doppelt so groß: Jede Seite wird doppelt so lang.','Beginne bei einer Ecke und zähle die Kästchen.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const v=rng()<.5;return {v,p:netzTrans(v?pick(NETZ_OK):pick(NETZ_NO))}},front:x=>`<div style="margin:0 auto">${netzSVG(x.p,6).replace(/cqw/g,'em')}</div><div>Kann man daraus einen Würfel falten?</div>`,
+  choices:()=>['ja','nein'],keep:true,correct:x=>x.v?'ja':'nein',after:x=>x.v?'Ja, das ist ein Würfelnetz.':'Nein, dabei würden zwei Flächen übereinander liegen.'})}});
+
+// ---------- Runden und Überschlag ----------
+const rnd=(n,st)=>Math.round(n/st)*st,fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+T({id:'m-runden',fach:'M',stufen:[3,4],t:'Runden und Überschlag',info:'Zahlen auf Zehner, Hunderter und Tausender runden, am Zahlenstrahl entscheiden und Ergebnisse mit dem Überschlag schätzen und prüfen.',
+ opts:[opt('art','Übung',[['tab','Runden (Tabelle)'],['zs','Runden am Zahlenstrahl'],['ueb','Überschlag rechnen'],['pruef','Mit Überschlag prüfen']],'tab')],def:{4:{art:'ueb'}},
+ blatt(o,s,k){const fs=2.9,merk=mkMerk('Runden',['Schau auf die Ziffer rechts von der Stelle, auf die du rundest.','0, 1, 2, 3, 4: abrunden. 5, 6, 7, 8, 9: aufrunden.','≈ heißt „ungefähr“.'],fs*.82,'#2f5fd0','#eef3fb');
+  if(o.art==='tab'){const cols=k<=3?[[10,'Zehner'],[100,'Hunderter']]:[[100,'Hunderter'],[1000,'Tausender'],[10000,'Zehntausender']],N=sz(s,10,5,3),lo=k<=3?101:1001,hi=k<=3?999:99999;
+   const rows=Array.from({length:N},()=>{let n;do{n=R(lo,hi)}while(n%10===0);return n});
+   return {title:'Runden',anw:'Runde die Zahlen. Schau auf die Ziffer rechts von der Rundungsstelle.',
+    html:`<table class="t" style="font-size:${fs*1.05}cqw"><tr><th>Zahl</th>${cols.map(c=>`<th>auf ${c[1]}</th>`).join('')}</tr>${rows.map(n=>`<tr style="height:${sz(s,6.6,5.6,4.8)}cqw"><td><b>${fmtN(n)}</b></td>${cols.map(([st])=>`<td>≈ ${gap(4,fmtN(rnd(n,st)))}</td>`).join('')}</tr>`).join('')}</table>${s>0.9?merk:''}`}}
+  if(o.art==='zs'){const N=sz(s,4,2,1),st=k<=3?pick([10,100]):pick([100,1000]),items=[];
+   for(let i=0;i<N;i++){const step=st/10,a=(k<=3?(st===10?R(1,98):R(1,9)):(st===100?R(10,98):R(1,98)))*st,n=a+R(1,9)*step;
+    const W=600,L=30,Rr=570,x=v=>L+(v-a)/st*(Rr-L);let g=`<line x1="${L-10}" y1="40" x2="${Rr+10}" y2="40" stroke="#1d2433" stroke-width="2.4"/>`;
+    for(let j=0;j<=10;j++){const v=a+j*step,X=x(v);g+=`<line x1="${X}" y1="${j%5?32:26}" x2="${X}" y2="${j%5?48:54}" stroke="#1d2433" stroke-width="${j%5?1.6:2.4}"/>`}
+    g+=`<text x="${L}" y="78" font-size="20" text-anchor="middle" font-weight="700">${fmtN(a)}</text><text x="${Rr}" y="78" font-size="20" text-anchor="middle" font-weight="700">${fmtN(a+st)}</text>`;
+    const X=x(n);g+=`<line x1="${X-8}" y1="32" x2="${X+8}" y2="48" stroke="#d9432f" stroke-width="3.4"/><line x1="${X-8}" y1="48" x2="${X+8}" y2="32" stroke="#d9432f" stroke-width="3.4"/>`;
+    items.push(`<div><svg viewBox="0 0 ${W} 86" style="width:${sz(s,86,80,70)}cqw;height:${(sz(s,86,80,70)*86/W).toFixed(2)}cqw;display:block;margin:0 auto">${g}</svg><div style="font-size:${fs}cqw;display:flex;gap:4cqw;justify-content:center;flex-wrap:wrap">Die Zahl beim Kreuz: ${gap(4,fmtN(n))} <span>gerundet: ≈ ${gap(4,fmtN(rnd(n,st)))}</span></div></div>`)}
+   return {title:'Runden am Zahlenstrahl',anw:'Welche Zahl ist beim Kreuz? Liegt sie näher beim linken oder beim rechten Ende? Runde.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,5,3,2)}cqw">${items.join('')}</div>${s>0.9?merk:''}`}}
+  const st=k<=3?100:1000,lo=k<=3?110:1100,hi=k<=3?899:8999,mk=()=>{const op=k>=4&&rng()<.25?'·':pick(['+','−']);let a,b;
+    if(op==='·'){a=R(12,98);b=R(12,49);return {op,a,b,ra:rnd(a,10),rb:rnd(b,10),r:a*b}}
+    a=R(lo,hi);b=R(lo,hi);if(op==='−'&&b>a)[a,b]=[b,a];if(op==='−'&&rnd(a,st)===rnd(b,st))a+=st;return {op,a,b,ra:rnd(a,st),rb:rnd(b,st),r:op==='+'?a+b:a-b}};
+  const ev=t=>t.op==='+'?t.ra+t.rb:t.op==='−'?t.ra-t.rb:t.ra*t.rb;
+  if(o.art==='ueb'){const N=sz(s,8,4,3),it=Array.from({length:N},mk);
+   return {title:'Überschlag',anw:`Runde beide Zahlen auf ${k<=3?'Hunderter':'Tausender'} (beim Malrechnen auf Zehner) und rechne den Überschlag.`,
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,3.4,2.4,1.6)}cqw;font-size:${fs*1.05}cqw">${it.map(t=>`<div style="display:flex;gap:3cqw;align-items:center;white-space:nowrap"><b style="width:28cqw">${fmtN(t.a)} ${t.op} ${fmtN(t.b)}</b><span>Ü: ${gap(3.4,fmtN(t.ra))} ${t.op} ${gap(3.4,fmtN(t.rb))} = ${gap(4,fmtN(ev(t)))}</span></div>`).join('')}</div>${s>0.9?mkMerk('Überschlag',['Mit dem Überschlag schätzt du das Ergebnis ungefähr.','Runde zuerst beide Zahlen, dann rechne im Kopf.','So merkst du, ob dein genaues Ergebnis stimmen kann.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+  const N=sz(s,8,4,3),it=Array.from({length:N},()=>{const t=mk(),wrong=rng()<.45,d=t.op==='·'?R(3,9)*100:R(3,8)*st;const shown=wrong?(t.r-d>0&&rng()<.5?t.r-d:t.r+d):t.r;return {...t,shown,ok:!wrong}});
+  return {title:'Kann das stimmen?',anw:'Prüfe mit dem Überschlag: Kann das Ergebnis stimmen? Kreuze an.',
+   html:`<table class="t" style="font-size:${fs}cqw"><tr><th>Rechnung</th><th>Überschlag</th><th>kann stimmen</th><th>falsch</th></tr>${it.map(t=>`<tr style="height:${sz(s,7,5.6,4.6)}cqw"><td style="white-space:nowrap">${fmtN(t.a)} ${t.op} ${fmtN(t.b)} = ${fmtN(t.shown)}</td><td style="white-space:nowrap">≈ ${gap(4,fmtN(ev(t)))}</td><td><span class="bx" style="min-width:1.3em">${t.ok?sol('✗'):''}</span></td><td><span class="bx" style="min-width:1.3em">${t.ok?'':sol('✗')}</span></td></tr>`).join('')}</table>${s>0.9?mkMerk('Überschlag',['Ist das Ergebnis weit weg vom Überschlag, ist es wahrscheinlich falsch.','Dann rechne noch einmal genau nach.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const s2=pick([10,100]),n=R(11,989);return n%s2===0?{n:n+3,s2}:{n,s2}},front:x=>`<div style="font-size:2.6em;font-weight:800">${x.n}</div><div>Runde auf ${x.s2===10?'Zehner':'Hunderter'}.</div>`,
+  choices:x=>[...new Set([rnd(x.n,x.s2),Math.floor(x.n/x.s2)*x.s2,Math.ceil(x.n/x.s2)*x.s2,rnd(x.n,x.s2)+x.s2])].slice(0,3).map(String),correct:x=>String(rnd(x.n,x.s2)),after:x=>`${x.n} ≈ ${rnd(x.n,x.s2)}`})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
