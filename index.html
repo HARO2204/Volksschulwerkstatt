@@ -575,8 +575,8 @@ T({id:'m-einmaleins',fach:'M',stufen:[2,3],t:'Einmaleins',info:'Malreihen, Getei
   segs(st,(k,v)=>{r=+v;neu()});act(st,{neu,play(){shown=0;draw();clearTimers();every(()=>{if(shown<f){shown++;draw()}},700)},all(){shown=f;draw()}});neu()}});
 
 T({id:'m-schriftlich',fach:'M',stufen:[3,4],t:'Schriftlich rechnen',info:'Schriftliche Addition, Subtraktion, Multiplikation und Division in Rechenkästchen.',
- opts:[opt('op','Rechenart',[['+','Addition'],['-','Subtraktion'],['*','Multiplikation'],[':','Division']],'+'),opt('st','Stellen',[[3,'dreistellig (bis 1 000)'],[4,'vierstellig (bis 10 000)'],[5,'fünfstellig']],3)],def:{4:{st:4}},
- blatt(o,s){const st=+o.st,op=o.op,N=op===':'?sz(s,st>=5?4:6,2,2):sz(s,op==='*'?6:9,3,3);let h='';
+ opts:[opt('op','Rechenart',[['+','Addition'],['-','Subtraktion'],['*','Multiplikation'],[':','Division']],'+'),opt('st','Stellen',[[3,'dreistellig (bis 1 000)'],[4,'vierstellig (bis 10 000)'],[5,'fünfstellig']],3),{...opt('dv','Teiler',[[1,'einstellig'],[2,'zweistellig']],1),whenKey:'op',when:[':']}],def:{4:{st:4,dv:2}},
+ blatt(o,s){const st=+o.st,op=o.op,N=op===':'?sz(s,st>=5||(st>=4&&+o.dv===2)?4:6,2,2):sz(s,op==='*'?6:9,3,3);let h='';
   const lo=10**(st-1),hi=10**st-1;
   for(let i=0;i<N;i++){let a,b,cells=[],cols;
    if(op==='+'||op==='-'){a=R(lo,hi);b=R(lo/ (st>3?10:1),hi);if(op==='+'&&a+b>hi*1.9)b=R(lo,hi-a>lo?hi-a:lo);if(op==='-'&&b>=a){[a,b]=[b,a]};if(a===b)a++;
@@ -589,10 +589,10 @@ T({id:'m-schriftlich',fach:'M',stufen:[3,4],t:'Schriftlich rechnen',info:'Schrif
      const top=[...String(a)].map(x=>`<span>${x}</span>`).join('')+`<span>·</span>`+[...String(b)].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(cols-line.length);
      const emp=k=>'<span></span>'.repeat(cols*k);const rs=String(r);
      h+=`<div class="sw" style="--n:${cols}">${top}${b>9?emp(2):''}${'<span class="ul"></span>'.repeat(cols)}${'<span></span>'.repeat(cols-rs.length)}${[...rs].map(x=>`<span>${sol(x)}</span>`).join('')}</div>`}
-   else{b=R(2,9);const q=R(Math.ceil(lo/b),Math.floor(hi/b));a=q*b;const line=`${a}:${b}=`,cols=line.length+String(q).length;
-     h+=`<div class="sw" style="--n:${cols}">${[...line].map(x=>`<span>${x}</span>`).join('')}${[...String(q)].map(x=>`<span>${sol(x)}</span>`).join('')}${'<span></span>'.repeat(cols*sz(s,4,3,2))}</div>`}}
+   else{b=+o.dv===2?pick([R(11,25),R(12,49)]):R(2,9);const q=R(Math.max(2,Math.ceil(lo/b)),Math.floor(hi/b));a=q*b;const line=`${a}:${b}=`,cols=line.length+String(q).length;
+     h+=`<div class="sw" style="--n:${cols}">${[...line].map(x=>`<span>${x}</span>`).join('')}${[...String(q)].map(x=>`<span>${sol(x)}</span>`).join('')}${'<span></span>'.repeat(cols*sz(s,+o.dv===2?5:4,3,2))}</div>`}}
   return {anw:{'+':'Rechne schriftlich. Denke an den Übertrag.','-':'Rechne schriftlich. Denke an den Übertrag.','*':'Multipliziere schriftlich.',':':'Dividiere schriftlich. Schreibe die Nebenrechnungen in die Kästchen.'}[op],
-   html:`<div class="g" style="flex:1;align-content:space-evenly;grid-template-columns:repeat(${op===':'?(st>=5?1:2):3},1fr);justify-items:center;align-items:start;row-gap:4cqw">${h}</div>`}},
+   html:`<div class="g" style="flex:1;align-content:space-evenly;grid-template-columns:repeat(${op===':'?(st>=5||(st>=4&&+o.dv===2)?1:2):3},1fr);justify-items:center;align-items:start;row-gap:4cqw">${h}</div>`}},
  tafel(st){let a,b,col,carry,res,car,dig=3,txt='';
   st.innerHTML=`<div class="ctl">${seg('d',[[2,'zweistellig'],[3,'dreistellig'],[4,'vierstellig']],3)}<button class="btn" data-a="neu">Neue Aufgabe</button><button class="btn pri" data-a="step">Nächster Schritt</button><button class="btn" data-a="all">Alles</button></div><div class="canvas col"><div class="sa"></div><div class="note" style="font-size:1.2em"></div></div>`;
   const draw=()=>{const L=dig+1,da=String(a).padStart(L,' '),db=String(b).padStart(L,' ');const cl=(c,ex='')=>`<span style="display:flex;align-items:center;justify-content:center;${ex}">${c}</span>`;
@@ -631,9 +631,9 @@ function formShape(t,x,y,r,rot){const st='fill="none" stroke="#1d2433" stroke-wi
   if(t==='D')return `<polygon points="${x},${y-r} ${x+r*.95},${y+r*.7} ${x-r*.95},${y+r*.7}" ${st} transform="rotate(${rot} ${x} ${y})"/>`;
   if(t==='Q')return `<rect x="${x-r*.8}" y="${y-r*.8}" width="${r*1.6}" height="${r*1.6}" ${st}/>`;
   return rot%180?`<rect x="${x-r*.55}" y="${y-r}" width="${r*1.1}" height="${r*2}" ${st}/>`:`<rect x="${x-r}" y="${y-r*.55}" width="${r*2}" height="${r*1.1}" ${st}/>`;}
-T({id:'m-formen',fach:'M',stufen:[1,2],t:'Formen erkennen',info:'Kreis, Dreieck, Quadrat und Rechteck erkennen, zählen und färbig anmalen.',
- opts:[opt('n','Anzahl Formen',[['w','wenige'],['v','viele']],'w')],
- blatt(o,s){const C=6,Rw=sz(s,o.n==='v'?5:4,2,1);let cells=shuffle([...Array(C*Rw).keys()]).slice(0,Math.round(C*Rw*(o.n==='v'?.9:.7)));const cnt={K:0,D:0,Q:0,R:0};let g='';
+T({id:'m-formen',fach:'M',stufen:[1,2],t:'Formen und Körper',info:'Kreis, Dreieck, Quadrat und Rechteck erkennen, zählen und färbig anmalen – und die Körper Würfel, Quader, Kugel, Zylinder, Kegel und Pyramide benennen.',
+ opts:[opt('art','Übung',[['fl','Flächen anmalen und zählen'],['kp','Körper benennen']],'fl'),{...opt('n','Anzahl Formen',[['w','wenige'],['v','viele']],'w'),when:['fl']}],
+ blatt(o,s){if(o.art==='kp')return koerperBlatt(s);const C=6,Rw=sz(s,o.n==='v'?5:4,2,1);let cells=shuffle([...Array(C*Rw).keys()]).slice(0,Math.round(C*Rw*(o.n==='v'?.9:.7)));const cnt={K:0,D:0,Q:0,R:0};let g='';
   cells.forEach(c=>{const t=pick(['K','D','Q','R']);cnt[t]++;g+=formShape(t,(c%C)*100+50+R(-10,10),Math.floor(c/C)*100+50+R(-8,8),R(26,38),pick([0,0,90,180,30]))});
   const nm={K:'Kreise',D:'Dreiecke',Q:'Quadrate',R:'Rechtecke'},fb={K:'rot',D:'blau',Q:'gelb',R:'grün'};
   return {anw:`Male an: Kreise rot, Dreiecke blau, Quadrate gelb, Rechtecke grün. Zähle dann.`,
@@ -646,9 +646,9 @@ T({id:'m-formen',fach:'M',stufen:[1,2],t:'Formen erkennen',info:'Kreis, Dreieck,
   on(st,'click','.hs',g=>{const s=shapes[+g.dataset.i];if(s.hit)return;s.hit=true;if(s.t===target)found++;draw()});
   segs(st,(k,v)=>{target=v;neu()});act(st,{neu});neu()}});
 
-T({id:'m-uhr',fach:'M',stufen:[1,2,3],t:'Uhrzeit',info:'Uhrzeiten lesen und Zeiger einzeichnen – mit den österreichischen Zeitangaben wie „viertel drei“ und „dreiviertel vier“.',
- opts:[opt('lv','Uhrzeiten',[['h','volle Stunden'],['hh','halbe Stunden'],['v','Viertelstunden'],['5','5-Minuten-Schritte'],['1','minutengenau']],'hh'),opt('art','Aufgabe',[['l','Uhr lesen'],['z','Zeiger einzeichnen'],['g','gemischt']],'g')],def:{1:{lv:'h'},2:{lv:'v'},3:{lv:'5'}},
- blatt(o,s){const N=sz(s,9,3,3);const ms={h:[0],hh:[0,30],v:[0,15,30,45],'5':[...Array(12).keys()].map(x=>x*5),'1':[...Array(60).keys()]}[o.lv];let h='';
+T({id:'m-uhr',fach:'M',stufen:[1,2,3,4],t:'Uhrzeit und Zeitspannen',info:'Uhrzeiten lesen und Zeiger einzeichnen – mit den österreichischen Zeitangaben wie „viertel drei“ und „dreiviertel vier“ – und Zeitspannen berechnen.',
+ opts:[{...opt('lv','Uhrzeiten',[['h','volle Stunden'],['hh','halbe Stunden'],['v','Viertelstunden'],['5','5-Minuten-Schritte'],['1','minutengenau']],'hh'),when:['l','z','g']},opt('art','Aufgabe',[['l','Uhr lesen'],['z','Zeiger einzeichnen'],['g','gemischt'],['span','Zeitspannen']],'g')],def:{1:{lv:'h'},2:{lv:'v'},3:{lv:'5'},4:{lv:'1',art:'span'}},
+ blatt(o,s,k){if(o.art==='span')return uhrSpan(s,k);const N=sz(s,9,3,3);const ms={h:[0],hh:[0,30],v:[0,15,30,45],'5':[...Array(12).keys()].map(x=>x*5),'1':[...Array(60).keys()]}[o.lv];let h='';
   for(let i=0;i<N;i++){const H=R(1,12),M=pick(ms),k=o.art==='g'?(i%2?'z':'l'):o.art,t=`${H}:${String(M).padStart(2,'0')}`;
    h+=k==='l'?`<div class="card" style="border:0">${uhrSVG(H,M).replace('<svg','<svg style="width:20cqw"')}<div class="rz">${box(t,'w')} Uhr</div></div>`
      :`<div class="card" style="border:0">${uhrSVG(H,M,{zeiger:false,solZ:true}).replace('<svg','<svg style="width:20cqw"')}<div class="rz"><b>${t}</b> Uhr</div></div>`}
@@ -1436,9 +1436,9 @@ const SVOK=/(ie|ei|au|eu|äu|[aeiouäöü])/i;
 function silWord(x,mark){return x.sy.map((s,i)=>{let h=esc(s);if(mark&&i===0){const m=s.match(SVOK);if(m){const k=s.indexOf(m[0]);h=esc(s.slice(0,k))+`<span class="hlv">${esc(m[0])}</span>`+esc(s.slice(k+m[0].length))}}return `<span class="syl">${h}</span>`}).join('')}
 function silAuf(x){if(!x.a)return esc(x.w);const k=x.w.indexOf(x.a);return esc(x.w.slice(0,k))+`<span class="hla">${esc(x.a)}</span>`+esc(x.w.slice(k+x.a.length))}
 const SOK=(cls,on)=>`<span style="display:inline-flex;align-items:center;gap:.8cqw"><span class="bx" style="min-width:1.6em;height:1.3em">${on?sol('✗'):''}</span>${cls}</span>`;
-T({id:'d-silbe',fach:'D',stufen:[1,2,3],t:'Silben und Aufpass-Stellen',info:'Silben schwingen, offene und geschlossene erste Silbe unterscheiden, Aufpass-Stellen (Doppelbuchstaben, ck, tz, ie) begründen und Endungen -el, -en, -er.',
+T({id:'d-silbe',fach:'D',stufen:[1,2,3,4],t:'Silben und Aufpass-Stellen',info:'Silben schwingen, offene und geschlossene erste Silbe unterscheiden, Aufpass-Stellen (Doppelbuchstaben, ck, tz, ie) begründen und Endungen -el, -en, -er.',
  opts:[opt('art','Übung',[['kreuz','Offen oder geschlossen? (ankreuzen)'],['sort','Offen oder geschlossen? (in Tabelle schreiben)'],['gespr','Rechtschreibgespräch: Warum?'],['end','Endungen -el, -en, -er']],'kreuz')],
- def:{1:{art:'kreuz'},3:{art:'gespr'}},
+ def:{1:{art:'kreuz'},3:{art:'gespr'},4:{art:'gespr'}},
  blatt(o,s,k){const fs=k<=1?3.2:3;
   if(o.art==='kreuz'){const it=shuffle([...shuffle(SW.filter(x=>x.t==='o')).slice(0,sz(s,5,2,1)),...shuffle(SW.filter(x=>x.t==='g')).slice(0,sz(s,5,2,1))]);
    return {title:'Offene und geschlossene Silben',anw:'Schwinge das Wort und zeichne die Silbenbögen. Markiere den Selbstlaut (Vokal) in der ersten Silbe. Ist die erste Silbe offen oder geschlossen? Kreuze an.',
@@ -1825,9 +1825,9 @@ const ZN=[['der Apfel','der Baum','der Apfelbaum'],['die Sonne','die Blume','die
  ['das Wasser','die Flasche','die Wasserflasche'],['der Vogel','das Haus','das Vogelhaus'],['das Buch','das Regal','das Bücherregal'],['die Blume','der Topf','der Blumentopf'],
  ['das Bett','die Decke','die Bettdecke'],['der Tisch','das Bein','das Tischbein'],['die Schule','die Tasche','die Schultasche'],['die Milch','der Zahn','der Milchzahn']];
 const nw=x=>x.split(' ')[1],na=x=>x.split(' ')[0];
-T({id:'d-nomen-zus',fach:'D',stufen:[2,3],t:'Zusammengesetzte Nomen',info:'Aus zwei Nomen wird eins: Bilder benennen, Wörter zusammensetzen und zerlegen, den richtigen Begleiter finden.',
+T({id:'d-nomen-zus',fach:'D',stufen:[2,3,4],t:'Zusammengesetzte Nomen',info:'Aus zwei Nomen wird eins: Bilder benennen, Wörter zusammensetzen und zerlegen, den richtigen Begleiter finden.',
  opts:[opt('art','Übung',[['bild','Bilder: Aus zwei Wörtern wird eins'],['artikel','mit Begleiter (der, die, das)'],['bau','Wörter zusammenbauen (ohne Bilder)'],['zer','Nomen zerlegen'],['g','gemischtes Blatt']],'bild'),
-  opt('wahl','Wörter',[['z','zufällig'],['a','Bild 1–8'],['b','Bild 9–16']],'z')],def:{3:{art:'artikel'}},
+  opt('wahl','Wörter',[['z','zufällig'],['a','Bild 1–8'],['b','Bild 9–16']],'z')],def:{3:{art:'artikel'},4:{art:'zer'}},
  blatt(o,s){const pool=o.wahl==='a'?[...Array(8).keys()]:o.wahl==='b'?[...Array(8).keys()].map(x=>x+8):shuffle([...Array(16).keys()]);
   const bildRows=(N,withArt)=>{const it=pool.slice(0,N),ph=sz(s,9.5,8.5,8);return `<div style="display:flex;flex-direction:column;gap:1.8cqw">${it.map(i=>`<div style="display:flex;align-items:center;gap:1.6cqw;border:.25cqw solid #e1e6ef;border-radius:1.4cqw;padding:1cqw 1.6cqw"><img src="${NOMIMG.l[i]}" alt="" style="height:${ph}cqw;width:${(ph*1.25).toFixed(1)}cqw;object-fit:contain"><b style="font-size:4cqw;color:#1f3a6b">+</b><img src="${NOMIMG.r[i]}" alt="" style="height:${ph}cqw;width:${(ph*1.25).toFixed(1)}cqw;object-fit:contain"><b style="font-size:4cqw;color:#1f3a6b">=</b><div style="flex:1;min-width:0;border-bottom:.25cqw solid #8b94a8;height:${(ph*.7).toFixed(1)}cqw;display:flex;align-items:flex-end;font-size:3.2cqw;padding-bottom:.4cqw">${sol(withArt?ZN[i][2]:nw(ZN[i][2]))}</div></div>`).join('')}</div>`};
   const bau=(N,off=0)=>{const it=pool.slice(off,off+N);return `<div class="g" style="grid-template-columns:1fr;gap:2.6cqw">${it.map(i=>`<div class="rz" style="font-size:3cqw;display:flex;gap:1.4cqw;align-items:center;white-space:nowrap">${ZN[i][0]} + ${ZN[i][1]} = <span style="flex:1;border-bottom:.22cqw solid #8b94a8;min-height:4cqw;display:flex;align-items:flex-end">${sol(ZN[i][2])}</span></div>`).join('')}</div>`};
@@ -2254,8 +2254,9 @@ T({id:'s-jause',fach:'S',stufen:[1,2],t:'Gesunde Jause',info:'Lebensmittel nach 
 // ---------- Längen messen ----------
 const CM=100/21;
 const LGEG=[['ein Bleistift','cm'],['ein Radiergummi','cm'],['die Tafel','m'],['das Klassenzimmer','m'],['ein Buch','cm'],['die Schultür','m'],['ein Schuh','cm'],['ein Fußballfeld','m'],['ein Daumen','cm'],['ein Bus','m'],['ein Löffel','cm'],['der Schulgang','m'],['ein Blatt Papier','cm'],['ein Baum','m']];
-T({id:'m-laenge',fach:'M',stufen:[2,3],t:'Längen messen (cm, m)',info:'Linien mit dem Lineal messen und zeichnen, cm oder m wählen und Längen umrechnen (1 m = 100 cm).',
- opts:[opt('art','Übung',[['mess','Linien messen'],['zeich','Linien zeichnen'],['einh','cm oder m?'],['umr','Umrechnen m und cm']],'mess')],
+const LGEG3=[['eine Ameise','mm'],['ein Reiskorn','mm'],['die Dicke einer Münze','mm'],['ein Fingernagel','mm'],['der Weg nach Wien','km'],['eine Radtour','km'],['die Donau','km'],['ein Marathonlauf','km'],['die Fahrt in den Urlaub','km']];
+T({id:'m-laenge',fach:'M',stufen:[2,3,4],t:'Längen (mm, cm, dm, m, km)',info:'Linien mit dem Lineal messen und zeichnen, die passende Einheit wählen und Längen umrechnen – ab der 3. Klasse auch mm und km.',
+ opts:[opt('art','Übung',[['mess','Linien messen'],['zeich','Linien zeichnen'],['einh','Passende Einheit'],['umr','Umrechnen']],'mess')],def:{4:{art:'umr'}},
  blatt(o,s,k){const fs=k<=2?3.1:2.9,hw='Zum Messen das Blatt in tatsächlicher Größe (100 %) drucken, nicht „an Seite anpassen“.';
   if(o.art==='mess'){const N=sz(s,8,4,3),L=Array.from({length:N},()=>R(2,15));
    return {title:'Linien messen',anw:'Miss die Linien mit dem Lineal. Schreibe die Länge auf.',hinweis:hw,
@@ -2263,34 +2264,62 @@ T({id:'m-laenge',fach:'M',stufen:[2,3],t:'Längen messen (cm, m)',info:'Linien m
   if(o.art==='zeich'){const N=sz(s,7,4,3),L=Array.from({length:N},()=>R(3,15));
    return {title:'Linien zeichnen',anw:'Zeichne die Linien mit dem Lineal genau so lang. Beginne beim Punkt.',hinweis:hw,
     html:`<div style="display:flex;flex-direction:column;gap:${sz(s,5,3.6,2.6)}cqw">${L.map(l=>`<div style="display:flex;align-items:center;gap:2cqw;font-size:${fs}cqw"><b style="width:10cqw">${l} cm</b><span style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#1d2433;flex:none"></span><span class="sol" style="width:${(l*CM).toFixed(3)}cqw;border-top:.4cqw solid #d9432f;margin-left:-.8cqw"></span></div>`).join('')}</div>`}}
-  if(o.art==='einh'){const it=shuffle(LGEG).slice(0,sz(s,10,6,4));
-   return {title:'Zentimeter oder Meter?',anw:'Wie misst du die Länge? Kreuze an: cm oder m.',
-    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,2.4,1.8,1.2)}cqw 4cqw;font-size:${fs}cqw">${it.map(([t,u])=>`<div style="display:flex;align-items:center;gap:2cqw"><span style="flex:1">${t}</span>${['cm','m'].map(x=>`<span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.4em;height:1.2em">${x===u?sol('✗'):''}</span>${x}</span>`).join('')}</div>`).join('')}</div>
-     ${s>0.9?mkMerk('Längen',['Kurze Dinge misst du in Zentimetern (cm).','Lange Dinge misst du in Metern (m).','1 m = 100 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}}
-  const N=sz(s,12,8,4),T2=Array.from({length:N},(_,i)=>{const t=i%4,m=R(1,9),c=R(1,9)*10+(k>2?R(0,9):0);
-   return t===0?`${m} m = ${gap(2.6,m*100)} cm`:t===1?`${m*100} cm = ${gap(2,m)} m`:t===2?`${m} m ${c} cm = ${gap(2.6,m*100+c)} cm`:`${m*100+c} cm = ${gap(1.6,m)} m ${gap(1.8,c)} cm`});
-  return {title:'Meter und Zentimeter',anw:'Rechne um. Denke daran: 1 m = 100 cm.',
-   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${shuffle(T2).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>${s>0.9?mkMerk('Längen',['1 m = 100 cm','2 m 50 cm = 250 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}},
+  if(o.art==='einh'){const big=k>=3,UU=big?['mm','cm','m','km']:['cm','m'],it=big?shuffle([...shuffle(LGEG).slice(0,sz(s,5,3,2)),...shuffle(LGEG3).slice(0,sz(s,5,3,2))]):shuffle(LGEG).slice(0,sz(s,10,6,4));
+   return {title:big?'Die passende Längeneinheit':'Zentimeter oder Meter?',anw:`Wie misst du die Länge? Kreuze an: ${UU.join(', ')}.`,
+    html:`<div class="g" style="grid-template-columns:repeat(${big?1:2},1fr);gap:${sz(s,2.4,1.8,1.2)}cqw 4cqw;font-size:${fs}cqw">${it.map(([t,u])=>`<div style="display:flex;align-items:center;gap:2cqw"><span style="flex:1">${t}</span>${UU.map(x=>`<span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.4em;height:1.2em">${x===u?sol('✗'):''}</span>${x}</span>`).join('')}</div>`).join('')}</div>
+     ${s>0.9?mkMerk('Längen',big?['Ganz kleine Dinge misst du in Millimetern (mm).','Kurze Dinge misst du in Zentimetern (cm), lange in Metern (m).','Weite Wege misst du in Kilometern (km).']:['Kurze Dinge misst du in Zentimetern (cm).','Lange Dinge misst du in Metern (m).','1 m = 100 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}}
+  const N=sz(s,12,8,4),T2=Array.from({length:N},(_,i)=>{const m=R(1,9),c=R(1,9)*10+(k>2?R(0,9):0),d=R(1,9),L=[
+    ()=>`${m} m = ${gap(2.6,m*100)} cm`,()=>`${m*100} cm = ${gap(2,m)} m`,()=>`${m} m ${c} cm = ${gap(2.6,m*100+c)} cm`,()=>`${m*100+c} cm = ${gap(1.6,m)} m ${gap(1.8,c)} cm`,
+    ()=>`${d} dm = ${gap(2.2,d*10)} cm`,()=>`${m} m = ${gap(2.2,m*10)} dm`];
+   if(k>=3)L.push(()=>`${d} cm = ${gap(2.2,d*10)} mm`,()=>`${d} cm ${m} mm = ${gap(2.2,d*10+m)} mm`,()=>`${m} km = ${gap(3,m*1000)} m`,()=>`${m*1000} m = ${gap(1.6,m)} km`,()=>`${m} km ${c*2} m = ${gap(3,m*1000+c*2)} m`);
+   return L[k>=3?(i%4===0?R(0,5):R(6,L.length-1)):i%L.length]()});
+  return {title:'Längen umrechnen',anw:k>=3?'Rechne um. Denke an 1 km = 1 000 m, 1 m = 100 cm, 1 cm = 10 mm.':'Rechne um. Denke daran: 1 m = 10 dm = 100 cm.',
+   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${shuffle(T2).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>${s>0.9?mkMerk('Längen',k>=3?['1 km = 1 000 m','1 m = 10 dm = 100 cm','1 dm = 10 cm','1 cm = 10 mm']:['1 m = 10 dm = 100 cm','1 dm = 10 cm','2 m 50 cm = 250 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}},
  tafel(st){quizTafel(st,{next:()=>pick(LGEG),front:x=>`<div style="font-size:2.2em;font-weight:700">${x[0]}</div>`,choices:()=>['cm','m'],keep:true,correct:x=>x[1],after:x=>`${x[0]}: in ${x[1]==='cm'?'Zentimetern':'Metern'}`})}});
 
+const ZSP=['Die Turnstunde','Der Kinofilm','Die Zugfahrt','Der Ausflug','Das Fußballtraining','Die Geburtstagsfeier','Die Busfahrt','Der Schwimmkurs','Das Konzert','Die Wanderung','Die Mittagspause','Die Musikstunde'];
+function uhrSpan(s,k){const fs=3,N=sz(s,8,4,3),st=k>=4?5:k===3?5:15,fm=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,fd=d=>d<60?`${d} min`:`${Math.floor(d/60)} h${d%60?` ${d%60} min`:''}`;
+  const it=Array.from({length:N},(_,i)=>{const a=R(7*60/st,17*60/st)*st,d=R(Math.ceil(15/st),(k>=3?150:90)/st)*st;return {w:ZSP[i%ZSP.length],a,d,e:a+d,t:i%3}});
+  const cell=(v,f,isGap,w)=>isGap?`${gap(w,f(v))}`:`<b>${f(v)}</b>`;
+  const rows=shuffle(it).map(x=>`<tr style="height:${sz(s,7.4,6.4,5.6)}cqw"><td style="text-align:left">${x.w}</td><td style="white-space:nowrap">${cell(x.a,fm,x.t===2,2.6)} Uhr</td><td style="white-space:nowrap">${x.t===0?gap(4.4,fd(x.d)):`<b>${fd(x.d)}</b>`}</td><td style="white-space:nowrap">${cell(x.e,fm,x.t===1,2.6)} Uhr</td></tr>`).join('');
+  return {title:'Zeitspannen',anw:'Ergänze: Wann beginnt es, wie lange dauert es, wann endet es?',
+   html:`<table class="t" style="font-size:${fs}cqw;width:100%"><tr><th style="text-align:left">Was?</th><th>Beginn</th><th>Dauer</th><th>Ende</th></tr>${rows}</table>${s>0.9?mkMerk('Zeitspannen',['1 h = 60 min','Rechne in Schritten: zuerst bis zur vollen Stunde, dann weiter.','Beispiel: 8:40 → 9:00 sind 20 min, 9:00 → 9:15 sind 15 min, zusammen 35 min.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+
+const KNM={W:'Würfel',Q:'Quader',K:'Kugel',Z:'Zylinder',G:'Kegel',P:'Pyramide'};
+function koerperSVG(t,w){const st='stroke="#1d2433" stroke-width="2" stroke-linejoin="round"',d='stroke="#1d2433" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';let g='';
+  if(t==='W'||t==='Q'){const x0=12,y0=38,fw=t==='W'?50:66,fh=t==='W'?50:36,dx=22,dy=-18,y1=y0+(t==='W'?0:14);
+   g=`<polygon points="${x0},${y1} ${x0+dx},${y1+dy} ${x0+fw+dx},${y1+dy} ${x0+fw},${y1}" fill="#cfe0fb" ${st}/><polygon points="${x0+fw},${y1} ${x0+fw+dx},${y1+dy} ${x0+fw+dx},${y1+dy+fh} ${x0+fw},${y1+fh}" fill="#9fbdec" ${st}/><rect x="${x0}" y="${y1}" width="${fw}" height="${fh}" fill="#e6efff" ${st}/><path d="M${x0} ${y1+fh} L${x0+dx} ${y1+fh+dy} L${x0+dx} ${y1+dy} M${x0+dx} ${y1+fh+dy} L${x0+fw+dx} ${y1+fh+dy}" ${d}/>`}
+  else if(t==='K')g=`<circle cx="50" cy="52" r="38" fill="#fde2b8" ${st}/><ellipse cx="50" cy="52" rx="38" ry="11" fill="none" stroke="#1d2433" stroke-width="1.2" stroke-dasharray="4 3"/><ellipse cx="36" cy="36" rx="9" ry="6" fill="#fff" opacity=".7"/>`;
+  else if(t==='Z')g=`<path d="M22 24 L22 80 A28 9 0 0 0 78 80 L78 24" fill="#c9ecd6" ${st}/><path d="M22 80 A28 9 0 0 1 78 80" ${d}/><ellipse cx="50" cy="24" rx="28" ry="9" fill="#e4f7eb" ${st}/>`;
+  else if(t==='G')g=`<path d="M50 10 L20 80 A30 9 0 0 0 80 80 Z" fill="#f8d0d6" ${st}/><path d="M20 80 A30 9 0 0 1 80 80" ${d}/>`;
+  else g=`<polygon points="14,82 64,82 86,64 50,10" fill="#f6e7a6" ${st}/><polygon points="14,82 64,82 50,10" fill="#fbf1c8" ${st}/><path d="M14 82 L36 64 L86 64 M36 64 L50 10" ${d}/>`;
+  return `<svg viewBox="0 0 100 100" style="width:${w}cqw;height:${w}cqw">${g}</svg>`}
+const KALL=[['ein Ball','K'],['eine Orange','K'],['eine Dose','Z'],['eine Kerze','Z'],['ein Schuhkarton','Q'],['eine Milchpackung','Q'],['ein Spielwürfel','W'],['ein Zuckerwürfel','W'],['eine Eistüte','G'],['ein Partyhut','G'],['ein Zelt mit vier Ecken','P'],['eine Klopapierrolle','Z'],['eine Murmel','K'],['ein Ziegelstein','Q']];
+function koerperBlatt(s){const fs=3,N=sz(s,8,4,3),ks=Object.keys(KNM),L=shuffle([...shuffle(ks),...shuffle(ks)]).slice(0,N),cw=sz(s,17,15,12);
+  const bank=`<div class="wbank" style="font-size:${fs}cqw">${ks.map(x=>`<span>${KNM[x]}</span>`).join('')}</div>`;
+  const grid=`<div class="g" style="grid-template-columns:repeat(4,1fr);gap:${sz(s,2.4,1.6,1)}cqw 2cqw;margin-top:1.4cqw">${L.map(t=>`<div class="card" style="gap:1cqw">${koerperSVG(t,cw)}<div style="font-size:${fs}cqw">${gap(5.4,KNM[t])}</div></div>`).join('')}</div>`;
+  const all=s>0.9?`<div class="ws-sub" style="font-size:${fs*1.05}cqw;margin-top:3cqw;font-weight:800">Welche Form hat es?</div><div class="g" style="grid-template-columns:repeat(2,1fr);gap:2.4cqw 4cqw;font-size:${fs}cqw;margin-top:1.2cqw">${shuffle(KALL).slice(0,8).map(([w,t])=>`<div style="white-space:nowrap">${w}: ${gap(5.4,KNM[t])}</div>`).join('')}</div>`:'';
+  return {title:'Körper',anw:'Wie heißt der Körper? Schreibe den Namen darunter.',html:bank+grid+all}}
+
 // ---------- Gewichte und Hohlmaße ----------
-const GEW=[['Ein Apfel wiegt etwa 15','dag'],['Eine Schultasche wiegt etwa 4','kg'],['Ein Packerl Butter wiegt 25','dag'],['Ein Sackerl Mehl wiegt 1','kg'],['Ein großer Hund wiegt etwa 30','kg'],['Ein Stück Würfelzucker wiegt etwa 3','g'],['Eine Tafel Schokolade wiegt 10','dag'],['Ein Kind wiegt etwa 25','kg'],['Ein Blatt Papier wiegt etwa 5','g'],['In eine Badewanne passen etwa 150','l'],['In eine Tasse passen etwa 200','ml'],['In einen Kübel passen etwa 10','l'],['In einen Löffel passen etwa 5','ml'],['Eine Flasche Wasser hat 1','l'],['Ein Fläschchen Saft hat 250','ml']];
-T({id:'m-gewicht',fach:'M',stufen:[3,4],t:'Gewichte und Hohlmaße',info:'Passende Einheit wählen (g, dag, kg, ml, l), umrechnen und vergleichen.',
+const GEW=[['Ein Apfel wiegt etwa 15','dag'],['Eine Schultasche wiegt etwa 4','kg'],['Ein Packerl Butter wiegt 25','dag'],['Ein Sackerl Mehl wiegt 1','kg'],['Ein großer Hund wiegt etwa 30','kg'],['Ein Stück Würfelzucker wiegt etwa 3','g'],['Eine Tafel Schokolade wiegt 10','dag'],['Ein Kind wiegt etwa 25','kg'],['Ein Blatt Papier wiegt etwa 5','g'],['In eine Badewanne passen etwa 150','l'],['In eine Tasse passen etwa 200','ml'],['In einen Kübel passen etwa 10','l'],['In einen Löffel passen etwa 5','ml'],['Eine Flasche Wasser hat 1','l'],['Ein Fläschchen Saft hat 250','ml'],['Ein Auto wiegt etwa 1','t'],['Ein Elefant wiegt etwa 5','t'],['Ein voller Lastwagen wiegt etwa 20','t'],['Ein Nashorn wiegt etwa 2','t']];
+const gewU=k=>k<=2?['dag','kg','l']:['g','dag','kg','t','ml','l'];
+T({id:'m-gewicht',fach:'M',stufen:[2,3,4],t:'Gewichte und Hohlmaße',info:'Passende Einheit wählen (dag, kg, l – ab der 3. Klasse auch g, t, ml), umrechnen und vergleichen.',
  opts:[opt('art','Übung',[['einh','Passende Einheit'],['umr','Umrechnen'],['vergl','Vergleichen']],'einh')],
- blatt(o,s,k){const fs=k<=3?3:2.9,merk=mkMerk('Gewichte und Hohlmaße',['1 kg = 100 dag','1 dag = 10 g','1 kg = 1 000 g','1 l = 1 000 ml','½ l = 500 ml'],fs*.85,'#2f5fd0','#eef3fb');
-  if(o.art==='einh'){const it=shuffle(GEW).slice(0,sz(s,10,6,4));
-   return {title:'Die passende Einheit',anw:'Welche Einheit passt? Schreibe g, dag, kg, ml oder l.',
-    html:`<div class="wbank" style="font-size:${fs}cqw"><span>g</span><span>dag</span><span>kg</span><span>ml</span><span>l</span></div><div style="display:flex;flex-direction:column;gap:${sz(s,2.2,1.6,1)}cqw;font-size:${fs}cqw;margin-top:1.4cqw">${it.map(([t,u])=>`<div>${t} ${gap(2.6,u)}.</div>`).join('')}</div>${s>0.9?merk:''}`}}
-  const conv=()=>{const t=R(0,5),a=R(1,9),b=R(1,9);
-   return [[`${a} kg`,a*100,'dag'],[`${a*100} dag`,a,'kg'],[`${a} dag`,a*10,'g'],[`${a} l`,a*1000,'ml'],[`${a} kg ${b*10} dag`,a*100+b*10,'dag'],[`${a*1000} ml`,a,'l']][t]};
+ blatt(o,s,k){const fs=k<=3?3:2.9,U=gewU(k),merk=mkMerk('Gewichte und Hohlmaße',k<=2?['1 kg = 100 dag','½ kg = 50 dag','Flüssigkeiten misst du in Litern (l).']:['1 t = 1 000 kg','1 kg = 100 dag','1 dag = 10 g','1 kg = 1 000 g','1 l = 1 000 ml'],fs*.85,'#2f5fd0','#eef3fb');
+  if(o.art==='einh'){const it=shuffle(GEW.filter(x=>U.includes(x[1]))).slice(0,sz(s,10,6,4));
+   return {title:'Die passende Einheit',anw:`Welche Einheit passt? Schreibe ${U.slice(0,-1).join(', ')} oder ${U.at(-1)}.`,
+    html:`<div class="wbank" style="font-size:${fs}cqw">${U.map(u=>`<span>${u}</span>`).join('')}</div><div style="display:flex;flex-direction:column;gap:${sz(s,2.2,1.6,1)}cqw;font-size:${fs}cqw;margin-top:1.4cqw">${it.map(([t,u])=>`<div>${t} ${gap(2.6,u)}.</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  const conv=()=>{const a=R(1,9),b=R(1,9),L=[[`${a} kg`,a*100,'dag'],[`${a*100} dag`,a,'kg'],[`${a} kg ${b*10} dag`,a*100+b*10,'dag']];
+   if(k>=3)L.push([`${a} dag`,a*10,'g'],[`${a} l`,a*1000,'ml'],[`${a*1000} ml`,a,'l'],[`${a} t`,a*1000,'kg'],[`${a*1000} kg`,a,'t']);return pick(L)};
   if(o.art==='umr'){const N=sz(s,12,8,4),it=Array.from({length:N},conv);
    return {title:'Umrechnen',anw:'Rechne in die angegebene Einheit um.',
     html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${it.map(([a,b,u])=>`<div style="white-space:nowrap">${a} = ${gap(3,b)} ${u}</div>`).join('')}</div>${s>0.9?merk:''}`}}
   const P=[['1 kg','90 dag',1,'>'],['500 g','50 dag',1,'='],['3 dag','40 g',1,'<'],['2 kg','2 000 g',1,'='],['½ kg','60 dag',1,'<'],['1 l','900 ml',1,'>'],['½ l','500 ml',1,'='],['250 ml','½ l',1,'<'],['5 dag','5 g',1,'>'],['1 kg 20 dag','120 dag',1,'='],['80 dag','1 kg',1,'<'],['3 l','2 500 ml',1,'>']];
-  const it=shuffle(P).slice(0,sz(s,12,8,4));
+  const it=shuffle(k<=2?P.filter(p=>!/ g|ml|½/.test(p[0]+' '+p[1])).concat([['1 kg','100 dag',1,'='],['30 dag','1 kg',1,'<'],['2 kg','150 dag',1,'>'],['½ kg','50 dag',1,'='],['5 l','3 l',1,'>'],['70 dag','1 kg',1,'<']]):P.concat([['1 t','900 kg',1,'>'],['2 000 kg','2 t',1,'=']])).slice(0,sz(s,12,8,4));
   return {title:'Vergleichen',anw:'Setze ein: <, > oder =.',
    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${it.map(([a,b,,r])=>`<div style="white-space:nowrap">${a} <span class="bx" style="min-width:1.6em">${sol(r)}</span> ${b}</div>`).join('')}</div>${s>0.9?merk:''}`}},
- tafel(st){quizTafel(st,{next:()=>pick(GEW),front:x=>`<div style="font-size:1.8em;font-weight:700">${x[0]} …</div>`,choices:()=>['g','dag','kg','ml','l'],keep:true,correct:x=>x[1],after:x=>`${x[0]} ${x[1]}.`})}});
+ tafel(st){quizTafel(st,{next:()=>pick(GEW),front:x=>`<div style="font-size:1.8em;font-weight:700">${x[0]} …</div>`,choices:()=>['g','dag','kg','t','ml','l'],keep:true,correct:x=>x[1],after:x=>`${x[0]} ${x[1]}.`})}});
 
 // ---------- Wörtliche Rede ----------
 const REDE=[['Mia','ruft','Komm schnell her','!'],['Tom','fragt','Wann beginnt die Pause','?'],['die Lehrerin','sagt','Packt eure Hefte aus','.'],['Opa','erzählt','Früher gab es keine Handys','.'],['Lena','flüstert','Ich habe ein Geheimnis','.'],['der Bäcker','fragt','Was darf es sein','?'],['Papa','ruft','Das Essen ist fertig','!'],['Max','jubelt','Wir haben gewonnen','!'],['Anna','fragt','Spielst du mit mir','?'],['die Ärztin','sagt','Bleib heute im Bett','.'],['Ben','schreit','Pass auf','!'],['Oma','fragt','Hast du Hunger','?'],['Sara','antwortet','Ich komme gleich','.'],['der Busfahrer','sagt','Bitte alle einsteigen','.']];
@@ -2365,9 +2394,9 @@ T({id:'s-wasser',fach:'S',stufen:[3,4],t:'Wasser',info:'Wasserkreislauf beschrif
 function figGen(maxW,maxH){const w=R(2,maxW),h=R(2,maxH),cells=new Set();for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells.add(y*100+x);
   if(rng()<.5&&w>2&&h>2){const cw=R(1,w-1),ch=R(1,h-1),cx=rng()<.5?0:w-cw,cy=rng()<.5?0:h-ch;for(let y=cy;y<cy+ch;y++)for(let x=cx;x<cx+cw;x++)cells.delete(y*100+x)}
   let U=0;cells.forEach(c=>{const x=c%100,y=Math.floor(c/100);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!cells.has((y+dy)*100+x+dx))U++})});return {cells,w,h,A:cells.size,U}}
-T({id:'m-flaeche',fach:'M',stufen:[4],t:'Fläche und Umfang',info:'Fläche (cm²) und Umfang (cm) von Figuren auf Zentimeterpapier bestimmen und Rechtecke berechnen.',
- opts:[opt('art','Übung',[['kaest','Figuren auf Kästchenpapier'],['rech','Rechtecke berechnen']],'kaest')],
- blatt(o,s,k){const fs=2.9,merk=mkMerk('Fläche und Umfang',['Die <b>Fläche</b> zählt die Kästchen: 1 Kästchen = 1 cm².','Der <b>Umfang</b> ist der Weg rundherum, gemessen in cm.','Rechteck: Fläche = Länge · Breite','Rechteck: Umfang = 2 · Länge + 2 · Breite'],fs*.82,'#2f5fd0','#eef3fb');
+T({id:'m-flaeche',fach:'M',stufen:[3,4],t:'Fläche und Umfang',info:'Umfang von Quadrat und Rechteck, Fläche (cm²) und Umfang auf Zentimeterpapier, Rechtecke berechnen und Flächenmaße umrechnen.',
+ opts:[opt('art','Übung',[['umf','Umfang von Quadrat und Rechteck'],['kaest','Figuren auf Kästchenpapier'],['rech','Rechtecke berechnen'],['mass','Flächenmaße umrechnen']],'kaest')],def:{3:{art:'umf'}},
+ blatt(o,s,k){if(o.art==='umf')return flUmfang(s,k);if(o.art==='mass')return flMasse(s,k);const fs=2.9,merk=mkMerk('Fläche und Umfang',['Die <b>Fläche</b> zählt die Kästchen: 1 Kästchen = 1 cm².','Der <b>Umfang</b> ist der Weg rundherum, gemessen in cm.','Rechteck: Fläche = Länge · Breite','Rechteck: Umfang = 2 · Länge + 2 · Breite'],fs*.82,'#2f5fd0','#eef3fb');
   if(o.art==='kaest'){const sm=s<0.4,C=sm?12:18,Rr=s>0.9?10:s>0.4?6:4,nf=s>0.9?4:2,cs=CM,regs=nf===4?[[0,0],[9,0],[0,5],[9,5]]:sm?[[0,0],[6,0]]:[[0,0],[9,0]],rh=nf===4?5:Rr;
    const F=regs.map(([rx,ry])=>{const f=figGen(sm?4:7,rh-2);f.ox=rx+1;f.oy=ry+1;return f});
    const svg=`<svg viewBox="0 0 ${C} ${Rr}" style="width:${(C*cs).toFixed(2)}cqw;display:block;margin:0 auto">${Array.from({length:C+1},(_,i)=>`<line x1="${i}" y1="0" x2="${i}" y2="${Rr}" stroke="#b9c7df" stroke-width=".03"/>`).join('')}${Array.from({length:Rr+1},(_,i)=>`<line x1="0" y1="${i}" x2="${C}" y2="${i}" stroke="#b9c7df" stroke-width=".03"/>`).join('')}
@@ -2380,6 +2409,107 @@ T({id:'m-flaeche',fach:'M',stufen:[4],t:'Fläche und Umfang',info:'Fläche (cm²
  tafel(st){quizTafel(st,{next:()=>{const f=figGen(6,4);return f},front:f=>`<svg viewBox="-.5 -.5 ${f.w+1} ${f.h+1}" style="height:8em">${[...f.cells].map(c=>`<rect x="${c%100}" y="${Math.floor(c/100)}" width="1" height="1" fill="#c9d6f5" stroke="#1d2433" stroke-width=".05"/>`).join('')}</svg><div>Wie groß ist die Fläche?</div>`,
   choices:f=>[...new Set([f.A,f.A+R(1,3),Math.max(1,f.A-R(1,3)),f.U])].slice(0,4).map(x=>x+' cm²'),correct:f=>f.A+' cm²',after:f=>`Fläche: ${f.A} cm², Umfang: ${f.U} cm`})}});
 
+function flUmfang(s,k){const fs=2.9,N=sz(s,8,4,3),cm=2.1;
+  const it=Array.from({length:N},(_,i)=>{const q=i%3===1,l=R(2,q?6:9),b=q?l:R(1,Math.min(5,l-1));return {q,l,b}});
+  const fig=f=>`<div style="height:${(6.4*cm).toFixed(2)}cqw;display:flex;align-items:center;justify-content:center"><div style="width:${(f.l*cm).toFixed(2)}cqw;height:${(f.b*cm).toFixed(2)}cqw;border:.4cqw solid #2f5fd0;background:#eef3fb;position:relative"><span style="position:absolute;bottom:-${(fs*1.1).toFixed(2)}cqw;left:-3cqw;right:-3cqw;text-align:center;font-size:${fs*.72}cqw">${f.l} cm</span>${f.q?'':`<span style="position:absolute;left:calc(100% + .8cqw);top:50%;transform:translateY(-50%);font-size:${fs*.72}cqw;white-space:nowrap">${f.b} cm</span>`}</div></div>`;
+  const cards=it.map(f=>`<div style="border:.25cqw solid #c7cfdd;border-radius:1.4cqw;padding:1.4cqw 2cqw;display:flex;flex-direction:column;gap:1.6cqw"><div style="font-size:${fs}cqw"><b>${f.q?'Quadrat':'Rechteck'}</b>: ${f.q?`a = ${f.l} cm`:`l = ${f.l} cm, b = ${f.b} cm`}</div>${s>0.4?fig(f):''}<div style="font-size:${fs}cqw;white-space:nowrap">U = ${gap(5,f.q?4*f.l:2*f.l+2*f.b)} cm</div></div>`).join('');
+  return {title:'Der Umfang',anw:'Berechne den Umfang. Der Umfang ist der Weg einmal rundherum. Rechne im Heft oder daneben.',
+   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:3},1fr);gap:2.4cqw 3cqw">${cards}</div>${s>0.9?mkMerk('Umfang',['Quadrat: U = 4 · a','Rechteck: U = 2 · l + 2 · b','Der Umfang wird in cm (oder m) angegeben.'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+const FLE=[['mm²','cm²'],['cm²','dm²'],['dm²','m²'],['m²','a'],['a','ha'],['ha','km²']];
+function flMasse(s,k){const fs=3,N=sz(s,14,8,4);
+  const it=Array.from({length:N},(_,i)=>{const [kl,gr]=pick(FLE),t=i%4,a=R(1,9),b=R(1,99);
+   return t===0?`${a} ${gr} = ${gap(2.8,a*100)} ${kl}`:t===1?`${a*100} ${kl} = ${gap(2,a)} ${gr}`:t===2?`${a} ${gr} ${b} ${kl} = ${gap(3,a*100+b)} ${kl}`:`${a*100+b} ${kl} = ${gap(1.6,a)} ${gr} ${gap(1.8,b)} ${kl}`});
+  return {title:'Flächenmaße umrechnen',anw:'Rechne um. Die Umwandlungszahl bei Flächenmaßen ist 100.',
+   html:`${s>0.4?`<div style="display:flex;justify-content:center;gap:1.2cqw;flex-wrap:wrap;font-size:${fs*.9}cqw;font-weight:700;margin-bottom:2cqw">${['km²','ha','a','m²','dm²','cm²','mm²'].map((u,i,A)=>`<span class="bx" style="min-width:3em">${u}</span>${i<A.length-1?'<span style="color:#2f5fd0">·100 →</span>':''}`).join('')}</div>`:''}<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.2,2.6,1.8)}cqw 4cqw;font-size:${fs}cqw">${shuffle(it).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>${s>0.9?mkMerk('Flächenmaße',['1 cm² = 100 mm²  ·  1 dm² = 100 cm²  ·  1 m² = 100 dm²','1 a = 100 m²  ·  1 ha = 100 a  ·  1 km² = 100 ha','Vom größeren zum kleineren Maß: mal 100. Vom kleineren zum größeren: durch 100.'],fs*.8,'#2f5fd0','#eef3fb'):''}`}}
+
+// ---------- Daten und Zufall ----------
+const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
+ {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
+ {t:'Zootiere',f:'Welches Zootier mögen die Kinder am liebsten?',w:'Tier',i:[['🦁','Löwe'],['🐘','Elefant'],['🦒','Giraffe'],['🐼','Panda'],['🦓','Zebra']]},
+ {t:'Gemüse',f:'Welches Gemüse mögen die Kinder am liebsten?',w:'Gemüse',i:[['🥒','Gurke'],['🌽','Mais'],['🍅','Tomate'],['🍄','Pilz']]}];
+const DCOL=['#f5a25d','#62b6e6','#7cc58f','#e88bb0','#b99be8'];
+function tallySVG(n,h){const g5=Math.floor(n/5),r=n%5,u=h*.22;let p='',x=2;
+  for(let g=0;g<g5;g++){for(let i=0;i<4;i++)p+=`<line x1="${x+i*u}" y1="1" x2="${x+i*u}" y2="${h-1}"/>`;p+=`<line x1="${x-u*.5}" y1="${h*.8}" x2="${x+u*3.5}" y2="${h*.2}"/>`;x+=u*5.2}
+  for(let i=0;i<r;i++)p+=`<line x1="${x+i*u}" y1="1" x2="${x+i*u}" y2="${h-1}"/>`;x+=r*u;
+  return `<svg viewBox="0 0 ${Math.max(x+2,4)} ${h}" style="height:1.3em;vertical-align:middle" stroke="#d9432f" stroke-width="${h*.07}" stroke-linecap="round">${p}</svg>`}
+function datSet(k,s){const th=pick(DTH),n=Math.min(th.i.length,k<=1?3:k===2?4:5,s<0.4?4:5),it=shuffle(th.i).slice(0,n);
+  const mx=k<=1?9:k===2?10:k===3?20:100,st=k>=4?5:k===3?1:1;let v;
+  do{v=it.map(()=>R(k>=4?2:1,mx/st)*st)}while(new Set(v).size<v.length);return {th,it,v,mx}}
+function chartSVG(D,o){const {it,v}=D,hor=o.ori==='b',n=it.length,top=Math.max(...v),step=D.mx<=10?1:D.mx<=20?2:10,ymax=Math.ceil((o.draw?D.mx:top+step)/step)*step;
+  const z=o.fz||1,W=600,H=hor?40+n*56*Math.min(z,1.3)+20*z:(z>1?320:380),L=hor?110*z:50*z,B=hor?30*z:50*z,T=14,Rm=20,pw=W-L-Rm,ph=H-T-B;let g='';
+  const pos=val=>val/ymax*(hor?pw:ph);
+  for(let y=0;y<=ymax;y+=step/(D.mx>20?2:1)){const major=Math.abs(y/step-Math.round(y/step))<1e-6,lab=major&&Math.round(y/step)%((z>1&&ymax/step>8)?2:1)===0,c=hor?L+pos(y):H-B-pos(y);
+   g+=hor?`<line x1="${c}" y1="${T}" x2="${c}" y2="${H-B}" stroke="${major?'#b9c7df':'#e1e8f4'}" stroke-width="1"/>${lab?`<text x="${c}" y="${H-B+20*z}" font-size="${15*z}" text-anchor="middle" fill="#1d2433">${y}</text>`:''}`
+    :`<line x1="${L}" y1="${c}" x2="${W-Rm}" y2="${c}" stroke="${major?'#b9c7df':'#e1e8f4'}" stroke-width="1"/>${lab?`<text x="${L-8}" y="${c+5*z}" font-size="${15*z}" text-anchor="end" fill="#1d2433">${y}</text>`:''}`}
+  const slot=(hor?ph:pw)/n,bw=slot*.56;
+  it.forEach((x,i)=>{const c=(hor?T:L)+slot*(i+.5),len=pos(v[i]),col=DCOL[i%5],cls=o.draw?`class="sol" style="fill:${col}"`:`fill="${col}"`;
+   g+=hor?`<rect x="${L}" y="${c-bw/2}" width="${len}" height="${bw}" ${cls} stroke="#1d2433" stroke-width="1.4"/><text x="${L-8}" y="${c+6*z}" font-size="${17*z}" text-anchor="end" fill="#1d2433" font-weight="700">${x[1]}</text>`
+    :`<rect x="${c-bw/2}" y="${H-B-len}" width="${bw}" height="${len}" ${cls} stroke="#1d2433" stroke-width="1.4"/><text x="${c}" y="${H-B+24*z}" font-size="${17*z}" text-anchor="middle" fill="#1d2433" font-weight="700">${x[1]}</text>`});
+  g+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#1d2433" stroke-width="2"/><line x1="${L}" y1="${H-B}" x2="${W-Rm}" y2="${H-B}" stroke="#1d2433" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:${o.w}cqw;height:${(o.w*H/W).toFixed(2)}cqw;display:block;margin:0 auto;flex:none">${g}</svg>`}
+function datFragen(D,k,s,fs){const {th,it,v}=D,iMax=v.indexOf(Math.max(...v)),iMin=v.indexOf(Math.min(...v)),sum=v.reduce((a,b)=>a+b,0);
+  const tab=s<0.9?`<table class="t" style="font-size:${fs*.9}cqw;width:auto;margin:0 auto"><tr><th>${th.w}</th><th>Anzahl</th></tr>${it.map((x,i)=>`<tr><td style="text-align:left;white-space:nowrap">${x[0]} ${x[1]}</td><td>${gap(1.6,v[i])}</td></tr>`).join('')}</table>`:`<table class="t" style="font-size:${fs}cqw;width:auto;margin:0 auto"><tr><th>${th.w}</th>${it.map(x=>`<td>${x[0]} ${x[1]}</td>`).join('')}</tr><tr><th>Anzahl</th>${it.map((x,i)=>`<td>${gap(1.6,v[i])}</td>`).join('')}</tr></table>`;
+  const [a,b]=shuffle([...it.keys()]).slice(0,2),[hi,lo]=v[a]>=v[b]?[a,b]:[b,a];
+  const Q=[`Am beliebtesten ist: ${gap(5,it[iMax][1])}`,`Am wenigsten Stimmen hat: ${gap(5,it[iMin][1])}`];
+  if(k>=2&&s>0.9)Q.push(`So viele Kinder wurden gefragt: ${gap(2.4,sum)}`);
+  if(k>=3&&s>0.9)Q.push(`${it[hi][1]} hat um ${gap(2,v[hi]-v[lo])} Stimmen mehr als ${it[lo][1]}.`);
+  return tab+`<div style="display:flex;flex-direction:column;gap:${sz(s,2.4,1.8,1.2)}cqw;font-size:${fs}cqw;margin-top:${sz(s,2.4,1.6,1)}cqw">${(s>0.4?Q:[]).map(q=>`<div style="${s<0.9?'white-space:nowrap':''}">${q}</div>`).join('')}</div>`}
+const ZCOL={rot:'#e5484d',blau:'#2f6fd6',gelb:'#f2c230',grün:'#3aa55d'};
+function sackSVG(balls,w){const pos=[[36,62],[52,64],[68,62],[44,78],[60,78],[30,78],[76,78],[52,48]];
+  return `<svg viewBox="0 0 100 100" style="width:${w}cqw;height:${w}cqw;flex:none"><path d="M38 22 Q30 30 22 48 Q10 90 50 92 Q90 90 78 48 Q70 30 62 22 Z" fill="#f3e3c3" stroke="#1d2433" stroke-width="2"/><path d="M36 22 Q50 28 64 22 M40 15 L44 24 M60 15 L56 24" stroke="#8a6a3a" stroke-width="3" fill="none" stroke-linecap="round"/>${balls.map((c,i)=>`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="7" fill="${ZCOL[c]}" stroke="#1d2433" stroke-width="1.4"/>`).join('')}</svg>`}
+function sackGen(){const cs=Object.keys(ZCOL),t=R(0,2),n=R(4,7);let b;
+  if(t===0)b=Array(n).fill(pick(cs));else if(t===1){const [a,c]=shuffle(cs);b=shuffle([...Array(R(1,n-1)).fill(a),...Array(n).fill(c)]).slice(0,n);if(new Set(b).size<2)b[0]=a}else{const [a,c,d]=shuffle(cs);b=shuffle([a,c,d,...Array(n-3).fill(pick([a,c,d]))])}
+  return b}
+function sackAussagen(b){const cs=Object.keys(ZCOL),inn=[...new Set(b)],out=cs.filter(c=>!inn.includes(c));const A=[];
+  if(inn.length===1)A.push([`eine ${inn[0]}e Kugel`,'sicher']);else A.push([`eine ${pick(inn)}e Kugel`,'möglich']);
+  if(out.length)A.push([`eine ${pick(out)}e Kugel`,'unmöglich']);
+  return shuffle(A).map(([t,r])=>[t.replace('grüne','grüne').replace('gelbe','gelbe'),r])}
+const ZW=['sicher','möglich','unmöglich'];
+const KLEID=[['rot','#e5484d'],['blau','#2f6fd6'],['gelb','#f2c230'],['grün','#3aa55d']],HOSE=[['schwarz','#3b3f4a'],['braun','#9a6b3f'],['grau','#a7adb8']];
+function outfitSVG(sh,ho,w,solc){if(!ho||!sh){const vb=sh?'0 2 60 46':'0 44 60 46';return `<svg viewBox="${vb}" style="width:${w}cqw;height:${(w*46/60).toFixed(2)}cqw">`+outfitSVG(sh||'#fff',ho||'#fff',w,solc).replace(/^<svg[^>]*>/,'').replace(sh?/<path d="M16 47[^>]*>/:/<path d="M18 6[^>]*>/,'')}const f=(c,isSol)=>isSol?`class="sol" style="fill:${c}"`:`fill="${c}"`;
+  return `<svg viewBox="0 0 60 90" style="width:${w}cqw;height:${w*1.5}cqw"><path d="M18 6 L42 6 L56 18 L49 27 L44 22 L44 44 L16 44 L16 22 L11 27 L4 18 Z" ${sh?f(sh,solc):'fill="#fff"'} stroke="#1d2433" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 47 L44 47 L46 86 L33 86 L30 60 L27 86 L14 86 Z" ${ho?f(ho,solc):'fill="#fff"'} stroke="#1d2433" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+
+T({id:'m-daten',fach:'M',stufen:[1,2,3,4],t:'Daten und Zufall',info:'Strichlisten, Tabellen, Piktogramme, Säulen- und Balkendiagramme lesen und zeichnen – dazu sicher, möglich, unmöglich, Kombinationen finden und Zufallsexperimente.',
+ opts:[opt('art','Übung',[['strich','Strichliste und Tabelle'],['pikto','Piktogramm lesen'],['lesen','Diagramm lesen'],['zeich','Diagramm zeichnen'],['zufall','Sicher, möglich, unmöglich'],['komb','Kombinationen finden'],['exp','Zufallsexperiment']],'strich'),
+  {...opt('ori','Diagramm',[['s','Säulen (senkrecht)'],['b','Balken (waagrecht)']],'s'),when:['lesen','zeich']}],
+ def:{1:{art:'strich'},2:{art:'pikto'},3:{art:'lesen'},4:{art:'zufall'}},
+ blatt(o,s,k){const fs=k<=2?3.1:2.9;
+  if(o.art==='strich'){const D=datSet(Math.min(k,2),s),all=[];D.it.forEach((x,i)=>{for(let j=0;j<D.v[i];j++)all.push(x[0])});
+   const C=s>0.9?10:7,cells=shuffle([...Array(Math.max(all.length,C*Math.ceil(all.length/C*1.3))).keys()]).slice(0,all.length),Rw=Math.ceil(Math.max(...cells,C)/C+.01),em=sz(s,5,3.6,2.8);
+   const pic=`<div style="position:relative;height:${(Rw*em*1.25).toFixed(2)}cqw;border:.25cqw solid #c7cfdd;border-radius:1.4cqw">${shuffle(all).map((e,i)=>`<span style="position:absolute;left:${((cells[i]%C)/C*94+1+rng()*2).toFixed(2)}%;top:${(Math.floor(cells[i]/C)*em*1.25+em*.15).toFixed(2)}cqw;font-size:${em}cqw;line-height:1">${e}</span>`).join('')}</div>`;
+   const tab=`<table class="t" style="font-size:${s<0.9?fs*.85:fs}cqw;margin-top:${s<0.9?0:2}cqw"><tr><th>${D.th.w}</th><th style="width:45%">Strichliste</th><th>Anzahl</th></tr>${D.it.map((x,i)=>`<tr style="height:${sz(s,7,5.4,4.4)}cqw"><td style="text-align:left;white-space:nowrap">${x[0]} ${x[1]}</td><td style="text-align:left;min-width:14cqw">${sol(tallySVG(D.v[i],20))}</td><td>${box(D.v[i])}</td></tr>`).join('')}</table>`;
+   return {title:'Strichliste',anw:s<0.4?'Zähle die Bilder, mache eine Strichliste und schreibe die Anzahl.':'Zähle die Bilder. Mache für jedes Bild einen Strich. Der fünfte Strich geht quer durch. Schreibe dann die Anzahl.',
+    html:(s<0.9?`<div style="display:flex;gap:3cqw;align-items:flex-start"><div style="flex:1">${pic}</div><div style="flex:1">${tab}</div></div>`:pic+tab)+(s>0.9?mkMerk('Strichliste',['Für jedes Ding machst du einen Strich: |','Der 5. Strich geht quer: so siehst du schnell 5.'],fs*.82,'#2f5fd0','#eef3fb'):'')}}
+  if(o.art==='pikto'){const D=datSet(Math.min(k,3),s),key=k>=3?2:1;if(key===2)D.v=D.v.map(x=>Math.max(2,x-(x%2)));
+   const em=sz(s,4.4,3,2.4),rows=D.it.map((x,i)=>`<tr><td style="text-align:left;white-space:nowrap;width:18%">${x[1]}</td><td style="text-align:left;font-size:${em}cqw;line-height:1.15;padding:.6cqw 1cqw">${Array(D.v[i]/key).fill(x[0]).join(' ')}</td></tr>`).join('');
+   return {title:'Piktogramm: '+D.th.t,anw:s<0.4?'Lies das Bild-Diagramm ab und schreibe die Anzahl auf.':`${D.th.f} Lies das Bild-Diagramm und beantworte die Fragen.`,
+    html:s<0.9?`<div style="display:flex;gap:3cqw;align-items:flex-start"><div style="flex:1.4"><div style="text-align:center;font-size:${fs*.85}cqw;font-weight:700;margin-bottom:.6cqw">1 Bild = ${key===1?'1 Kind':'2 Kinder'}</div><table class="t" style="font-size:${fs*.85}cqw">${rows}</table></div><div style="flex:1">${datFragen(D,k,s,fs*.9)}</div></div>`:`<div style="text-align:center;font-size:${fs}cqw;font-weight:700;margin-bottom:1cqw">1 Bild = ${key===1?'1 Kind':'2 Kinder'}</div><table class="t" style="font-size:${fs}cqw">${rows}</table><div style="margin-top:2cqw">${datFragen(D,k,s,fs)}</div>`}}
+  if(o.art==='lesen'||o.art==='zeich'){const D=datSet(k,s),draw=o.art==='zeich',sm=s<0.9,w=s>0.9?80:o.ori==='b'?(s>0.4?54:50):(s>0.4?52:46);
+   if(draw){const tab=sm?`<table class="t" style="font-size:${fs*.85}cqw;width:auto"><tr><th>${D.th.w}</th><th>Stimmen</th></tr>${D.it.map((x,i)=>`<tr><td style="text-align:left;white-space:nowrap">${x[0]} ${x[1]}</td><td><b>${D.v[i]}</b></td></tr>`).join('')}</table>`:`<table class="t" style="font-size:${fs}cqw;width:auto;margin:0 auto 2cqw"><tr><th>${D.th.w}</th>${D.it.map(x=>`<td>${x[0]} ${x[1]}</td>`).join('')}</tr><tr><th>Stimmen</th>${D.it.map((x,i)=>`<td><b>${D.v[i]}</b></td>`).join('')}</tr></table>`;
+    return {title:(o.ori==='b'?'Balkendiagramm':'Säulendiagramm')+' zeichnen',anw:s<0.4?`Zeichne ${o.ori==='b'?'die Balken':'die Säulen'} mit dem Lineal und male sie an.`:`${D.th.f} Zeichne für jede Zahl ${o.ori==='b'?'einen Balken':'eine Säule'} mit dem Lineal und male ${o.ori==='b'?'ihn':'sie'} an.`,
+     html:(sm?`<div style="display:flex;gap:3cqw;align-items:center;justify-content:center">${tab}${chartSVG(D,{ori:o.ori,draw:true,w,fz:sm?1.6:1})}</div>`:tab+chartSVG(D,{ori:o.ori,draw:true,w,fz:sm?1.6:1}))+(s>0.9?mkMerk('Diagramm',['Lies zuerst die Zahlen an der Achse.',o.ori==='b'?'Jeder Balken beginnt bei 0.':'Jede Säule beginnt bei 0.','Die Höhe zeigt, wie viele es sind.'],fs*.82,'#2f5fd0','#eef3fb'):'')}}
+   return {title:(o.ori==='b'?'Balkendiagramm':'Säulendiagramm')+': '+D.th.t,anw:s<0.4?'Lies das Diagramm ab und schreibe die Anzahl auf.':`${D.th.f} Lies das Diagramm ab und beantworte die Fragen.`,
+    html:sm?`<div style="display:flex;gap:3cqw;align-items:center">${chartSVG(D,{ori:o.ori,w,fz:sm?1.6:1})}<div style="flex:1">${datFragen(D,k,s,fs*.9)}</div></div>`:chartSVG(D,{ori:o.ori,w,fz:sm?1.6:1})+`<div style="margin-top:2cqw">${datFragen(D,k,s,fs)}</div>`}}
+  if(o.art==='zufall'){const N=sz(s,4,2,1),ws=sz(s,18,13,12);let h='';
+   for(let i=0;i<N;i++){const b=sackGen(),A=sackAussagen(b);
+    h+=`<div style="display:flex;align-items:center;gap:3cqw;padding:${sz(s,1.4,1,.6)}cqw 0;border-bottom:.2cqw solid #e1e6ef">${sackSVG(b,ws)}<div style="flex:1;display:flex;flex-direction:column;gap:1.6cqw;font-size:${fs}cqw">${A.map(([t,r])=>`<div><div>Du ziehst ohne hinzuschauen ${t}.</div><div style="display:flex;gap:3cqw;margin-top:.6cqw">${ZW.map(z=>`<span style="display:inline-flex;align-items:center;gap:.8cqw"><span class="bx" style="min-width:1.3em;height:1.2em">${z===r?sol('✗'):''}</span>${z}</span>`).join('')}</div></div>`).join('')}</div></div>`}
+   return {title:'Sicher, möglich oder unmöglich?',anw:'Du ziehst eine Kugel aus dem Sack, ohne hinzuschauen. Kreuze an.',
+    html:h+(s>0.9?mkMerk('Zufall',['<b>sicher</b>: Es passiert auf jeden Fall.','<b>möglich</b>: Es kann passieren, muss aber nicht.','<b>unmöglich</b>: Es kann nie passieren.'],fs*.82,'#2f5fd0','#eef3fb'):'')}}
+  if(o.art==='komb'){const ns=k<=2?2:3,nh=2,SH=shuffle(KLEID).slice(0,ns),HO=shuffle(HOSE).slice(0,nh),w=sz(s,7.4,5,3.6);
+   const avail=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:3cqw;margin-bottom:${sz(s,2,1,.6)}cqw">${SH.map(([n,c])=>`<div class="card" style="border:0;padding:0">${outfitSVG(c,null,w*1.1)}<span style="font-size:${fs*.8}cqw">${n}</span></div>`).join('')}<span style="width:2cqw"></span>${HO.map(([n,c])=>`<div class="card" style="border:0;padding:0">${outfitSVG(null,c,w*1.1)}<span style="font-size:${fs*.8}cqw">${n}</span></div>`).join('')}</div>`;
+   const combos=[];SH.forEach(a=>HO.forEach(b=>combos.push([a[1],b[1]])));
+   const grid=`<div class="g" style="grid-template-columns:repeat(${ns*nh},1fr);gap:1cqw;justify-items:center">${combos.map(([a,b])=>outfitSVG(a,b,w,true)).join('')}</div>`;
+   let more='';if(s>0.9){const dg=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3),nums=[];dg.forEach(a=>dg.forEach(b=>{if(a!==b)nums.push(''+a+b)}));
+    more=`<div class="ws-sub" style="font-size:${fs*1.05}cqw;margin-top:3cqw;font-weight:800">Zahlen mit Ziffernkarten</div><div style="font-size:${fs}cqw;margin-top:1cqw">Bilde alle zweistelligen Zahlen aus den Karten ${dg.map(d=>`<span class="bx" style="min-width:1.4em">${d}</span>`).join(' ')}. Jede Karte darf in einer Zahl nur einmal vorkommen.</div><div style="display:flex;gap:2.4cqw;flex-wrap:wrap;margin-top:1.6cqw;font-size:${fs*1.1}cqw">${nums.map(n=>gap(2.4,n)).join('')}</div><div style="font-size:${fs}cqw;margin-top:1.6cqw">Es gibt ${gap(2,nums.length)} Zahlen.</div>`}
+   return {title:'Kombinationen finden',anw:`Lea hat ${ns} T-Shirts und ${nh} Hosen. Wie kann sie sich anziehen? Male alle Möglichkeiten an.`,
+    html:avail+grid+`<div style="font-size:${fs}cqw;margin-top:1.6cqw">Lea hat ${gap(2,ns*nh)} Möglichkeiten.</div>`+more}}
+  const rows=n=>Array.from({length:n},(_,i)=>i);const tw=(L,h)=>`<table class="t" style="font-size:${fs}cqw"><tr><th>${L[0]}</th><th style="width:50%">Strichliste</th><th>Anzahl</th></tr>${L.slice(1).map(x=>`<tr style="height:${h}cqw"><td>${x}</td><td></td><td></td></tr>`).join('')}</table>`;
+  const dice=['⚀','⚁','⚂','⚃','⚄','⚅'].map((d,i)=>`<span style="font-size:1.5em;vertical-align:middle">${d}</span> ${i+1}`);
+  return {title:'Zufallsexperiment: Würfeln',anw:s<0.4?'Würfle 30-mal und mache eine Strichliste.':'Was glaubst du: Welche Zahl kommt am häufigsten? Würfle 30-mal und mache eine Strichliste.',hinweis:'Dieses Blatt hat keine Lösung: Jedes Kind würfelt andere Ergebnisse.',
+   html:`${s>0.4?`<div style="font-size:${fs}cqw;margin-bottom:1.4cqw">Meine Vermutung: ${gap(6,'')}</div>`:''}${s<0.9?`<div style="display:flex;gap:3cqw">${tw(['Augenzahl',...dice.slice(0,3)],s>0.4?5.4:4.4)}${tw(['Augenzahl',...dice.slice(3)],s>0.4?5.4:4.4)}</div>`:tw(['Augenzahl',...dice],6.4)}${s>0.4?`<div style="display:flex;flex-direction:column;gap:1.8cqw;font-size:${fs}cqw;margin-top:${s>0.9?2:1.2}cqw"><div>Am häufigsten kam: ${gap(4,'')}  Am seltensten kam: ${gap(4,'')}</div><div>Hattest du recht? ${gap(10,'')}</div></div>`:''}${s>0.9?`<div class="ws-sub" style="font-size:${fs*1.05}cqw;margin-top:3cqw;font-weight:800">Münze werfen</div><div style="font-size:${fs}cqw;margin:1cqw 0">Wirf eine Münze 20-mal.</div>${tw(['Seite','Kopf','Zahl'],6)}`:''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const b=sackGen(),[t,r]=pick(sackAussagen(b));return {b,t,r}},front:x=>`<div style="margin:0 auto;width:14em">${sackSVG(x.b,10).replace(/cqw/g,'em')}</div><div>Du ziehst ohne hinzuschauen ${x.t}.</div>`,
+  choices:()=>ZW,keep:true,correct:x=>x.r,after:x=>`Das ist ${x.r}.`})}});
+
 // ---------- Brüche ----------
 const frac=(z,n,f)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:${f}cqw;vertical-align:middle;font-weight:700"><span>${z}</span><span style="border-top:.25cqw solid currentColor;padding:0 .2em">${n}</span></span>`;
 const fracGap=(z,n,f)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;gap:.3em;font-size:${f}cqw;vertical-align:middle"><span class="bx" style="min-width:1.4em">${sol(z)}</span><span style="border-top:.3cqw solid #1d2433;width:2.4em"></span><span class="bx" style="min-width:1.4em">${sol(n)}</span></span>`;
@@ -2388,26 +2518,26 @@ function fracShape(n,z,type,size,show=true){const col='#f5a25d';if(type==='k'){l
    return `<svg viewBox="0 0 100 100" style="width:${size}cqw;height:${size}cqw">${p}</svg>`}
   return `<svg viewBox="0 0 ${n*20} 30" style="width:${size*1.6}cqw;height:${size*.6}cqw">${Array.from({length:n},(_,i)=>`<rect x="${i*20}" y="0" width="20" height="30" fill="${i<z&&show?col:'#fff'}" ${i<z&&!show?'class="sol" style="fill:'+col+'"':''} stroke="#1d2433" stroke-width="1.2"/>`).join('')}</svg>`}
 T({id:'m-brueche',fach:'M',stufen:[4],t:'Brüche (Einstieg)',info:'Bruchteile ablesen und anmalen, Bruchteile von Mengen berechnen und Stammbrüche vergleichen.',
- opts:[opt('art','Übung',[['ab','Bruchteile ablesen'],['mal','Bruchteile anmalen'],['menge','Bruchteile von Mengen'],['vergl','Vergleichen']],'ab')],
- blatt(o,s,k){const fs=3,NN=[2,3,4,5,6,8,10],merk=mkMerk('Brüche',['Der <b>Nenner</b> (unten) sagt, in wie viele gleiche Teile das Ganze geteilt ist.','Der <b>Zähler</b> (oben) sagt, wie viele Teile gemeint sind.','Ein Halbes ist mehr als ein Viertel: ½ > ¼'],fs*.8,'#2f5fd0','#eef3fb');
+ opts:[opt('art','Übung',[['ab','Bruchteile ablesen'],['mal','Bruchteile anmalen'],['menge','Bruchteile von Mengen'],['vergl','Vergleichen']],'ab'),opt('nn','Nenner',[['lp','2, 4 und 8 (Lehrplan)'],['alle','auch 3, 5, 6 und 10']],'lp')],
+ blatt(o,s,k){const fs=3,NN=o.nn==='alle'?[2,3,4,5,6,8,10]:[2,4,8],merk=mkMerk('Brüche',['Der <b>Nenner</b> (unten) sagt, in wie viele gleiche Teile das Ganze geteilt ist.','Der <b>Zähler</b> (oben) sagt, wie viele Teile gemeint sind.','Ein Halbes ist mehr als ein Viertel: ½ > ¼'],fs*.8,'#2f5fd0','#eef3fb');
   const items=N=>Array.from({length:N},()=>{const n=pick(NN),z=R(1,n-1);return {n,z,t:pick(['k','r'])}});
   if(o.art==='ab'||o.art==='mal'){const it=items(sz(s,8,4,3)),show=o.art==='ab';
    return {title:show?'Bruchteile ablesen':'Bruchteile anmalen',anw:show?'Welcher Teil ist angemalt? Schreibe den Bruch.':'Male den Bruchteil an.',
     html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?4:3},1fr);gap:${sz(s,3,2.4,1.6)}cqw 2cqw">${it.map(f=>`<div class="card" style="gap:1.4cqw">${fracShape(f.n,f.z,f.t,sz(s,15,12,10),show)}${show?fracGap(f.z,f.n,fs):frac(f.z,f.n,fs*1.2)}</div>`).join('')}</div>${s>0.9?merk:''}`}}
-  if(o.art==='menge'){const N=sz(s,12,8,4),it=Array.from({length:N},()=>{const n=pick([2,3,4,5,10]),z=k>=4&&rng()<.5?R(1,n-1):1,m=n*R(2,10);return {n,z,m,r:m/n*z}});
+  if(o.art==='menge'){const N=sz(s,12,8,4),it=Array.from({length:N},()=>{const n=pick(o.nn==='alle'?[2,3,4,5,10]:[2,4,8]),z=k>=4&&rng()<.5?R(1,n-1):1,m=n*R(2,o.nn==='alle'?10:9);return {n,z,m,r:m/n*z}});
    return {title:'Bruchteile von Mengen',anw:'Rechne aus. Tipp: Teile zuerst durch den Nenner, dann nimm mal den Zähler.',
     html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,4,3,2)}cqw 5cqw;font-size:${fs}cqw">${it.map(f=>`<div style="display:flex;align-items:center;gap:1cqw;white-space:nowrap">${frac(f.z,f.n,fs)} von ${f.m} = ${gap(2.2,f.r)}</div>`).join('')}</div>${s>0.9?mkMerk('So rechnest du',['¾ von 12: 12 : 4 = 3, dann 3 · 3 = 9'],fs*.8,'#2f5fd0','#eef3fb'):''}`}}
   const N=sz(s,12,8,4),it=Array.from({length:N},()=>{if(rng()<.5){const a=pick(NN),b=pick(NN.filter(x=>x!==a));return [1,a,1,b,a<b?'>':'<']}const n=pick(NN),a=R(1,n-1),b=R(1,n-1);return [a,n,b,n,a>b?'>':a<b?'<':'=']});
   return {title:'Brüche vergleichen',anw:'Setze ein: <, > oder =. Male dir die Brüche auf, wenn du unsicher bist.',
    html:`<div class="g" style="grid-template-columns:repeat(3,1fr);gap:${sz(s,4,3,2)}cqw 4cqw;font-size:${fs}cqw">${it.map(([a,b,c,d,r])=>`<div style="display:flex;align-items:center;gap:1.4cqw">${frac(a,b,fs*1.1)}<span class="bx" style="min-width:1.6em">${sol(r)}</span>${frac(c,d,fs*1.1)}</div>`).join('')}</div>${s>0.9?merk:''}`}},
- tafel(st){quizTafel(st,{next:()=>{const n=pick([2,3,4,5,6,8]);return {n,z:R(1,n-1),t:pick(['k','r'])}},front:f=>`<div style="margin:0 auto">${fracShape(f.n,f.z,f.t,9).replace(/cqw/g,'em')}</div><div>Welcher Teil ist angemalt?</div>`,
+ tafel(st){quizTafel(st,{next:()=>{const n=pick([2,4,8]);return {n,z:R(1,n-1),t:pick(['k','r'])}},front:f=>`<div style="margin:0 auto">${fracShape(f.n,f.z,f.t,9).replace(/cqw/g,'em')}</div><div>Welcher Teil ist angemalt?</div>`,
   choices:f=>[...new Set([`${f.z}/${f.n}`,`${f.n-f.z}/${f.n}`,`${f.z}/${f.n+1}`,`1/${f.n}`])].slice(0,4),correct:f=>`${f.z}/${f.n}`,after:f=>`${f.z} von ${f.n} Teilen sind angemalt.`})}});
 
 // ---------- Die vier Fälle ----------
 const FAL=[['{Der Hund} bellt laut.',1],['{Die Katze} schläft auf dem Sofa.',1],['{Das Kind} lacht.',1],['{Mein Bruder} spielt Fußball.',1],['Das ist die Jacke {des Lehrers}.',2],['Die Farbe {des Autos} ist rot.',2],['Der Schwanz {der Katze} ist lang.',2],['Ich gebe {dem Hund} einen Knochen.',3],['Lisa hilft {der Oma}.',3],['Wir schenken {dem Kind} ein Buch.',3],['Der Ball gehört {dem Mädchen}.',3],['Ich sehe {den Hund} im Garten.',4],['Tom isst {den Apfel}.',4],['Wir besuchen {die Oma}.',4],['Ich lese {das Buch}.',4],['Mia ruft {den Lehrer}.',4],['{Der Bäcker} backt Brot.',1],['Ich danke {der Lehrerin}.',3],['Das Dach {des Hauses} ist neu.',2],['Papa repariert {das Fahrrad}.',4]];
 const FQ={1:'Wer oder was?',2:'Wessen?',3:'Wem?',4:'Wen oder was?'};
 const DEKL=[['der Hund','des Hundes','dem Hund','den Hund'],['die Katze','der Katze','der Katze','die Katze'],['das Kind','des Kindes','dem Kind','das Kind'],['der Apfel','des Apfels','dem Apfel','den Apfel'],['die Blume','der Blume','der Blume','die Blume'],['das Haus','des Hauses','dem Haus','das Haus'],['der Baum','des Baumes','dem Baum','den Baum'],['die Schule','der Schule','der Schule','die Schule']];
-T({id:'d-faelle',fach:'D',stufen:[4],t:'Die vier Fälle',info:'Den Fall eines Nomens mit der passenden Frage bestimmen und Nomen in allen vier Fällen schreiben.',
+T({id:'d-faelle',fach:'D',stufen:[4],t:'Die vier Fälle (Zusatz)',info:'Zusatzthema, nicht im Lehrplan 2023: Den Fall eines Nomens mit der passenden Frage bestimmen und Nomen in allen vier Fällen schreiben.',
  opts:[opt('art','Übung',[['best','Fall bestimmen'],['dekl','Nomen in den vier Fällen']],'best')],
  blatt(o,s,k){const fs=2.9,merk=mkMerk('Die vier Fälle',['1. Fall (Werfall): Wer oder was?','2. Fall (Wesfall): Wessen?','3. Fall (Wemfall): Wem?','4. Fall (Wenfall): Wen oder was?'],fs*.82,'#d9432f','#fdf1ee');
   if(o.art==='best'){const it=shuffle(FAL).slice(0,sz(s,10,6,3));
@@ -2427,7 +2557,7 @@ function circSVG(t){const lamp=t==='zu';
    <circle cx="90" cy="26" r="11" fill="${lamp?'#fff3a0':'#fff'}" stroke="#1d2433" class="${lamp?'sol':''}"/><circle cx="90" cy="26" r="11" fill="none" stroke="#1d2433"/><path d="M84 30 L88 22 L92 30 L96 22" fill="none" stroke="#1d2433" stroke-width="1"/>
    <path d="M20 62 L20 26 L${t==='offen'?'44 26':'79 26'}" fill="none" stroke="#c0392b" stroke-width="2"/>${t==='offen'?`<circle cx="44" cy="26" r="2" fill="#1d2433"/><line x1="44" y1="26" x2="60" y2="14" stroke="#1d2433" stroke-width="2"/><circle cx="64" cy="26" r="2" fill="#1d2433"/><line x1="64" y1="26" x2="79" y2="26" stroke="#c0392b" stroke-width="2"/>`:''}
    ${t==='luecke'?`<path d="M101 26 L108 26 L108 48" fill="none" stroke="#2f5fd0" stroke-width="2"/><path d="M108 58 L108 84 L42 84 L42 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`:t==='kurz'?`<path d="M101 26 L108 26 L108 84 L24 84 L24 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`:`<path d="M101 26 L108 26 L108 84 L42 84 L42 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`}</svg>`}
-T({id:'s-strom',fach:'S',stufen:[4],t:'Strom und Magnet',info:'Stromkreise prüfen, Leiter und Nichtleiter, was ein Magnet anzieht und Sicherheitsregeln zum Strom.',
+T({id:'s-strom',fach:'S',stufen:[3,4],t:'Strom und Magnet',info:'Stromkreise prüfen, Leiter und Nichtleiter, was ein Magnet anzieht und Sicherheitsregeln zum Strom.',
  opts:[opt('art','Übung',[['kreis','Leuchtet die Lampe?'],['leiter','Leiter oder Nichtleiter?'],['magnet','Zieht der Magnet an?'],['regel','Sicherheit: richtig oder falsch?']],'kreis')],
  blatt(o,s,k){const fs=2.9;
   if(o.art==='kreis'){const T4=['zu','offen','luecke','kurz'],it=shuffle([...T4,...shuffle(T4)]).slice(0,sz(s,6,3,3));
