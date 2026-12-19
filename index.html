@@ -132,7 +132,7 @@ table.t th{background:#eef2fa;font-size:2.4cqw}
 .match .L{justify-content:flex-end}
 .match .dot{width:1.6cqw;height:1.6cqw;border-radius:50%;background:#1d2433;flex:none}
 .match svg.ml{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.show-sol .hlv{background:#f5d76e;border-radius:.2em}.show-sol .hla{outline:.25cqw solid #2f9a5b;outline-offset:.05em;border-radius:.3em}
+.show-sol .hlu{text-decoration:underline;text-decoration-color:#d9432f;text-decoration-thickness:.3cqw;text-underline-offset:.2em}.show-sol .hlv{background:#f5d76e;border-radius:.2em}.show-sol .hla{outline:.25cqw solid #2f9a5b;outline-offset:.05em;border-radius:.3em}
 .eimg{height:1.15em;width:1.15em;vertical-align:-.22em;object-fit:contain;display:inline-block}.syl{position:relative;display:inline-block}
 .show-sol .syl::after{content:"";position:absolute;left:6%;right:6%;bottom:-.45em;height:.45em;border:.25cqw solid #d9432f;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
 .tick{display:inline-flex;gap:1cqw}
@@ -445,7 +445,7 @@ function ampelSVG(kind,state,blank){ // kind 'auto' | 'fuss'
 const opt=(id,l,c,d)=>({id,l,c,d});
 const TOPICS=[];const T=o=>TOPICS.push(o);
 const FACH={V:['Vorlagen','var(--yellow)'],A:['Abenteuer','#c07a2a'],M:['Mathematik','var(--blue)'],D:['Deutsch','var(--red)'],S:['Sachunterricht','var(--green)']};
-const GEPLANT={1:{S:['Gesunde Jause']},2:{M:['Längen messen (cm, m)']},3:{M:['Gewichte und Hohlmaße'],D:['Wörtliche Rede'],S:['Himmelsrichtungen','Wasser']},4:{M:['Fläche und Umfang','Brüche (Einstieg)'],D:['Die vier Fälle'],S:['Strom und Magnet']}};
+const GEPLANT={};
 
 function aufgabe(op,max,mode){
   for(let k=0;k<300;k++){let a,b,r;
@@ -2191,6 +2191,223 @@ T({id:'s-stab',fach:'S',stufen:[1,2,3,4],t:'Stabschrecken',info:'Die Stabschreck
   on(st,'click','.qbtn',b=>{if(done)return;done=true;const ok=+b.dataset.r===L[i][1];b.classList.add(ok?'ok':'no');if(ok)pt++;st.querySelector('.qfb').textContent=ok?'Super!':(L[i][1]?'Doch, das stimmt!':'Nein, das stimmt nicht.');
    st.querySelector('.stab-pt').textContent=`${pt} von ${L.length} richtig · Satz ${i+1}`;if(i<L.length-1)st.querySelector('[data-a="weiter"]').style.display=''});
   act(st,{neu(){L=shuffle(STRF);i=0;pt=0;draw()},weiter(){i++;draw()}});draw()}});
+
+// ===== GEPLANTE THEMEN (Jause, Längen, Gewichte, Wörtliche Rede, Himmelsrichtungen, Wasser, Fläche, Brüche, Fälle, Strom) =====
+const mkMerk=(t,L,f=2.8,col='#2f9a5b',bg='#f1faf4')=>`<div style="border:.4cqw solid ${col};border-radius:1.6cqw;background:${bg};padding:1.4cqw 2.4cqw;color:#1d2433;margin-top:1.4cqw"><div style="font-family:var(--font-d);font-weight:800;font-size:${f*1.12}cqw;color:${col}">Merke: ${t}</div>${L.map(l=>`<div style="font-size:${f}cqw;line-height:1.45;padding-left:${f*1.3}cqw;text-indent:-${f*1.3}cqw;margin-top:.3cqw">▸ ${l}</div>`).join('')}</div>`;
+const rfTab=(A,fs,c1='richtig',c2='falsch')=>`<table class="t" style="font-size:${fs}cqw"><tr><th style="text-align:left">Satz</th><th style="width:14%">${c1}</th><th style="width:14%">${c2}</th></tr>${A.map(([t,r])=>`<tr><td style="text-align:left">${t}</td><td>${r?sol('✗'):''}</td><td>${r?'':sol('✗')}</td></tr>`).join('')}</table>`;
+const gap=(w,c)=>`<span style="display:inline-block;min-width:${w}em;border-bottom:.22cqw solid #1d2433;text-align:center;margin:0 .15em">${sol(c)}</span>`;
+const emo=(w,f)=>BI[w]?BI[w][1]:f;
+
+// ---------- Gesunde Jause ----------
+const JAUSE=[['Apfel',emo('Apfel','🍎'),'g'],['Banane',emo('Banane','🍌'),'g'],['Birne','🍐','g'],['Gurke',emo('Gurke','🥒'),'g'],['Tomate',emo('Tomate','🍅'),'g'],['Karotte','🥕','g'],['Vollkornbrot','🍞','g'],['Wasser','💧','g'],['Milch',emo('Milch','🥛'),'g'],['Käse',emo('Käse','🧀'),'g'],['Erdbeere',emo('Erdbeere','🍓'),'g'],['Kiwi',emo('Kiwi','🥝'),'g'],
+ ['Fruchtsaft','🧃','y'],['Pizza',emo('Pizza','🍕'),'y'],['Wurstsemmel','🥪','y'],['Kuchen',emo('Kuchen','🍰'),'y'],['Kakao','☕','y'],
+ ['Pommes','🍟','r'],['Gummibärchen','🍬','r'],['Schokolade','🍫','r'],['Limonade','🥤','r'],['Lutscher','🍭','r'],['Donut','🍩','r']];
+const JCOL={g:['#2f9a5b','oft'],y:['#e0a800','manchmal'],r:['#d9432f','selten']};
+T({id:'s-jause',fach:'S',stufen:[1,2],t:'Gesunde Jause',info:'Lebensmittel nach der Ernährungsampel einteilen (oft, manchmal, selten) und eine gesunde Jausenbox zusammenstellen.',
+ opts:[opt('art','Übung',[['ampel','Ernährungsampel'],['box','Meine Jausenbox']],'ampel')],
+ blatt(o,s,k){const fs=k<=1?3.1:2.9;
+  if(o.art==='box'){const it=shuffle(JAUSE).slice(0,sz(s,12,8,6));
+   return {title:'Meine gesunde Jause',anw:'Was passt in eine gesunde Jausenbox? Kreuze an. Male dann deine Lieblingsjause in die Box.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?4:3},1fr);gap:1.4cqw 2cqw">${it.map(([n,e,c])=>`<div style="display:flex;align-items:center;gap:1.2cqw;font-size:${fs*.85}cqw"><span class="bx" style="min-width:1.5em;height:1.3em">${c==='g'?sol('✗'):''}</span><span style="font-size:1.6em">${e}</span>${n}</div>`).join('')}</div>
+     ${s>0.4?`<div style="margin-top:2cqw;border:.5cqw solid #8fb3e8;border-radius:3cqw;height:${sz(s,52,18,0)}cqw;position:relative;background:#f7fbff"><span style="position:absolute;top:1cqw;left:2cqw;font-weight:700;font-size:${fs*.9}cqw;color:#5a6378">Meine Jausenbox</span></div>`:''}
+     ${s>0.9?mkMerk('Gesunde Jause',['Obst und Gemüse machen fit.','Vollkornbrot macht lange satt.','Wasser ist das beste Getränk.','Süßes gibt es nur selten.'],fs*.85):''}`}}
+  const it=shuffle(JAUSE).slice(0,sz(s,12,6,4));
+  return {title:'Die Ernährungsampel',anw:'Wie oft solltest du das essen oder trinken? Male den richtigen Kreis an: grün = oft, gelb = manchmal, rot = selten.',
+   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?3:4},1fr);gap:${sz(s,2,1.6,1.2)}cqw 2.4cqw">${it.map(([n,e,c])=>`<div class="card" style="padding:1.2cqw"><span style="font-size:${sz(s,7,5.5,4.5)}cqw;line-height:1">${e}</span><div style="font-size:${fs*.9}cqw;font-weight:700">${n}</div><div style="display:flex;gap:1.4cqw">${['g','y','r'].map(x=>`<span style="width:3.6cqw;height:3.6cqw;border-radius:50%;border:.35cqw solid ${JCOL[x][0]};display:inline-block;position:relative">${x===c?`<span class="sol" style="position:absolute;inset:.4cqw;border-radius:50%;background:${JCOL[x][0]}"></span>`:''}</span>`).join('')}</div></div>`).join('')}</div>
+    ${s>0.9?mkMerk('Die Ampel',['<b style="color:#2f9a5b">Grün:</b> oft essen und trinken','<b style="color:#e0a800">Gelb:</b> manchmal','<b style="color:#d9432f">Rot:</b> nur selten'],fs*.85):''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(JAUSE),front:x=>`<span style="font-size:5em">${x[1]}</span><div style="font-size:1.6em;font-weight:700">${x[0]}</div>`,choices:()=>['oft','manchmal','selten'],keep:true,correct:x=>JCOL[x[2]][1],
+  label:c=>`<span style="color:${c==='oft'?'#2f9a5b':c==='manchmal'?'#b58700':'#d9432f'}">● ${c}</span>`,after:x=>`${x[0]}: ${JCOL[x[2]][1]}`})}});
+
+// ---------- Längen messen ----------
+const CM=100/21;
+const LGEG=[['ein Bleistift','cm'],['ein Radiergummi','cm'],['die Tafel','m'],['das Klassenzimmer','m'],['ein Buch','cm'],['die Schultür','m'],['ein Schuh','cm'],['ein Fußballfeld','m'],['ein Daumen','cm'],['ein Bus','m'],['ein Löffel','cm'],['der Schulgang','m'],['ein Blatt Papier','cm'],['ein Baum','m']];
+T({id:'m-laenge',fach:'M',stufen:[2,3],t:'Längen messen (cm, m)',info:'Linien mit dem Lineal messen und zeichnen, cm oder m wählen und Längen umrechnen (1 m = 100 cm).',
+ opts:[opt('art','Übung',[['mess','Linien messen'],['zeich','Linien zeichnen'],['einh','cm oder m?'],['umr','Umrechnen m und cm']],'mess')],
+ blatt(o,s,k){const fs=k<=2?3.1:2.9,hw='Zum Messen das Blatt in tatsächlicher Größe (100 %) drucken, nicht „an Seite anpassen“.';
+  if(o.art==='mess'){const N=sz(s,8,4,3),L=Array.from({length:N},()=>R(2,15));
+   return {title:'Linien messen',anw:'Miss die Linien mit dem Lineal. Schreibe die Länge auf.',hinweis:hw,
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,4,3,2.4)}cqw">${L.map((l,i)=>`<div style="display:flex;align-items:center;gap:2cqw"><b style="width:3cqw;font-size:${fs}cqw">${'ABCDEFGH'[i]}</b><div style="width:${(15.6*CM).toFixed(2)}cqw;display:flex;align-items:center"><span style="width:${(l*CM).toFixed(3)}cqw;height:0;border-top:.45cqw solid #2f5fd0;position:relative"><span style="position:absolute;left:0;top:-1.4cqw;height:2.4cqw;border-left:.35cqw solid #2f5fd0"></span><span style="position:absolute;right:0;top:-1.4cqw;height:2.4cqw;border-left:.35cqw solid #2f5fd0"></span></span></div><span style="font-size:${fs}cqw;white-space:nowrap">${gap(2.2,l)} cm</span></div>`).join('')}</div>`}}
+  if(o.art==='zeich'){const N=sz(s,7,4,3),L=Array.from({length:N},()=>R(3,15));
+   return {title:'Linien zeichnen',anw:'Zeichne die Linien mit dem Lineal genau so lang. Beginne beim Punkt.',hinweis:hw,
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,5,3.6,2.6)}cqw">${L.map(l=>`<div style="display:flex;align-items:center;gap:2cqw;font-size:${fs}cqw"><b style="width:10cqw">${l} cm</b><span style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#1d2433;flex:none"></span><span class="sol" style="width:${(l*CM).toFixed(3)}cqw;border-top:.4cqw solid #d9432f;margin-left:-.8cqw"></span></div>`).join('')}</div>`}}
+  if(o.art==='einh'){const it=shuffle(LGEG).slice(0,sz(s,10,6,4));
+   return {title:'Zentimeter oder Meter?',anw:'Wie misst du die Länge? Kreuze an: cm oder m.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,2.4,1.8,1.2)}cqw 4cqw;font-size:${fs}cqw">${it.map(([t,u])=>`<div style="display:flex;align-items:center;gap:2cqw"><span style="flex:1">${t}</span>${['cm','m'].map(x=>`<span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.4em;height:1.2em">${x===u?sol('✗'):''}</span>${x}</span>`).join('')}</div>`).join('')}</div>
+     ${s>0.9?mkMerk('Längen',['Kurze Dinge misst du in Zentimetern (cm).','Lange Dinge misst du in Metern (m).','1 m = 100 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}}
+  const N=sz(s,12,8,4),T2=Array.from({length:N},(_,i)=>{const t=i%4,m=R(1,9),c=R(1,9)*10+(k>2?R(0,9):0);
+   return t===0?`${m} m = ${gap(2.6,m*100)} cm`:t===1?`${m*100} cm = ${gap(2,m)} m`:t===2?`${m} m ${c} cm = ${gap(2.6,m*100+c)} cm`:`${m*100+c} cm = ${gap(1.6,m)} m ${gap(1.8,c)} cm`});
+  return {title:'Meter und Zentimeter',anw:'Rechne um. Denke daran: 1 m = 100 cm.',
+   html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:2},1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${shuffle(T2).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>${s>0.9?mkMerk('Längen',['1 m = 100 cm','2 m 50 cm = 250 cm'],fs*.85,'#2f5fd0','#eef3fb'):''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(LGEG),front:x=>`<div style="font-size:2.2em;font-weight:700">${x[0]}</div>`,choices:()=>['cm','m'],keep:true,correct:x=>x[1],after:x=>`${x[0]}: in ${x[1]==='cm'?'Zentimetern':'Metern'}`})}});
+
+// ---------- Gewichte und Hohlmaße ----------
+const GEW=[['Ein Apfel wiegt etwa 15','dag'],['Eine Schultasche wiegt etwa 4','kg'],['Ein Packerl Butter wiegt 25','dag'],['Ein Sackerl Mehl wiegt 1','kg'],['Ein großer Hund wiegt etwa 30','kg'],['Ein Stück Würfelzucker wiegt etwa 3','g'],['Eine Tafel Schokolade wiegt 10','dag'],['Ein Kind wiegt etwa 25','kg'],['Ein Blatt Papier wiegt etwa 5','g'],['In eine Badewanne passen etwa 150','l'],['In eine Tasse passen etwa 200','ml'],['In einen Kübel passen etwa 10','l'],['In einen Löffel passen etwa 5','ml'],['Eine Flasche Wasser hat 1','l'],['Ein Fläschchen Saft hat 250','ml']];
+T({id:'m-gewicht',fach:'M',stufen:[3,4],t:'Gewichte und Hohlmaße',info:'Passende Einheit wählen (g, dag, kg, ml, l), umrechnen und vergleichen.',
+ opts:[opt('art','Übung',[['einh','Passende Einheit'],['umr','Umrechnen'],['vergl','Vergleichen']],'einh')],
+ blatt(o,s,k){const fs=k<=3?3:2.9,merk=mkMerk('Gewichte und Hohlmaße',['1 kg = 100 dag','1 dag = 10 g','1 kg = 1 000 g','1 l = 1 000 ml','½ l = 500 ml'],fs*.85,'#2f5fd0','#eef3fb');
+  if(o.art==='einh'){const it=shuffle(GEW).slice(0,sz(s,10,6,4));
+   return {title:'Die passende Einheit',anw:'Welche Einheit passt? Schreibe g, dag, kg, ml oder l.',
+    html:`<div class="wbank" style="font-size:${fs}cqw"><span>g</span><span>dag</span><span>kg</span><span>ml</span><span>l</span></div><div style="display:flex;flex-direction:column;gap:${sz(s,2.2,1.6,1)}cqw;font-size:${fs}cqw;margin-top:1.4cqw">${it.map(([t,u])=>`<div>${t} ${gap(2.6,u)}.</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  const conv=()=>{const t=R(0,5),a=R(1,9),b=R(1,9);
+   return [[`${a} kg`,a*100,'dag'],[`${a*100} dag`,a,'kg'],[`${a} dag`,a*10,'g'],[`${a} l`,a*1000,'ml'],[`${a} kg ${b*10} dag`,a*100+b*10,'dag'],[`${a*1000} ml`,a,'l']][t]};
+  if(o.art==='umr'){const N=sz(s,12,8,4),it=Array.from({length:N},conv);
+   return {title:'Umrechnen',anw:'Rechne in die angegebene Einheit um.',
+    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${it.map(([a,b,u])=>`<div style="white-space:nowrap">${a} = ${gap(3,b)} ${u}</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  const P=[['1 kg','90 dag',1,'>'],['500 g','50 dag',1,'='],['3 dag','40 g',1,'<'],['2 kg','2 000 g',1,'='],['½ kg','60 dag',1,'<'],['1 l','900 ml',1,'>'],['½ l','500 ml',1,'='],['250 ml','½ l',1,'<'],['5 dag','5 g',1,'>'],['1 kg 20 dag','120 dag',1,'='],['80 dag','1 kg',1,'<'],['3 l','2 500 ml',1,'>']];
+  const it=shuffle(P).slice(0,sz(s,12,8,4));
+  return {title:'Vergleichen',anw:'Setze ein: <, > oder =.',
+   html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,3.4,2.6,1.8)}cqw 5cqw;font-size:${fs*1.05}cqw">${it.map(([a,b,,r])=>`<div style="white-space:nowrap">${a} <span class="bx" style="min-width:1.6em">${sol(r)}</span> ${b}</div>`).join('')}</div>${s>0.9?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(GEW),front:x=>`<div style="font-size:1.8em;font-weight:700">${x[0]} …</div>`,choices:()=>['g','dag','kg','ml','l'],keep:true,correct:x=>x[1],after:x=>`${x[0]} ${x[1]}.`})}});
+
+// ---------- Wörtliche Rede ----------
+const REDE=[['Mia','ruft','Komm schnell her','!'],['Tom','fragt','Wann beginnt die Pause','?'],['die Lehrerin','sagt','Packt eure Hefte aus','.'],['Opa','erzählt','Früher gab es keine Handys','.'],['Lena','flüstert','Ich habe ein Geheimnis','.'],['der Bäcker','fragt','Was darf es sein','?'],['Papa','ruft','Das Essen ist fertig','!'],['Max','jubelt','Wir haben gewonnen','!'],['Anna','fragt','Spielst du mit mir','?'],['die Ärztin','sagt','Bleib heute im Bett','.'],['Ben','schreit','Pass auf','!'],['Oma','fragt','Hast du Hunger','?'],['Sara','antwortet','Ich komme gleich','.'],['der Busfahrer','sagt','Bitte alle einsteigen','.']];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const redeV=r=>`${cap(r[0])} ${r[1]}: „${r[2]}${r[3]}“`, redeH=r=>`„${r[2]}${r[3]==='.'?'':r[3]}“, ${r[1]} ${r[0]}.`;
+T({id:'d-rede',fach:'D',stufen:[3,4],t:'Wörtliche Rede',info:'Satzzeichen der wörtlichen Rede setzen, Begleitsatz erkennen und Sprechblasen als wörtliche Rede aufschreiben.',
+ opts:[opt('art','Übung',[['setz','Satzzeichen einsetzen'],['mark','Rede und Begleitsatz erkennen'],['blase','Sprechblasen aufschreiben']],'setz'),opt('pos','Begleitsatz',[['v','vorne'],['h','hinten'],['m','gemischt']],'v')],
+ def:{4:{pos:'m'}},
+ blatt(o,s,k){const fs=k<=3?3:2.9,posOf=()=>o.pos==='m'?pick(['v','h']):o.pos;
+  const merk=mkMerk('Wörtliche Rede',['Was jemand sagt, steht in Anführungszeichen: „…“','Begleitsatz vorne: Mia ruft: „Komm her!“','Begleitsatz hinten: „Komm her!“, ruft Mia.'],fs*.82,'#d9432f','#fdf1ee');
+  if(o.art==='setz'){const it=shuffle(REDE).slice(0,sz(s,7,4,2));const b=c=>`<span class="bx" style="min-width:1.2em;height:1.4em;margin:0 .1em">${sol(c)}</span>`;
+   return {title:'Satzzeichen der wörtlichen Rede',anw:'Setze die fehlenden Satzzeichen ein: Doppelpunkt, Anführungszeichen, Punkt, Rufzeichen, Fragezeichen oder Beistrich.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,2.8,2,1.4)}cqw;font-size:${fs*1.05}cqw;line-height:1.6">${it.map(r=>posOf()==='v'?`<div>${cap(r[0])} ${r[1]}${b(':')}${b('„')}${r[2]}${b(r[3])}${b('“')}</div>`:`<div>${b('„')}${r[2]}${r[3]==='.'?'':b(r[3])}${b('“')}${b(',')} ${r[1]} ${r[0]}${b('.')}</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  if(o.art==='mark'){const it=shuffle(REDE).slice(0,sz(s,8,5,3));
+   const mk=r=>posOf()==='v'?`<span class="hlu">${cap(r[0])} ${r[1]}:</span> „<span class="hlv">${r[2]}${r[3]}</span>“`:`„<span class="hlv">${r[2]}${r[3]==='.'?'':r[3]}</span>“, <span class="hlu">${r[1]} ${r[0]}.</span>`;
+   return {title:'Rede und Begleitsatz',anw:'Male die wörtliche Rede gelb an. Unterstreiche den Begleitsatz.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,2.6,1.8,1.2)}cqw;font-size:${fs*1.05}cqw;line-height:1.6">${it.map(r=>`<div>${mk(r)}</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  const it=shuffle(REDE).slice(0,sz(s,3,2,1));
+  return {title:'Sprechblasen',anw:'Schreibe auf, was die Personen sagen. Verwende die wörtliche Rede.',
+   html:`<div style="display:flex;flex-direction:column;gap:${sz(s,2.6,1.8,1)}cqw">${it.map(r=>{const p=posOf();return `<div style="display:flex;align-items:center;gap:2cqw;font-size:${fs}cqw"><b style="width:18cqw">${cap(r[0])} (${r[1]}):</b><div style="position:relative;border:.3cqw solid #1d2433;border-radius:3cqw;padding:1cqw 2cqw;background:#fff">${r[2]}${r[3]}<span style="position:absolute;left:-1.6cqw;top:40%;width:0;height:0;border:.9cqw solid transparent;border-right:1.4cqw solid #1d2433"></span></div></div><div class="sol" style="font-size:${fs*.85}cqw">${p==='v'?redeV(r):redeH(r)}</div>${s>0.4?tlin(1):''}`}).join('')}</div>${s>0.9?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(REDE),front:r=>`<div style="font-size:1.6em">${cap(r[0])} ${r[1]}: ${r[2]}${r[3]}</div><div style="color:var(--muted)">Wie wird der Satz richtig geschrieben?</div>`,
+  choices:r=>[redeV(r),`${cap(r[0])} ${r[1]} „${r[2]}${r[3]}“`,`${cap(r[0])} ${r[1]}: ${r[2]}${r[3]}`],correct:r=>redeV(r),label:x=>`<span style="font-size:.8em">${esc(x)}</span>`,after:r=>redeV(r)})}});
+
+// ---------- Himmelsrichtungen ----------
+const HR={N:'Norden',O:'Osten',S:'Süden',W:'Westen',NO:'Nordosten',SO:'Südosten',SW:'Südwesten',NW:'Nordwesten'};
+const HDIR={N:[-2,0],S:[2,0],O:[0,2],W:[0,-2],NO:[-2,2],SO:[2,2],SW:[2,-2],NW:[-2,-2]};
+const HOBJ=['Baum','Tanne','Kuh','Auto','Blume','Zug','Pilz','Ente','Hund','Traktor'];
+function rose(sz2,eight,showSol){const L=eight?['N','NO','O','SO','S','SW','W','NW']:['N','O','S','W'];
+  const pos={N:[50,8],O:[92,50],S:[50,92],W:[8,50],NO:[80,20],SO:[80,80],SW:[20,80],NW:[20,20]};
+  return `<svg viewBox="0 0 100 100" style="width:${sz2}cqw;height:${sz2}cqw;display:block;margin:0 auto"><circle cx="50" cy="50" r="30" fill="#eef3fb" stroke="#8fb3e8" stroke-width="1"/><polygon points="50,18 55,50 50,82 45,50" fill="#2f5fd0"/><polygon points="18,50 50,45 82,50 50,55" fill="#9ab3e6"/>${eight?`<polygon points="28,28 51,47 72,72 49,53" fill="#cdd9f2"/><polygon points="72,28 53,51 28,72 47,49" fill="#cdd9f2"/>`:''}<circle cx="50" cy="50" r="3" fill="#1d2433"/>
+   ${L.map(d=>`<rect x="${pos[d][0]-7}" y="${pos[d][1]-5}" width="14" height="10" rx="2" fill="#fff" stroke="#1d2433" stroke-width=".8"/><text x="${pos[d][0]}" y="${pos[d][1]+2.6}" font-size="7" text-anchor="middle" font-weight="700" class="${showSol&&d==='N'?'':'sol'}" fill="${d==='N'?'#1d2433':'#d9432f'}">${d}</text>`).join('')}</svg>`}
+T({id:'s-himmel',fach:'S',stufen:[3,4],t:'Himmelsrichtungen',info:'Kompassrose beschriften und auf einer Karte Himmelsrichtungen bestimmen.',
+ opts:[opt('art','Übung',[['rose','Kompassrose beschriften'],['karte','Wo liegt was? (Karte)']],'karte'),opt('acht','Richtungen',[['4','4 Richtungen'],['8','8 Richtungen (mit Nordosten …)']],'4')],
+ def:{4:{acht:'8'}},
+ blatt(o,s,k){const fs=k<=3?3:2.9,eight=o.acht==='8';
+  const merk=mkMerk('Himmelsrichtungen',['Im Uhrzeigersinn: <b>N</b>orden – <b>O</b>sten – <b>S</b>üden – <b>W</b>esten','Merksatz: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen','Im Osten geht die Sonne auf, im Süden steht sie zu Mittag, im Westen geht sie unter.'],fs*.82,'#2f5fd0','#eef3fb');
+  if(o.art==='rose')return {title:'Die Kompassrose',anw:`Schreibe die Himmelsrichtungen in die Kästchen. Norden ist schon eingetragen.`,
+   html:`${rose(sz(s,62,34,24),eight,true)}${s>0.4?`<div class="ws-sub">Ergänze.</div><div style="display:flex;flex-direction:column;gap:2cqw;font-size:${fs}cqw"><div>Die Sonne geht im ${gap(5,'Osten')} auf.</div><div>Die Sonne geht im ${gap(5,'Westen')} unter.</div>${s>0.9?`<div>Zu Mittag steht die Sonne im ${gap(5,'Süden')}.</div>`:''}</div>`:''}${s>0.9?merk:''}`};
+  const D=eight?Object.keys(HDIR):['N','O','S','W'],objs=shuffle(HOBJ).slice(0,D.length),G=5,cells={};D.forEach((d,i)=>{cells[(2+HDIR[d][0])*G+2+HDIR[d][1]]=[objs[i],d]});
+  const cs=sz(s,11,7,5);
+  const grid=`<div style="display:grid;grid-template-columns:repeat(${G},${cs}cqw);grid-template-rows:repeat(${G},${cs}cqw);border:.3cqw solid #8fb3e8;background:#f3f8ee;width:max-content">${Array.from({length:G*G},(_,i)=>`<div style="border:.1cqw dashed #c9d6b8;display:flex;align-items:center;justify-content:center;font-size:${cs*.62}cqw">${i===12?emo('Haus','🏠'):cells[i]?emo(cells[i][0],'❓'):''}</div>`).join('')}</div>`;
+  const qs=shuffle(D).slice(0,sz(s,eight?8:4,4,2)).map((d,i)=>{const ob=objs[D.indexOf(d)];return i%2?`<div>${BI[ob]?BI[ob][2].replace(/^./,c=>c.toUpperCase()):'Das'} ${ob} liegt im ${gap(6,HR[d])} vom Haus.</div>`:`<div>Was liegt im ${HR[d]} vom Haus? ${gap(6,(BI[ob]?BI[ob][2]+' ':'')+ob)}</div>`});
+  return {title:'Wo liegt was?',anw:'Das Haus steht in der Mitte. Oben ist Norden. Beantworte die Fragen.',
+   html:s<0.4?`<div style="display:flex;gap:3cqw;align-items:center">${grid}<div style="display:flex;flex-direction:column;gap:2cqw;font-size:${fs*.9}cqw">${qs.join('')}</div></div>`:`<div style="display:flex;gap:4cqw;align-items:center;justify-content:center">${grid}${rose(sz(s,22,16,12),eight,false).replace(/class="sol"/g,'')}</div><div style="display:flex;flex-direction:column;gap:${sz(s,2.4,1.6,1)}cqw;font-size:${fs}cqw;margin-top:2cqw">${qs.join('')}</div>${s>0.9&&!eight?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const d=pick(Object.keys(HDIR).filter(x=>x.length===1));return [d,pick(HOBJ)]},front:([d,ob])=>`<div style="font-size:1.4em">${emo(ob,'')} ${ob} liegt ${d==='N'?'oberhalb':d==='S'?'unterhalb':d==='O'?'rechts':'links'} vom Haus ${emo('Haus','🏠')} (Norden ist oben).</div><div>In welcher Himmelsrichtung?</div>`,choices:()=>['Norden','Osten','Süden','Westen'],keep:true,correct:([d])=>HR[d],after:([d,ob])=>`${ob} liegt im ${HR[d]}.`})}});
+
+// ---------- Wasser ----------
+const ZUST=[['Eiswürfel','fest'],['Eiszapfen','fest'],['Hagel','fest'],['Schnee','fest'],['Regen','flüssig'],['Tee','flüssig'],['Meerwasser','flüssig'],['Wasser im Glas','flüssig'],['Wasserdampf in der Luft','gasförmig'],['Wasser, das aus einer Pfütze verdunstet','gasförmig'],['Tau auf dem Gras','flüssig'],['Eis auf dem Teich','fest']];
+const WSPAR=[['Ich drehe beim Zähneputzen das Wasser ab.',1],['Duschen braucht weniger Wasser als ein Vollbad.',1],['Ein tropfender Wasserhahn verschwendet viel Wasser.',1],['Regenwasser kann man zum Blumengießen verwenden.',1],['Ich lasse das Wasser laufen, bis es ganz kalt ist, und trinke dann nur einen Schluck.',0],['Wasser ist unendlich viel da, sparen ist nicht nötig.',0],['Pflanzen, Tiere und Menschen brauchen Wasser zum Leben.',1],['Wasser kocht bei 50 Grad.',0],['Wasser gefriert bei 0 Grad zu Eis.',1],['Das Wasser im Meer ist Süßwasser.',0]];
+const WKR=[['Verdunsten','Die Sonne erwärmt das Wasser. Es steigt als Wasserdampf auf.'],['Wolken bilden','Der Wasserdampf kühlt ab. Es bilden sich Wolken.'],['Niederschlag','Es regnet oder schneit.'],['Versickern und Abfließen','Das Wasser versickert im Boden oder fließt über Bäche und Flüsse ins Meer.']];
+function wkSVG(sol2){const B=(x,y,t,i,w=96)=>`<rect x="${x}" y="${y}" width="${w}" height="18" rx="4" fill="#fff" stroke="#1d2433" stroke-width="1"/><text x="${x+6}" y="${y+12.5}" font-size="9" font-weight="700" fill="#1d2433">${i}</text><text x="${x+8+w/2}" y="${y+12.5}" font-size="8" text-anchor="middle" class="sol" fill="#d9432f">${t}</text>`;
+  return `<svg viewBox="0 0 300 190" style="width:100%;display:block"><rect width="300" height="190" fill="#eef7ff"/><path d="M0 150 Q60 140 120 150 L120 190 L0 190 Z" fill="#7fb8e8"/><path d="M110 190 L170 70 L230 150 L300 120 L300 190 Z" fill="#9ccc80"/><path d="M160 90 L170 70 L180 90 Z" fill="#fff"/>
+  <circle cx="30" cy="30" r="16" fill="#f5c400"/><g fill="#fff" stroke="#8fa4c0"><ellipse cx="190" cy="34" rx="34" ry="14"/><ellipse cx="215" cy="28" rx="24" ry="12"/></g>
+  ${[0,1,2,3,4].map(i=>`<line x1="${180+i*9}" y1="52" x2="${176+i*9}" y2="66" stroke="#2f5fd0" stroke-width="2"/>`).join('')}
+  <path d="M70 140 C70 100 110 60 150 40" fill="none" stroke="#d9432f" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="4 3"/><path d="M260 150 C220 175 160 170 120 160" fill="none" stroke="#2f5fd0" stroke-width="2" marker-end="url(#ar)"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d2433"/></marker></defs>
+  ${B(4,92,WKR[0][0],'1')}${B(120,4,WKR[1][0],'2')}${B(200,70,WKR[2][0],'3')}${B(170,168,WKR[3][0],'4',126)}</svg>`}
+T({id:'s-wasser',fach:'S',stufen:[3,4],t:'Wasser',info:'Wasserkreislauf beschriften, Wasser fest, flüssig, gasförmig und Wasser sparen.',
+ opts:[opt('art','Übung',[['kreis','Wasserkreislauf'],['zust','fest, flüssig, gasförmig'],['spar','Richtig oder falsch?']],'kreis')],
+ blatt(o,s,k){const fs=k<=3?3:2.9;
+  if(o.art==='kreis')return {title:'Der Wasserkreislauf',anw:'Schreibe die Wörter aus dem Kasten in die richtigen Felder.',
+   html:`<div style="display:${s<0.4?'flex':'block'};gap:2cqw;align-items:center"><div class="wbank" style="font-size:${fs*.9}cqw;${s<0.4?'flex-direction:column;flex:none':''}">${shuffle(WKR.map(x=>x[0])).map(x=>`<span>${x}</span>`).join('')}</div><div style="margin:1.4cqw auto 0;width:${sz(s,100,78,58)}%">${wkSVG()}</div></div>${s>0.9?`<div class="ws-sub">Erkläre: Was passiert bei 1, 2, 3 und 4?</div><div style="display:flex;flex-direction:column;gap:.6cqw;font-size:${fs*.9}cqw">${WKR.map((x,i)=>`<div style="display:flex;gap:1.4cqw;align-items:flex-end"><b>${i+1}.</b><div style="flex:1;border-bottom:.22cqw solid #8b94a8;min-height:5cqw;display:flex;align-items:flex-end">${sol(x[1])}</div></div>`).join('')}</div>`:''}`};
+  if(o.art==='zust'){const it=shuffle(ZUST).slice(0,sz(s,10,6,4));
+   return {title:'Fest, flüssig oder gasförmig?',anw:'Wie kommt das Wasser hier vor? Kreuze an.',
+    html:`<table class="t" style="font-size:${fs*.9}cqw"><tr><th style="text-align:left">Wasser als …</th><th>fest</th><th>flüssig</th><th>gasförmig</th></tr>${it.map(([t,z])=>`<tr><td style="text-align:left">${t}</td>${['fest','flüssig','gasförmig'].map(x=>`<td>${x===z?sol('✗'):''}</td>`).join('')}</tr>`).join('')}</table>
+     ${s>0.9?mkMerk('Wasser',['Unter 0 °C gefriert Wasser zu Eis (fest).','Über 0 °C schmilzt Eis zu Wasser (flüssig).','Bei 100 °C kocht Wasser und wird zu Wasserdampf (gasförmig).'],fs*.82,'#2f5fd0','#eef3fb'):''}`}}
+  const it=shuffle(WSPAR).slice(0,sz(s,10,6,3));
+  return {title:'Wasser: richtig oder falsch?',anw:'Lies die Sätze. Kreuze an: richtig oder falsch?',html:rfTab(it,fs*.9)+(s>0.9?`<div class="ws-sub">Wie kannst du Wasser sparen? Schreibe einen Tipp auf.</div>${tlin(2)}`:'')}},
+ tafel(st){quizTafel(st,{next:()=>pick(ZUST),front:x=>`<div style="font-size:2em;font-weight:700">${x[0]}</div>`,choices:()=>['fest','flüssig','gasförmig'],keep:true,correct:x=>x[1],after:x=>`${x[0]}: ${x[1]}`})}});
+
+// ---------- Fläche und Umfang ----------
+function figGen(maxW,maxH){const w=R(2,maxW),h=R(2,maxH),cells=new Set();for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells.add(y*100+x);
+  if(rng()<.5&&w>2&&h>2){const cw=R(1,w-1),ch=R(1,h-1),cx=rng()<.5?0:w-cw,cy=rng()<.5?0:h-ch;for(let y=cy;y<cy+ch;y++)for(let x=cx;x<cx+cw;x++)cells.delete(y*100+x)}
+  let U=0;cells.forEach(c=>{const x=c%100,y=Math.floor(c/100);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!cells.has((y+dy)*100+x+dx))U++})});return {cells,w,h,A:cells.size,U}}
+T({id:'m-flaeche',fach:'M',stufen:[4],t:'Fläche und Umfang',info:'Fläche (cm²) und Umfang (cm) von Figuren auf Zentimeterpapier bestimmen und Rechtecke berechnen.',
+ opts:[opt('art','Übung',[['kaest','Figuren auf Kästchenpapier'],['rech','Rechtecke berechnen']],'kaest')],
+ blatt(o,s,k){const fs=2.9,merk=mkMerk('Fläche und Umfang',['Die <b>Fläche</b> zählt die Kästchen: 1 Kästchen = 1 cm².','Der <b>Umfang</b> ist der Weg rundherum, gemessen in cm.','Rechteck: Fläche = Länge · Breite','Rechteck: Umfang = 2 · Länge + 2 · Breite'],fs*.82,'#2f5fd0','#eef3fb');
+  if(o.art==='kaest'){const sm=s<0.4,C=sm?12:18,Rr=s>0.9?10:s>0.4?6:4,nf=s>0.9?4:2,cs=CM,regs=nf===4?[[0,0],[9,0],[0,5],[9,5]]:sm?[[0,0],[6,0]]:[[0,0],[9,0]],rh=nf===4?5:Rr;
+   const F=regs.map(([rx,ry])=>{const f=figGen(sm?4:7,rh-2);f.ox=rx+1;f.oy=ry+1;return f});
+   const svg=`<svg viewBox="0 0 ${C} ${Rr}" style="width:${(C*cs).toFixed(2)}cqw;display:block;margin:0 auto">${Array.from({length:C+1},(_,i)=>`<line x1="${i}" y1="0" x2="${i}" y2="${Rr}" stroke="#b9c7df" stroke-width=".03"/>`).join('')}${Array.from({length:Rr+1},(_,i)=>`<line x1="0" y1="${i}" x2="${C}" y2="${i}" stroke="#b9c7df" stroke-width=".03"/>`).join('')}
+    ${F.map((f,i)=>[...f.cells].map(c=>`<rect x="${f.ox+c%100}" y="${f.oy+Math.floor(c/100)}" width="1" height="1" fill="${['#f7c8a8','#bfe3c9','#c9d6f5','#f5e3a3'][i]}" stroke="#1d2433" stroke-width=".05"/>`).join('')+`<text x="${f.ox-.6}" y="${f.oy+.2}" font-size=".8" font-weight="700" fill="#1d2433">${'ABCD'[i]}</text>`).join('')}</svg>`;
+   return {title:'Fläche und Umfang',anw:'Jedes Kästchen ist 1 cm lang und 1 cm breit. Bestimme Fläche und Umfang der Figuren.',hinweis:'Zum Nachmessen in tatsächlicher Größe (100 %) drucken.',
+    html:`<div style="display:${sm?'flex':'block'};gap:2cqw;align-items:center">${svg}<table class="t" style="font-size:${sm?fs*.8:fs}cqw;margin-top:${sm?0:2}cqw"><tr><th>Figur</th><th>Fläche</th><th>Umfang</th></tr>${F.map((f,i)=>`<tr><td><b>${'ABCD'[i]}</b></td><td style="white-space:nowrap">${gap(2,f.A)} cm²</td><td style="white-space:nowrap">${gap(2,f.U)} cm</td></tr>`).join('')}</table></div>${s>0.9?merk:''}`}}
+  const N=sz(s,8,5,3),it=Array.from({length:N},(_,i)=>{const l=R(2,12),b=R(2,9),t=i<N*.6?0:1;return {l,b,t}});
+  return {title:'Rechtecke berechnen',anw:'Berechne Fläche und Umfang der Rechtecke. Wenn eine Seite fehlt, finde sie mit der Fläche.',
+   html:`<table class="t" style="font-size:${fs}cqw"><tr><th>Länge</th><th>Breite</th><th>Fläche</th><th>Umfang</th></tr>${it.map(({l,b,t})=>`<tr style="height:${sz(s,7,6,5)}cqw"><td>${l} cm</td><td>${t?gap(2,b)+' cm':b+' cm'}</td><td>${t?l*b+' cm²':gap(2,l*b)+' cm²'}</td><td>${gap(2,2*l+2*b)} cm</td></tr>`).join('')}</table>${s>0.9?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const f=figGen(6,4);return f},front:f=>`<svg viewBox="-.5 -.5 ${f.w+1} ${f.h+1}" style="height:8em">${[...f.cells].map(c=>`<rect x="${c%100}" y="${Math.floor(c/100)}" width="1" height="1" fill="#c9d6f5" stroke="#1d2433" stroke-width=".05"/>`).join('')}</svg><div>Wie groß ist die Fläche?</div>`,
+  choices:f=>[...new Set([f.A,f.A+R(1,3),Math.max(1,f.A-R(1,3)),f.U])].slice(0,4).map(x=>x+' cm²'),correct:f=>f.A+' cm²',after:f=>`Fläche: ${f.A} cm², Umfang: ${f.U} cm`})}});
+
+// ---------- Brüche ----------
+const frac=(z,n,f)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:${f}cqw;vertical-align:middle;font-weight:700"><span>${z}</span><span style="border-top:.25cqw solid currentColor;padding:0 .2em">${n}</span></span>`;
+const fracGap=(z,n,f)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;gap:.3em;font-size:${f}cqw;vertical-align:middle"><span class="bx" style="min-width:1.4em">${sol(z)}</span><span style="border-top:.3cqw solid #1d2433;width:2.4em"></span><span class="bx" style="min-width:1.4em">${sol(n)}</span></span>`;
+function fracShape(n,z,type,size,show=true){const col='#f5a25d';if(type==='k'){let p='';for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,x0=50+45*Math.cos(a0),y0=50+45*Math.sin(a0),x1=50+45*Math.cos(a1),y1=50+45*Math.sin(a1);
+   p+=`<path d="M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A45 45 0 ${1/n>.5?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${i<z&&show?col:'#fff'}" ${i<z&&!show?'class="sol" style="fill:'+col+'"':''} stroke="#1d2433" stroke-width="1.6"/>`}
+   return `<svg viewBox="0 0 100 100" style="width:${size}cqw;height:${size}cqw">${p}</svg>`}
+  return `<svg viewBox="0 0 ${n*20} 30" style="width:${size*1.6}cqw;height:${size*.6}cqw">${Array.from({length:n},(_,i)=>`<rect x="${i*20}" y="0" width="20" height="30" fill="${i<z&&show?col:'#fff'}" ${i<z&&!show?'class="sol" style="fill:'+col+'"':''} stroke="#1d2433" stroke-width="1.2"/>`).join('')}</svg>`}
+T({id:'m-brueche',fach:'M',stufen:[4],t:'Brüche (Einstieg)',info:'Bruchteile ablesen und anmalen, Bruchteile von Mengen berechnen und Stammbrüche vergleichen.',
+ opts:[opt('art','Übung',[['ab','Bruchteile ablesen'],['mal','Bruchteile anmalen'],['menge','Bruchteile von Mengen'],['vergl','Vergleichen']],'ab')],
+ blatt(o,s,k){const fs=3,NN=[2,3,4,5,6,8,10],merk=mkMerk('Brüche',['Der <b>Nenner</b> (unten) sagt, in wie viele gleiche Teile das Ganze geteilt ist.','Der <b>Zähler</b> (oben) sagt, wie viele Teile gemeint sind.','Ein Halbes ist mehr als ein Viertel: ½ > ¼'],fs*.8,'#2f5fd0','#eef3fb');
+  const items=N=>Array.from({length:N},()=>{const n=pick(NN),z=R(1,n-1);return {n,z,t:pick(['k','r'])}});
+  if(o.art==='ab'||o.art==='mal'){const it=items(sz(s,8,4,3)),show=o.art==='ab';
+   return {title:show?'Bruchteile ablesen':'Bruchteile anmalen',anw:show?'Welcher Teil ist angemalt? Schreibe den Bruch.':'Male den Bruchteil an.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s>0.4?4:3},1fr);gap:${sz(s,3,2.4,1.6)}cqw 2cqw">${it.map(f=>`<div class="card" style="gap:1.4cqw">${fracShape(f.n,f.z,f.t,sz(s,15,12,10),show)}${show?fracGap(f.z,f.n,fs):frac(f.z,f.n,fs*1.2)}</div>`).join('')}</div>${s>0.9?merk:''}`}}
+  if(o.art==='menge'){const N=sz(s,12,8,4),it=Array.from({length:N},()=>{const n=pick([2,3,4,5,10]),z=k>=4&&rng()<.5?R(1,n-1):1,m=n*R(2,10);return {n,z,m,r:m/n*z}});
+   return {title:'Bruchteile von Mengen',anw:'Rechne aus. Tipp: Teile zuerst durch den Nenner, dann nimm mal den Zähler.',
+    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,4,3,2)}cqw 5cqw;font-size:${fs}cqw">${it.map(f=>`<div style="display:flex;align-items:center;gap:1cqw;white-space:nowrap">${frac(f.z,f.n,fs)} von ${f.m} = ${gap(2.2,f.r)}</div>`).join('')}</div>${s>0.9?mkMerk('So rechnest du',['¾ von 12: 12 : 4 = 3, dann 3 · 3 = 9'],fs*.8,'#2f5fd0','#eef3fb'):''}`}}
+  const N=sz(s,12,8,4),it=Array.from({length:N},()=>{if(rng()<.5){const a=pick(NN),b=pick(NN.filter(x=>x!==a));return [1,a,1,b,a<b?'>':'<']}const n=pick(NN),a=R(1,n-1),b=R(1,n-1);return [a,n,b,n,a>b?'>':a<b?'<':'=']});
+  return {title:'Brüche vergleichen',anw:'Setze ein: <, > oder =. Male dir die Brüche auf, wenn du unsicher bist.',
+   html:`<div class="g" style="grid-template-columns:repeat(3,1fr);gap:${sz(s,4,3,2)}cqw 4cqw;font-size:${fs}cqw">${it.map(([a,b,c,d,r])=>`<div style="display:flex;align-items:center;gap:1.4cqw">${frac(a,b,fs*1.1)}<span class="bx" style="min-width:1.6em">${sol(r)}</span>${frac(c,d,fs*1.1)}</div>`).join('')}</div>${s>0.9?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>{const n=pick([2,3,4,5,6,8]);return {n,z:R(1,n-1),t:pick(['k','r'])}},front:f=>`<div style="margin:0 auto">${fracShape(f.n,f.z,f.t,9).replace(/cqw/g,'em')}</div><div>Welcher Teil ist angemalt?</div>`,
+  choices:f=>[...new Set([`${f.z}/${f.n}`,`${f.n-f.z}/${f.n}`,`${f.z}/${f.n+1}`,`1/${f.n}`])].slice(0,4),correct:f=>`${f.z}/${f.n}`,after:f=>`${f.z} von ${f.n} Teilen sind angemalt.`})}});
+
+// ---------- Die vier Fälle ----------
+const FAL=[['{Der Hund} bellt laut.',1],['{Die Katze} schläft auf dem Sofa.',1],['{Das Kind} lacht.',1],['{Mein Bruder} spielt Fußball.',1],['Das ist die Jacke {des Lehrers}.',2],['Die Farbe {des Autos} ist rot.',2],['Der Schwanz {der Katze} ist lang.',2],['Ich gebe {dem Hund} einen Knochen.',3],['Lisa hilft {der Oma}.',3],['Wir schenken {dem Kind} ein Buch.',3],['Der Ball gehört {dem Mädchen}.',3],['Ich sehe {den Hund} im Garten.',4],['Tom isst {den Apfel}.',4],['Wir besuchen {die Oma}.',4],['Ich lese {das Buch}.',4],['Mia ruft {den Lehrer}.',4],['{Der Bäcker} backt Brot.',1],['Ich danke {der Lehrerin}.',3],['Das Dach {des Hauses} ist neu.',2],['Papa repariert {das Fahrrad}.',4]];
+const FQ={1:'Wer oder was?',2:'Wessen?',3:'Wem?',4:'Wen oder was?'};
+const DEKL=[['der Hund','des Hundes','dem Hund','den Hund'],['die Katze','der Katze','der Katze','die Katze'],['das Kind','des Kindes','dem Kind','das Kind'],['der Apfel','des Apfels','dem Apfel','den Apfel'],['die Blume','der Blume','der Blume','die Blume'],['das Haus','des Hauses','dem Haus','das Haus'],['der Baum','des Baumes','dem Baum','den Baum'],['die Schule','der Schule','der Schule','die Schule']];
+T({id:'d-faelle',fach:'D',stufen:[4],t:'Die vier Fälle',info:'Den Fall eines Nomens mit der passenden Frage bestimmen und Nomen in allen vier Fällen schreiben.',
+ opts:[opt('art','Übung',[['best','Fall bestimmen'],['dekl','Nomen in den vier Fällen']],'best')],
+ blatt(o,s,k){const fs=2.9,merk=mkMerk('Die vier Fälle',['1. Fall (Werfall): Wer oder was?','2. Fall (Wesfall): Wessen?','3. Fall (Wemfall): Wem?','4. Fall (Wenfall): Wen oder was?'],fs*.82,'#d9432f','#fdf1ee');
+  if(o.art==='best'){const it=shuffle(FAL).slice(0,sz(s,10,6,3));
+   return {title:'Den Fall bestimmen',anw:'Frage nach dem unterstrichenen Satzteil. Schreibe die Frage und den Fall auf.',
+    html:`<table class="t" style="font-size:${fs*.92}cqw"><tr><th style="text-align:left">Satz</th><th style="width:26%">Frage</th><th style="width:10%">Fall</th></tr>${it.map(([t,f])=>`<tr style="height:${sz(s,7,6,5)}cqw"><td style="text-align:left">${esc(t).replace(/\{([^}]+)\}/,'<u style="text-decoration-thickness:.25cqw;text-underline-offset:.2em">$1</u>')}</td><td>${sol(FQ[f])}</td><td>${sol(f+'.')}</td></tr>`).join('')}</table>${s>0.9?merk:''}`}}
+  const it=shuffle(DEKL).slice(0,sz(s,4,2,1));
+  return {title:'Nomen in den vier Fällen',anw:'Setze das Nomen in alle vier Fälle. Frage dabei immer mit dem Fragewort.',
+   html:s<0.4?it.map(d=>`<div style="font-weight:700;font-size:${fs}cqw;margin-bottom:1cqw">${d[0]}</div><div class="g" style="grid-template-columns:repeat(4,1fr);gap:1.4cqw;font-size:${fs*.8}cqw">${d.map((x,i)=>`<div style="border:.25cqw solid #c7cfdd;border-radius:1cqw;padding:1cqw"><div style="color:#5a6378">${i+1}. ${FQ[i+1]}</div><div style="border-bottom:.22cqw solid #8b94a8;min-height:4.4cqw;display:flex;align-items:flex-end">${i===0?`<b>${x}</b>`:sol(x)}</div></div>`).join('')}</div>`).join(''):`<div class="g" style="grid-template-columns:repeat(${s>0.4?2:1},1fr);gap:2.4cqw 3cqw">${it.map(d=>`<table class="t" style="font-size:${fs*.9}cqw"><tr><th colspan="2">${d[0]}</th></tr>${d.map((x,i)=>`<tr><td style="text-align:left;width:46%">${i+1}. ${FQ[i+1]}</td><td style="text-align:left">${i===0?`<b>${x}</b>`:sol(x)}</td></tr>`).join('')}</table>`).join('')}</div>${s>0.9?merk:''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(FAL),front:([t])=>`<div style="font-size:1.6em">${esc(t).replace(/\{([^}]+)\}/,'<u>$1</u>')}</div><div>In welchem Fall steht das unterstrichene Wort?</div>`,choices:()=>['1. Fall','2. Fall','3. Fall','4. Fall'],keep:true,correct:([,f])=>f+'. Fall',after:([t,f])=>`${FQ[f]} – ${f}. Fall`})}});
+
+// ---------- Strom und Magnet ----------
+const LEIT=[['Nagel aus Eisen',1],['Büroklammer',1],['Alufolie',1],['Schlüssel',1],['Münze',1],['Bleistiftmine',1],['Holzstab',0],['Gummiband',0],['Plastiklöffel',0],['Glas',0],['Papier',0],['Wollfaden',0]];
+const MAGN=[['Nagel aus Eisen',1],['Büroklammer',1],['Schraube',1],['Schere',1],['Stecknadel',1],['Alufolie',0],['Holzstab',0],['Glasmurmel',0],['Papier',0],['Plastiklineal',0],['Radiergummi',0],['Wollfaden',0]];
+const SREG=[['Ich stecke nie etwas in eine Steckdose.',1],['Elektrische Geräte haben in der Badewanne nichts verloren.',1],['Ein kaputtes Kabel darf ich weiterverwenden.',0],['Für Versuche verwende ich nur eine Batterie, nie die Steckdose.',1],['Ich ziehe einen Stecker am Kabel aus der Steckdose.',0],['Bei Gewitter gehe ich nicht unter einen hohen Baum.',1],['Mit nassen Händen kann ich ruhig Geräte anstecken.',0],['Eine Batterie hat einen Plus- und einen Minuspol.',1]];
+function circSVG(t){const lamp=t==='zu';
+  return `<svg viewBox="0 0 120 90" style="width:100%;display:block"><rect x="14" y="62" width="34" height="16" rx="2" fill="#f5d76e" stroke="#1d2433"/><text x="20" y="74" font-size="9" font-weight="700">+</text><text x="40" y="74" font-size="9" font-weight="700">−</text>
+   <circle cx="90" cy="26" r="11" fill="${lamp?'#fff3a0':'#fff'}" stroke="#1d2433" class="${lamp?'sol':''}"/><circle cx="90" cy="26" r="11" fill="none" stroke="#1d2433"/><path d="M84 30 L88 22 L92 30 L96 22" fill="none" stroke="#1d2433" stroke-width="1"/>
+   <path d="M20 62 L20 26 L${t==='offen'?'44 26':'79 26'}" fill="none" stroke="#c0392b" stroke-width="2"/>${t==='offen'?`<circle cx="44" cy="26" r="2" fill="#1d2433"/><line x1="44" y1="26" x2="60" y2="14" stroke="#1d2433" stroke-width="2"/><circle cx="64" cy="26" r="2" fill="#1d2433"/><line x1="64" y1="26" x2="79" y2="26" stroke="#c0392b" stroke-width="2"/>`:''}
+   ${t==='luecke'?`<path d="M101 26 L108 26 L108 48" fill="none" stroke="#2f5fd0" stroke-width="2"/><path d="M108 58 L108 84 L42 84 L42 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`:t==='kurz'?`<path d="M101 26 L108 26 L108 84 L24 84 L24 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`:`<path d="M101 26 L108 26 L108 84 L42 84 L42 78" fill="none" stroke="#2f5fd0" stroke-width="2"/>`}</svg>`}
+T({id:'s-strom',fach:'S',stufen:[4],t:'Strom und Magnet',info:'Stromkreise prüfen, Leiter und Nichtleiter, was ein Magnet anzieht und Sicherheitsregeln zum Strom.',
+ opts:[opt('art','Übung',[['kreis','Leuchtet die Lampe?'],['leiter','Leiter oder Nichtleiter?'],['magnet','Zieht der Magnet an?'],['regel','Sicherheit: richtig oder falsch?']],'kreis')],
+ blatt(o,s,k){const fs=2.9;
+  if(o.art==='kreis'){const T4=['zu','offen','luecke','kurz'],it=shuffle([...T4,...shuffle(T4)]).slice(0,sz(s,6,3,3));
+   return {title:'Leuchtet die Lampe?',anw:'Schau dir die Stromkreise genau an. Leuchtet die Lampe? Kreuze an.',
+    html:`<div class="g" style="grid-template-columns:repeat(3,1fr);gap:2cqw 3cqw">${it.map(t=>`<div class="card" style="gap:1cqw">${circSVG(t)}<div style="display:flex;gap:2.4cqw;font-size:${fs*.85}cqw">${['ja','nein'].map(x=>`<span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.4em;height:1.2em">${(x==='ja')===(t==='zu')?sol('✗'):''}</span>${x}</span>`).join('')}</div></div>`).join('')}</div>
+     ${s>0.9?mkMerk('Der Stromkreis',['Die Lampe leuchtet nur, wenn der Stromkreis geschlossen ist.','Der Strom fließt vom einen Pol der Batterie durch die Lampe zum anderen Pol.','Ist der Schalter offen oder fehlt ein Stück Draht, leuchtet die Lampe nicht.'],fs*.82,'#e0a800','#fff8e1'):''}`}}
+  if(o.art==='leiter'||o.art==='magnet'){const L=o.art==='leiter'?LEIT:MAGN,it=shuffle(L).slice(0,sz(s,10,6,3)),c=o.art==='leiter'?['Leiter','Nichtleiter']:['zieht an','zieht nicht an'];
+   return {title:o.art==='leiter'?'Leiter oder Nichtleiter?':'Zieht der Magnet an?',anw:o.art==='leiter'?'Leitet der Gegenstand Strom? Vermute zuerst, dann probiere es mit einem Stromkreis aus.':'Vermute zuerst, dann probiere es mit einem Magneten aus.',
+    html:`${rfTab(it,fs*.92,c[0],c[1]).replace('<th style="text-align:left">Satz</th>','<th style="text-align:left">Gegenstand</th>')}${s>0.9?mkMerk(o.art==='leiter'?'Leiter':'Magnete',o.art==='leiter'?['Metalle leiten den Strom gut. Sie heißen Leiter.','Holz, Glas, Gummi und Kunststoff leiten keinen Strom. Sie heißen Nichtleiter.']:['Magnete ziehen Dinge aus Eisen an.','Holz, Glas, Papier, Kunststoff und Aluminium werden nicht angezogen.','Jeder Magnet hat einen Nordpol und einen Südpol.'],fs*.82,'#e0a800','#fff8e1'):''}`}}
+  const it=shuffle(SREG).slice(0,sz(s,8,5,3));
+  return {title:'Sicher mit Strom',anw:'Lies die Sätze. Kreuze an: richtig oder falsch?',html:rfTab(it,fs*.92)+(s>0.9?mkMerk('Strom aus der Steckdose ist gefährlich!',['Für Versuche verwenden wir nur Batterien.'],fs*.82,'#d9432f','#fdf1ee'):'')}},
+ tafel(st){quizTafel(st,{next:()=>pick(LEIT),front:x=>`<div style="font-size:2em;font-weight:700">${x[0]}</div><div>Leitet das den Strom?</div>`,choices:()=>['Leiter','Nichtleiter'],keep:true,correct:x=>x[1]?'Leiter':'Nichtleiter',after:x=>`${x[0]}: ${x[1]?'Leiter':'Nichtleiter'}`})}});
+
 
 /* ---------- Tafel-Helfer ---------- */
 function quizTafel(st,cfg){let it,done,miss,score=0,total=0;
