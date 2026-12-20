@@ -482,11 +482,12 @@ function aufgabe(op,max,mode){
     return [a,op,b,r];}
   return [1,'+',1,2];
 }
-function paeckchen(list,cols,luecke,fs){if(list.some(x=>x[4]!==undefined))cols=Math.min(cols,2);
+function paeckchen(list,cols,luecke,fs){if(list.some(x=>x[4]!==undefined)||luecke==='mix')cols=Math.min(cols,2);
+  const dg=n=>String(n).length*.62,mx=luecke==='mix'?2.8:0,wa=Math.max(mx,...list.map(x=>dg(x[0]))),wb=Math.max(mx,...list.map(x=>dg(x[2])));
   return `<div class="g" style="flex:1;align-content:space-evenly;grid-template-columns:repeat(${cols},1fr);${fs?`font-size:${fs}cqw`:''}">`+list.map(([a,op,b,r,rest])=>{
     const k=luecke==='mix'?pick(['e','e','a','b']):luecke;
     const A=k==='a'?box(a):a,B=k==='b'?box(b):b,E=k==='e'?box(r):r;
-    return `<div class="rz">${A} ${opsym(op)} ${B} = ${E}${rest!==undefined?` R ${box(rest)}`:''}</div>`}).join('')+'</div>';
+    return `<div class="rz" style="display:grid;grid-template-columns:${wa.toFixed(2)}em 1.3em ${wb.toFixed(2)}em 1.3em auto;align-items:center;justify-content:start"><span style="text-align:${mx?'center':'right'}">${A}</span><span style="text-align:center">${opsym(op)}</span><span style="text-align:${mx?'center':'right'}">${B}</span><span style="text-align:center">=</span><span style="white-space:nowrap">${E}${rest!==undefined?` R ${box(rest)}`:''}</span></div>`}).join('')+'</div>';
 }
 
 // ===== MATHEMATIK =====
