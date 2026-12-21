@@ -3185,6 +3185,50 @@ T({id:'s-technik',fach:'S',stufen:[2,3,4],t:'Werkzeuge und einfache Maschinen',i
   return {title:'Werkzeuge und Maschinen',anw:'Lies die Sätze. Kreuze an: richtig oder falsch.',html:(s>0.9?`<div style="display:flex;justify-content:space-around;margin-bottom:1.6cqw">${['wz_wippe','wz_brunnen','wz_zahnraeder','wz_vogelhaus'].map(n=>SUI(n,16)).join('')}</div>`:'')+rfTab(A,fs*.9)+(s>0.9?merk:'')}},
  tafel(st){quizTafel(st,{next:()=>pick(WZRF),front:x=>`<div style="font-size:1.2em">${x[0]}</div>`,choices:()=>['richtig','falsch'],keep:true,correct:x=>x[1]?'richtig':'falsch',after:x=>x[1]?'Richtig!':'Falsch!'})}});
 
+// ---------- Drinnen und draußen ----------
+const DRS=[['Ich schlafe in meinem Bett.',1],['Ich fahre mit dem Roller.',0],['Ich putze mir die Zähne.',1],['Ich baue einen Schneemann.',0],['Ich koche mit Mama Suppe.',1],['Ich gieße die Blumen im Garten.',0],['Ich lese auf dem Sofa ein Buch.',1],['Ich klettere auf einen Baum.',0],['Ich springe in eine Pfütze.',0],['Ich bade in der Badewanne.',1],['Ich spiele auf dem Spielplatz.',0],['Ich esse am Küchentisch.',1]];
+const RAUM=[['die Küche','Hier wird gekocht.'],['das Badezimmer','Hier putze ich mir die Zähne.'],['das Schlafzimmer','Hier schlafe ich.'],['das Wohnzimmer','Hier sitzt die Familie auf dem Sofa.'],['das Vorzimmer','Hier ziehe ich die Schuhe aus.'],['der Keller','Hier werden Dinge aufbewahrt.']];
+const KLW={sonne:['Sonnenhut','kurze Hose','Sonnencreme'],regen:['Regenjacke','Gummistiefel','Regenschirm'],schnee:['Mütze','Handschuhe','Schal']};
+T({id:'s-drinnen',fach:'S',stufen:[1,2],t:'Drinnen und draußen',info:'Was mache ich drinnen, was draußen? Räume in der Wohnung kennen und sich passend zum Wetter anziehen.',
+ opts:[opt('art','Übung',[['wo','Drinnen oder draußen?'],['raum','Räume in der Wohnung'],['kleid','Was ziehe ich an?'],['ich','Meine Lieblingsplätze']],'wo')],
+ blatt(o,s,k){const fs=k<=1?3.1:3,ck=on=>`<span class="bx" style="min-width:1.3em;height:1.2em;flex:none">${on?sol('✗'):''}</span>`;
+  const merk=mkMerk('Drinnen und draußen',['Drinnen: im Haus, in der Wohnung, in der Schule.','Draußen: im Garten, im Park, im Wald, auf der Straße.','Draußen ziehe ich mich passend zum Wetter an.'],fs*.8);
+  if(o.art==='wo'){const A=shuffle(DRS).slice(0,sz(s,8,4,3)).map(([t,r])=>[t,!!r]);
+   return {title:'Drinnen oder draußen?',anw:'Wo machst du das? Kreuze an.',html:(s>0.9?`<div style="display:flex;justify-content:center;gap:5cqw;margin-bottom:1.6cqw">${SUI('wb_haus',20)}${SUI('sl_dorf',20)}</div>`:'')+rfTab(A,fs*.9,'drinnen','draußen')+(s>0.9?merk:'')}}
+  if(o.art==='raum'){const P=shuffle(RAUM).slice(0,sz(s,6,4,3)),rh=sz(s,9,8.5,8);
+   return {title:'Räume in der Wohnung',anw:'Was passiert in welchem Raum? Verbinde.',
+    html:matchHTML(P,rh,a=>`<b style="font-size:${fs*.9}cqw">${a}</b>`,b=>`<span style="font-size:${fs*.82}cqw">${b}</span>`)+(s>0.9?`<div class="ws-sub" style="font-size:${fs}cqw;margin-top:3cqw;font-weight:800">Welcher Raum ist dein Lieblingsraum? Warum?</div>${slin(2,8)}`:'')}}
+  if(o.art==='kleid'){const W=shuffle(Object.keys(KLW)).slice(0,sz(s,3,2,1)),all=Object.values(KLW).flat();
+   return {title:'Was ziehe ich an?',anw:'Schau dir das Wetter an. Was passt dazu? Kreuze an.',
+    html:`<div style="display:flex;flex-direction:column;gap:${sz(s,3,2,1)}cqw">${W.map(w=>{const ok=KLW[w],opt=shuffle([...ok,...shuffle(all.filter(x=>!ok.includes(x))).slice(0,2)]);return `<div style="display:flex;align-items:center;gap:3cqw;border:.25cqw solid #c7cfdd;border-radius:1.6cqw;padding:1.2cqw 2cqw">${wetterSVG(w,sz(s,22,16,12))}<div style="display:grid;grid-template-columns:repeat(${s>0.4?3:5},auto);gap:1cqw 3cqw;font-size:${fs*(s>0.4?.9:.78)}cqw">${opt.map(x=>`<span style="display:inline-flex;align-items:center;gap:.8cqw;white-space:nowrap">${ck(ok.includes(x))}${x}</span>`).join('')}</div></div>`}).join('')}</div>${s>0.9?merk:''}`}}
+  const box2=t=>`<div style="flex:1;border:.4cqw dashed #2f9a5b;border-radius:2cqw;padding:1cqw 1.6cqw;display:flex;flex-direction:column"><b style="font-size:${fs}cqw">${t}</b><div style="min-height:${sz(s,48,24,15)}cqw"></div></div>`;
+  return {title:'Meine Lieblingsplätze',anw:'Zeichne deinen Lieblingsplatz drinnen und draußen.',
+   html:`<div style="display:flex;gap:2cqw">${box2('drinnen')}${box2('draußen')}</div>${s>0.4?`<div class="ws-sub" style="font-size:${fs}cqw;margin-top:2.4cqw;font-weight:800">Was spielst du am liebsten draußen?</div>${slin(1,8)}`:''}`}},
+ tafel(st){quizTafel(st,{next:()=>pick(DRS),front:x=>`<div style="font-size:1.2em">${x[0]}</div><div>Drinnen oder draußen?</div>`,choices:()=>['drinnen','draußen'],keep:true,correct:x=>x[1]?'drinnen':'draußen',after:x=>x[1]?'Das mache ich drinnen.':'Das mache ich draußen.'})}});
+
+// ---------- Ich wachse und verändere mich ----------
+const VBK=[['Ich lese Bücher.',0],['Ich trinke aus dem Fläschchen.',1],['Ich krabble auf dem Boden.',1],['Ich fahre mit dem Fahrrad.',0],['Ich trage eine Windel.',1],['Ich schreibe meinen Namen.',0],['Ich rechne Plusrechnungen.',0],['Ich werde im Kinderwagen geschoben.',1],['Ich binde meine Schuhe zu.',0],['Ich esse Brei.',1]];
+const VRF=[['Milchzähne fallen aus, dann wachsen bleibende Zähne nach.',1],['Erwachsene wachsen jedes Jahr ein Stück weiter.',0],['Haare und Fingernägel wachsen ein Leben lang.',1],['Ein Baby kann gleich nach der Geburt laufen.',0],['Alle Kinder wachsen gleich schnell.',0],['Gesundes Essen, Bewegung und Schlaf helfen beim Wachsen.',1],['Menschen wachsen, bis sie ungefähr 16 bis 20 Jahre alt sind.',1],['Im Alter bekommen viele Menschen graue Haare.',1],['Was ich einmal gelernt habe, kann ich nie verlernen.',0],['Jeder Mensch entwickelt sich in seinem eigenen Tempo.',1]];
+T({id:'s-veraendern',fach:'S',stufen:[3,4],t:'Ich wachse und verändere mich',info:'Wie verändert sich ein Mensch? Früher und heute vergleichen, Körpergröße messen und rechnen und über Wachstum nachdenken.',
+ opts:[opt('art','Übung',[['kann','Als Baby oder jetzt?'],['mess','Wie groß bin ich?'],['ich','Ich früher und heute'],['rf','Richtig oder falsch?']],'kann')],def:{4:{art:'mess'}},
+ blatt(o,s,k){const fs=3;
+  const merk=mkMerk('Ich verändere mich',['Mein Körper wächst und wird größer.','Ich lerne immer wieder etwas Neues dazu.','Milchzähne fallen aus, bleibende Zähne wachsen nach.','Jeder Mensch entwickelt sich in seinem eigenen Tempo.'],fs*.8);
+  if(o.art==='kann'){const A=shuffle(VBK).slice(0,sz(s,8,4,3)).map(([t,r])=>[t,!!r]);
+   return {title:'Als Baby oder jetzt?',anw:'Was hast du als Baby gemacht, was machst du jetzt? Kreuze an.',html:(s>0.9?`<div style="display:flex;justify-content:center;gap:4cqw;margin-bottom:1.6cqw">${['le_baby','le_kiga','le_schulkind'].map(n=>SUI(n,20)).join('')}</div>`:'')+rfTab(A,fs*.9,'als Baby','jetzt')+(s>0.9?merk:'')}}
+  if(o.art==='mess'){const nm=pick(['Mia','Jakob','Laura','Tobias','Sophie','Elias']),v=()=>R(-2,2);
+   const H=[[0,'bei der Geburt',50+v()],[1,'mit 1 Jahr',75+v()],[3,'mit 3 Jahren',95+v()],[6,'mit 6 Jahren',116+v()],[9,'mit 9 Jahren',133+v()]];
+   const Q=shuffle([[0,1],[1,3],[3,6],[6,9],[0,9],[1,6]]).slice(0,sz(s,4,2,1)).map(([a,b])=>{const A=H.find(x=>x[0]===a),B=H.find(x=>x[0]===b);return [a,b,B[2]-A[2]]});
+   return {title:'Wie groß bin ich?',anw:`So groß war ${nm}. Um wie viele Zentimeter ist ${nm} gewachsen?`,
+    html:`<table class="t" style="font-size:${fs*.9}cqw"><tr><th style="text-align:left">Alter</th>${H.map(h=>`<th>${h[1].replace('bei der ','')}</th>`).join('')}</tr><tr><td style="text-align:left">Größe</td>${H.map(h=>`<td>${h[2]} cm</td>`).join('')}</tr></table>
+     <div style="display:flex;flex-direction:column;gap:${sz(s,2,1.4,1)}cqw;margin-top:2cqw;font-size:${fs*.92}cqw">${Q.map(([a,b,d])=>`<div style="display:flex;align-items:center;gap:1.6cqw;flex-wrap:wrap">${a===0?'Von der Geburt':'Von '+a} bis ${b===1?'1 Jahr':b+' Jahren'}: <span class="bx" style="min-width:2.6em">${sol(d)}</span> cm</div>`).join('')}</div>
+     ${s>0.4?`<div class="ws-sub" style="font-size:${fs}cqw;margin-top:2.6cqw;font-weight:800">Miss dich selbst!</div><div style="font-size:${fs*.92}cqw;margin-top:1cqw;display:flex;flex-direction:column;gap:1.4cqw"><div>Ich bin heute <span class="bx" style="min-width:2.6em"></span> cm groß.</div>${s>0.9?`<div>Bei meiner Geburt war ich <span class="bx" style="min-width:2.6em"></span> cm groß.</div><div>Ich bin also <span class="bx" style="min-width:2.6em"></span> cm gewachsen.</div>`:''}</div>`:''}${s>0.9?merk:''}`}}
+  if(o.art==='ich'){const box2=t=>`<div style="flex:1;border:.4cqw dashed #2f9a5b;border-radius:2cqw;padding:1cqw 1.6cqw;display:flex;flex-direction:column"><b style="font-size:${fs}cqw">${t}</b><div style="min-height:${sz(s,34,20,13)}cqw"></div></div>`;
+   return {title:'Ich früher und heute',anw:'Klebe Fotos ein oder zeichne dich. Schreibe dazu.',
+    html:`<div style="display:flex;gap:2cqw">${box2('So war ich als Baby:')}${box2('So bin ich heute:')}</div>${['Das konnte ich als Baby:','Das kann ich heute:','Das möchte ich noch lernen:'].slice(0,sz(s,3,2,1)).map(l=>`<div style="font-size:${fs*.95}cqw;font-weight:800;margin-top:${sz(s,2.4,1.6,1)}cqw">${l}</div>${slin(s>0.9?2:1,7)}`).join('')}`}}
+  const A=shuffle(VRF).slice(0,sz(s,8,4,3)).map(([t,r])=>[t,!!r]);
+  return {title:'Wachsen und verändern',anw:'Lies die Sätze. Kreuze an: richtig oder falsch.',html:rfTab(A,fs*.9)+(s>0.9?merk:'')}},
+ tafel(st){quizTafel(st,{next:()=>pick(VBK),front:x=>`<div style="font-size:1.2em">${x[0]}</div><div>Als Baby oder jetzt?</div>`,choices:()=>['als Baby','jetzt'],keep:true,correct:x=>x[1]?'als Baby':'jetzt',after:x=>x[1]?'Das macht ein Baby.':'Das kann ich jetzt.'})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
