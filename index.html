@@ -587,13 +587,16 @@ T({id:'m-zr100',fach:'M',stufen:[2],t:'Plus und Minus bis 100',info:'Rechenpäck
   return {anw:'Rechne. Tipp: Zuerst die Zehner, dann die Einer.',html:paeckchen(L,3,o.lk)}},
  tafel(st){feldTafel(st,10)}});
 
-T({id:'m-einmaleins',fach:'M',stufen:[2,3],t:'Einmaleins',info:'Malreihen, Geteilt-Aufgaben und Division mit Rest.',
- opts:[opt('r','Reihe',[['mix','alle gemischt'],['kern','Kernaufgaben (1, 2, 5, 10)'],...[2,3,4,5,6,7,8,9,10].map(x=>[x,`${x}er-Reihe`])],'mix'),opt('art','Aufgaben',[['m','mal'],['d','geteilt'],['g','gemischt'],['rest','geteilt mit Rest']],'g'),opt('lk','Lücke',[['e','beim Ergebnis'],['mix','gemischt']],'e')],def:{3:{art:'rest'}},
- blatt(o,s){const N=sz(s,30,15,6),L=[];
-  for(let i=0;i<N;i++){const r=o.r==='mix'?R(2,10):o.r==='kern'?R(2,10):+o.r;let f=o.r==='kern'?pick([1,2,5,10]):R(1,10);
+T({id:'m-einmaleins',fach:'M',stufen:[2,3],t:'Einmaleins',info:'Malreihen einzeln oder kombiniert (z. B. 2er, 5er und 10er), Geteilt-Aufgaben, Division mit Rest und Blitzblätter mit vielen Aufgaben.',
+ opts:[opt('r','Reihe',[['mix','alle gemischt'],['kern','Kernaufgaben (1, 2, 5, 10)'],['k2510','2er, 5er und 10er'],['k369','3er, 6er und 9er'],['k48','4er und 8er'],['k789','7er, 8er und 9er'],...[2,3,4,5,6,7,8,9,10].map(x=>[x,`${x}er-Reihe`])],'mix'),opt('art','Aufgaben',[['m','mal'],['d','geteilt'],['g','gemischt'],['rest','geteilt mit Rest']],'g'),opt('n','Anzahl',[['norm','normal'],['blitz','Blitzblatt (viele Aufgaben)']],'norm'),opt('lk','Lücke',[['e','beim Ergebnis'],['mix','gemischt']],'e')],def:{3:{art:'rest'}},
+ blatt(o,s){const bl=o.n==='blitz'&&o.art!=='rest',N=bl?(o.lk==='mix'?sz(s,34,16,8):sz(s,54,24,12)):sz(s,30,15,6),L=[];
+  const RS=o.r==='mix'||o.r==='kern'?[2,3,4,5,6,7,8,9,10]:String(o.r).startsWith('k')?{k2510:[2,5,10],k369:[3,6,9],k48:[4,8],k789:[7,8,9]}[o.r]:[+o.r],FS=o.r==='kern'?[1,2,5,10]:[1,2,3,4,5,6,7,8,9,10];
+  let pool=[];const refill=()=>{let q;do{q=shuffle(RS.flatMap(r=>FS.map(f=>[r,f])))}while(pool.length&&q.length>1&&q[0][0]===pool[pool.length-1][0]&&q[0][1]===pool[pool.length-1][1]);pool=pool.concat(q)};
+  while(pool.length<N)refill();
+  for(let i=0;i<N;i++){const [r,f]=pool[i];
    const k=o.art==='g'?pick(['m','d']):o.art;
    if(k==='m')L.push(rng()<.5?[f,'*',r,f*r]:[r,'*',f,f*r]);else if(k==='d')L.push([f*r,':',r,f]);else{const rest=R(1,r-1);L.push([f*r+rest,':',r,f,rest])}}
-  return {anw:o.art==='rest'?'Teile. Schreibe auch den Rest auf.':'Rechne die Einmaleins-Aufgaben.',html:paeckchen(L,3,o.art==='rest'?'e':o.lk)}},
+  return {anw:o.art==='rest'?'Teile. Schreibe auch den Rest auf.':bl?'Rechne so schnell du kannst, aber genau.':'Rechne die Einmaleins-Aufgaben.',html:paeckchen(L,3,o.art==='rest'?'e':o.lk)}},
  tafel(st){let r=3,f=4,shown=0;
   st.innerHTML=`<div class="ctl">${seg('r',[2,3,4,5,6,7,8,9,10].map(x=>[x,x]),3)}<button class="btn" data-a="neu">Neue Aufgabe</button><button class="btn pri" data-a="play">Reihe für Reihe</button><button class="btn" data-a="all">Ergebnis</button></div><div class="canvas col"><div class="eq e1"></div><div class="arr"></div><div class="eq e2" style="font-size:1.4em;color:var(--muted)"></div></div>`;
   const draw=()=>{const cell=36;let s=`<svg viewBox="0 0 ${r*cell+10} ${f*cell+10}" style="width:min(80vw,${r*60}px);max-height:44vh">`;
