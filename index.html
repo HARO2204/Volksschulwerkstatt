@@ -3306,6 +3306,34 @@ T({id:'d-woerterrakete',fach:'D',stufen:[1,2],t:'Wörter-Rakete',info:'Spieleris
   return {title:'Lese-Countdown',anw:'Lies Zeile für Zeile von oben nach unten. Mit jeder Zeile zählst du herunter – bei „Start!“ hebt die Rakete ab.',html}},
  tafel(st){quizTafel(st,{next:()=>{const l=pick(['sicht1','sicht2','nomen','tiere']);return [pick(WRL[l]),l]},front:x=>`<style>@keyframes wrf{0%,65%{opacity:1}100%{opacity:0}}</style><div style="font-size:2.4em;font-weight:800;animation:wrf 1.8s forwards">${x[0]}</div><div>Blitzlesen: Welches Wort war das?</div>`,choices:x=>shuffle([x[0],...shuffle(WRL[x[1]].filter(w=>w!==x[0])).slice(0,2)]),correct:x=>x[0],after:x=>x[0]})}});
 
+// ---------- Einmaleins-Führerschein ----------
+T({id:'m-1x1fs',fach:'M',stufen:[2,3],t:'Einmaleins-Führerschein',info:'Ein Führerschein zum Ausschneiden mit Stempelfeldern für jede Reihe, dazu Prüfungen mit 20 Aufgaben pro Reihe. Ab 18 richtigen Aufgaben gibt es den Stempel.',
+ opts:[opt('art','Blatt',[['test','Prüfung für eine Reihe'],['karte','Führerschein zum Ausschneiden']],'test'),
+  {...opt('r','Reihe',[...[2,3,4,5,6,7,8,9,10].map(x=>[x,`${x}er-Reihe`]),['mix','alle Reihen (Abschlussprüfung)']],5),when:['test']},
+  {...opt('aa','Aufgaben',[['g','mal und geteilt'],['m','nur mal']],'g'),when:['test']}],
+ def:{3:{r:'mix'}},
+ blatt(o,s,k){
+  if(o.art==='karte'){const card=sc=>{const fs=2.6*sc;
+    return `<div style="border:.45cqw solid #1d2433;border-radius:2.4cqw;overflow:hidden;background:#fff">
+     <div style="background:#2f5fd0;color:#fff;padding:${1.4*sc}cqw ${2.4*sc}cqw;display:flex;justify-content:space-between;align-items:center"><b style="font-size:${fs*1.35}cqw;letter-spacing:.04em">EINMALEINS-FÜHRERSCHEIN</b><span style="font-size:${fs*1.1}cqw;font-weight:800;background:#fff;color:#2f5fd0;border-radius:50%;width:2em;height:2em;display:inline-flex;align-items:center;justify-content:center">1×1</span></div>
+     <div style="display:flex;gap:${2.4*sc}cqw;padding:${2*sc}cqw ${2.4*sc}cqw">
+      <div style="flex:none;width:${20*sc}cqw;height:${25*sc}cqw;border:.25cqw dashed #9aa6bd;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;color:#9aa6bd;font-size:${fs*.9}cqw;text-align:center">Foto oder<br>Zeichnung</div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:${1.2*sc}cqw">
+       ${['Name','Klasse','Führerschein erhalten am'].map(l=>`<div style="display:flex;gap:1.4cqw;align-items:flex-end;font-size:${fs}cqw"><span style="white-space:nowrap;color:#5b6478">${l}:</span><span style="flex:1;border-bottom:.22cqw solid #1d2433;height:1.3em"></span></div>`).join('')}
+       <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:${.5*sc}cqw;margin-top:${.6*sc}cqw">${[2,3,4,5,6,7,8,9,10].map(r=>`<div style="display:flex;flex-direction:column;align-items:center;gap:.3cqw"><div style="width:${5*sc}cqw;height:${5*sc}cqw;border:.25cqw solid #2f5fd0;border-radius:50%;background:#eef4ff"></div><span style="font-size:${fs*.85}cqw;font-weight:800">${r}er</span></div>`).join('')}</div>
+      </div></div>
+     <div style="display:flex;justify-content:space-between;gap:4cqw;padding:0 ${2.4*sc}cqw ${1.8*sc}cqw;font-size:${fs*.9}cqw;color:#5b6478"><span>Für jede bestandene Reihe gibt es einen Stempel.</span><span style="flex:none;width:30%;border-bottom:.22cqw solid #1d2433;text-align:right">Unterschrift</span></div></div>`};
+   const html=s>0.9?`<div style="display:flex;flex-direction:column;gap:5cqw">${card(1)}<div style="border-top:.3cqw dashed #9aa6bd;position:relative"></div>${card(1)}</div>`:card(s>0.4?1:.78);
+   return {title:'Mein Einmaleins-Führerschein',anw:'Schneide den Führerschein aus. Für jede Reihe, die du sicher kannst, bekommst du einen Stempel.',html}}
+  const RS=o.r==='mix'?[2,3,4,5,6,7,8,9,10]:[+o.r],N=s<0.4?12:20,L=[];
+  const F=[1,2,3,4,5,6,7,8,9,10];
+  if(RS.length===1){const r=RS[0],A=o.aa==='g'?[...F.map(f=>rng()<.5?[f,'*',r,f*r]:[r,'*',f,f*r]),...F.map(f=>[f*r,':',r,f])]:[...F.map(f=>[f,'*',r,f*r]),...F.map(f=>[r,'*',f,f*r])];L.push(...shuffle(A).slice(0,N))}
+  else{const P=shuffle(RS.flatMap(r=>F.map(f=>[r,f]))).slice(0,N);P.forEach(([r,f],i)=>L.push(o.aa==='g'&&i%2?[f*r,':',r,f]:rng()<.5?[f,'*',r,f*r]:[r,'*',f,f*r]))}
+  const L2=shuffle(L),pass=N===20?18:11,name=o.r==='mix'?'Abschlussprüfung':`Prüfung: ${o.r}er-Reihe`;
+  const foot=`<div style="flex:none;display:flex;gap:3cqw;align-items:center;justify-content:space-between;margin-top:${sz(s,3,1.6,1)}cqw;padding:${sz(s,1.6,1.2,.8)}cqw 2cqw;border:.3cqw solid #2f5fd0;border-radius:1.6cqw;background:#eef4ff;font-size:${sz(s,2.8,2.6,2.3)}cqw"><span style="white-space:nowrap">Richtig: <span class="bx" style="min-width:2.4em"></span> von ${N}</span><span style="white-space:nowrap">Ab ${pass}: <b>bestanden!</b></span><span style="display:flex;align-items:center;gap:1.2cqw">Stempel:<span style="width:${sz(s,9,7,5.5)}cqw;height:${sz(s,9,7,5.5)}cqw;border:.25cqw dashed #2f5fd0;border-radius:50%;display:inline-block;background:#fff"></span></span></div>`;
+  return {title:name,anw:o.r==='mix'?'Rechne alle Aufgaben. Hier kommen alle Reihen vor.':`Rechne alle Aufgaben der ${o.r}er-Reihe.`,html:paeckchen(L2,s>0.9?2:s>0.4?4:3,'e')+foot}},
+ tafel(st){quizTafel(st,{next:()=>{const r=R(2,10),f=R(1,10);return rng()<.5?[f,'*',r,f*r]:[f*r,':',r,f]},front:x=>`<div style="font-size:1.8em;font-weight:800">${x[0]} ${opsym(x[1])} ${x[2]} = ?</div>`,choices:x=>{const c=new Set([x[3]]);while(c.size<3)c.add(Math.max(1,x[3]+pick([-x[2],x[2],-1,1,10,-10])));return [...c]},correct:x=>x[3],after:x=>`${x[0]} ${opsym(x[1])} ${x[2]} = ${x[3]}`})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
