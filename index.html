@@ -3762,10 +3762,55 @@ const knSymbol=k=>{const mx=k<=1?9:k===2?20:k===3?50:100,v=[R(2,mx),R(2,mx),R(2,
   E.push([`${S(0)} + ${S(1)}`,` = ${v[0]+v[1]}`]);
   if(k>=2&&v[2]>v[1])E.push([`${S(2)} − ${S(1)}`,` = ${v[2]-v[1]}`]);else E.push([`${S(1)} + ${S(2)}`,` = ${v[1]+v[2]}`]);
   return {E:mul?[[`${S(0)} + ${S(0)} + ${S(0)}`,` = ${3*v[0]}`],...E.slice(1)]:E,v,S}};
-T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabtenförderung und Knobelstunde: Zahlenmauern mit Lücken an beliebigen Stellen, Zauberquadrate, Logicals, Symbolrätsel und Zahlenfolgen. Jede Aufgabe ist eindeutig lösbar.',
- opts:[opt('art','Knobelei',[['mauer','Zahlenmauern'],['zauber','Zauberquadrate'],['logical','Logical'],['symbol','Symbolrätsel'],['folge','Zahlenfolgen']],'mauer')],
+const KN7={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg','+':'hv','-':'h'};
+const kn7Inv={};for(const k in KN7)kn7Inv[[...KN7[k]].sort().join('')]=k;
+const knEqOk=sy=>{const t=sy.join('');const m=t.match(/^(\d+)([+-])(\d+)=(\d+)$/);if(!m)return false;const a=+m[1],b=+m[3],c=+m[4];return (m[2]==='+'?a+b:a-b)===c&&!/^0\d/.test(m[1])&&!/^0\d/.test(m[3])&&!/^0\d/.test(m[4])};
+const knMoves=sy=>{const out=[],segs=sy.map(x=>x==='='?null:KN7[x]);
+  sy.forEach((x,i)=>{if(!segs[i])return;for(const sg of segs[i]){const rem=segs[i].replace(sg,'');const ri=rem===''?null:kn7Inv[[...rem].sort().join('')];if(ri===undefined||ri===null)continue;
+   sy.forEach((y,j)=>{if(!segs[j])return;const base=j===i?rem:segs[j];const pool=(y==='+'||y==='-')?'hv':'abcdefg';for(const ad of pool){if(base.includes(ad)||(j===i&&ad===sg))continue;const nw=kn7Inv[[...(base+ad)].sort().join('')];if(nw===undefined)continue;const ns=sy.slice();ns[i]=ri;ns[j]=nw;if(j===i)ns[i]=nw;out.push(ns)}})}});return out};
+const knStreich=k=>{for(let t=0;t<2000;t++){const op=pick(['+','-']);let a,b,c;if(k<=2){a=R(0,9);b=R(0,9);c=op==='+'?a+b:a-b;if(c<0||c>9)continue}else{a=R(1,9);b=R(0,9);c=op==='+'?a+b:a-b;if(c<0)continue;if(rng()<.4&&op==='+'){a=R(10,19);b=R(0,9);c=a+b;if(c>99)continue}}
+  const good=[...String(a),op,...String(b),'=',...String(c)],cand=knMoves(good).filter(w=>!knEqOk(w));if(!cand.length)continue;const W=pick(cand);
+  const sols=knMoves(W).filter(knEqOk).map(x=>x.join(''));if(new Set(sols).size===1)return {W,G:good}}return null};
+const knMatchSVG=(sy,h)=>{const P={a:[[2,1],[12,1]],b:[[13,2],[13,12]],c:[[13,14],[13,24]],d:[[2,25],[12,25]],e:[[1,14],[1,24]],f:[[1,2],[1,12]],g:[[2,13],[12,13]],h:[[1,13],[13,13]],v:[[7,7],[7,19]]};let x=0,g='';
+  const st=(p,q,ox)=>{const [x1,y1]=p,[x2,y2]=q;return `<line x1="${x1+ox}" y1="${y1}" x2="${x2+ox}" y2="${y2}" stroke="#d9a75a" stroke-width="2.2" stroke-linecap="round"/><circle cx="${x2+ox}" cy="${y2}" r="1.35" fill="#e0352b"/>`};
+  for(const s of sy){if(s==='='){g+=`<line x1="${x+2}" y1="10" x2="${x+12}" y2="10" stroke="#5b6578" stroke-width="1.6"/><line x1="${x+2}" y1="16" x2="${x+12}" y2="16" stroke="#5b6578" stroke-width="1.6"/>`;x+=17;continue}for(const sg of KN7[s])g+=st(...P[sg],x);x+=17}
+  return `<svg viewBox="-1 -1 ${x+1} 28" style="height:${h}cqw;display:block">${g}</svg>`};
+// Würfelnetze: Abrollen prüfen
+const knIsNet=cells=>{const S=new Set(cells.map(c=>c.join())),seen=new Map(),q=[[cells[0],[0,1,2]]];seen.set(cells[0].join(),0);
+  while(q.length){const [[x,y],[bo,no,ea]]=q.shift();for(const [dx,dy,f] of [[1,0,s=>[s[2],s[1],5-s[0]]],[-1,0,s=>[5-s[2],s[1],s[0]]],[0,-1,s=>[s[1],5-s[0],s[2]]],[0,1,s=>[5-s[1],s[0],s[2]]]]){const n=[x+dx,y+dy],kk=n.join();if(!S.has(kk)||seen.has(kk))continue;const ns=f([bo,no,ea]);seen.set(kk,ns[0]);q.push([n,ns])}}
+  return new Set(seen.values()).size===6};
+const knHexo=()=>{for(;;){const c=[[0,0]],S=new Set(['0,0']);while(c.length<6){const [x,y]=pick(c),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),n=[x+dx,y+dy];if(!S.has(n.join())){S.add(n.join());c.push(n)}}
+  const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1])),cc=c.map(([x,y])=>[x-mx,y-my]),W=Math.max(...cc.map(p=>p[0]))+1,H=Math.max(...cc.map(p=>p[1]))+1;if(W<=5&&H<=4)return {c:cc,W,H}}};
+const knCanon=c=>{let best=null;for(let r=0;r<8;r++){const d=c.map(([x,y])=>{let p=[x,y];for(let i=0;i<r%4;i++)p=[-p[1],p[0]];if(r>=4)p=[-p[0],p[1]];return p}),mx=Math.min(...d.map(p=>p[0])),my=Math.min(...d.map(p=>p[1])),k=d.map(([x,y])=>(x-mx)+','+(y-my)).sort().join(';');if(!best||k<best)best=k}return best};
+const knNetSVG=(N,w)=>`<svg viewBox="-1 -1 ${5*10+2} ${4*10+2}" style="width:${w}cqw;display:block;margin:0 auto">${N.c.map(([x,y])=>`<rect x="${x*10+(5-N.W)*5}" y="${y*10+(4-N.H)*5}" width="10" height="10" fill="#dcebfb" stroke="#1d2433" stroke-width=".8"/>`).join('')}</svg>`;
+// Sudoku
+const knSudoku=(n,giv)=>{const bw=n===4?2:3,bh=2;let g=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>((r%bh)*bw+Math.floor(r/bh)+c)%n+1));
+  const perm=shuffle([...Array(n)].map((_,i)=>i+1));g=g.map(r=>r.map(v=>perm[v-1]));
+  const bands=shuffle([...Array(n/bh).keys()]),rows=[];bands.forEach(b=>shuffle([...Array(bh).keys()]).forEach(i=>rows.push(b*bh+i)));g=rows.map(r=>g[r]);
+  const st=shuffle([...Array(n/bw).keys()]),cols=[];st.forEach(b=>shuffle([...Array(bw).keys()]).forEach(i=>cols.push(b*bw+i)));g=g.map(r=>cols.map(c=>r[c]));
+  const ok=(G,r,c,v)=>{for(let i=0;i<n;i++)if(G[r][i]===v||G[i][c]===v)return false;const r0=r-r%bh,c0=c-c%bw;for(let i=0;i<bh;i++)for(let j=0;j<bw;j++)if(G[r0+i][c0+j]===v)return false;return true};
+  const count=G=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!G[r][c]){let t=0;for(let v=1;v<=n;v++)if(ok(G,r,c,v)){G[r][c]=v;t+=count(G);G[r][c]=0;if(t>1)break}return t}return 1};
+  const P=g.map(r=>r.slice());let left=n*n;for(const i of shuffle([...Array(n*n).keys()])){if(left<=giv)break;const r=Math.floor(i/n),c=i%n,v=P[r][c];P[r][c]=0;if(count(P.map(x=>x.slice()))!==1)P[r][c]=v;else left--}
+  return {g,P,bw,bh}};
+const knSudokuHTML=(S,cw,fs)=>{const n=S.g.length;return `<table style="border-collapse:collapse;margin:0 auto;font-size:${fs}cqw;border:.6cqw solid #1d2433">${S.g.map((r,i)=>`<tr>${r.map((v,j)=>`<td style="width:${cw}cqw;height:${cw}cqw;text-align:center;padding:0;border:.2cqw solid #8a93a6;${(j+1)%S.bw===0&&j<n-1?'border-right:.6cqw solid #1d2433;':''}${(i+1)%S.bh===0&&i<n-1?'border-bottom:.6cqw solid #1d2433;':''}${S.P[i][j]?'font-weight:800;background:#fdf3dc':''}">${S.P[i][j]?v:sol(v)}</td>`).join('')}</tr>`).join('')}</table>`};
+const knBlatt2=(o,s,k,fs)=>{
+  if(o.art==='streich'){const N=sz(s,6,3,2),seen=new Set(),L=[];for(let t=0;L.length<N&&t<60;t++){const z=knStreich(k);if(z&&!seen.has(z.W.join(''))&&!seen.has(z.G.join(''))){seen.add(z.W.join(''));seen.add(z.G.join(''));L.push(z)}}
+   const fx=t=>t.replace('-','−');
+   return {title:'Streichholzrätsel',anw:'Die Rechnung stimmt nicht. Lege genau ein Streichholz um, damit sie stimmt. Schreibe die richtige Rechnung auf.',
+    html:`<div class="g" style="grid-template-columns:repeat(${N>2?2:2},1fr);gap:${sz(s,4,2.4,1.4)}cqw 4cqw">${L.map(z=>`<div><div style="display:flex;justify-content:center">${knMatchSVG(z.W,sz(s,9,8.4,7))}</div><div style="margin-top:1.2cqw;font-size:${fs}cqw;display:flex;align-items:center;gap:1.4cqw"><span style="flex:1;border-bottom:.22cqw solid #1d2433;min-height:1.4em;text-align:center">${sol(fx(z.G.join(' ').replace(/(\d) (?=\d)/g,'$1')))}</span></div></div>`).join('')}</div>${s>0.9?mkMerk('Streichholzrätsel',['Nimm in Gedanken ein Streichholz weg und lege es woanders hin.','Aus + kann − werden, aus 9 kann 8 werden, aus 6 kann 5 werden …'],fs*.8):''}`}}
+  if(o.art==='netz'){const N=sz(s,8,4,4),L=[];let yes=0;for(let t=0;L.length<N&&t<5000;t++){const h=knHexo(),isN=knIsNet(h.c);const want=L.length<N/2?true:false;if(isN!==(yes<Math.ceil(N/2)))continue;if(L.some(x=>knCanon(x.c)===knCanon(h.c)))continue;if(isN)yes++;h.isN=isN;L.push(h)}
+   const LL=shuffle(L),ck=on=>`<span class="bx" style="min-width:1.2em;height:1.2em">${on?sol('✗'):''}</span>`;
+   return {title:'Würfelnetze',anw:'Kann man aus diesem Netz einen Würfel falten? Stell es dir vor oder schneide es aus. Kreuze an.',
+    html:`<div class="g" style="grid-template-columns:repeat(4,1fr);gap:${sz(s,4,2,1.2)}cqw 2.4cqw">${LL.map(h=>`<div style="border:.2cqw solid #c7cfdd;border-radius:1.2cqw;padding:1.2cqw">${knNetSVG(h,sz(s,18,16,13))}<div style="display:flex;justify-content:center;gap:2.4cqw;margin-top:1cqw;font-size:${fs*.85}cqw"><span>${ck(h.isN)} ja</span><span>${ck(!h.isN)} nein</span></div></div>`).join('')}</div>${s>0.9?mkMerk('Würfelnetz',['Ein Würfel hat 6 gleich große Quadrate als Flächen.','Beim Falten darf keine Fläche doppelt liegen und keine fehlen.'],fs*.8):''}`}}
+  const n=k<=2?4:6,N=n===4?sz(s,4,2,2):sz(s,2,1,1),giv=n===4?(k<=1?9:7):(k===3?18:14),cw=n===4?sz(s,8,7.6,6):sz(s,6.6,6,4.6);
+  return {title:n===4?'Sudoku 4 × 4':'Sudoku 6 × 6',anw:n===4?'In jeder Zeile, jeder Spalte und jedem dicken Kästchen kommen die Zahlen 1, 2, 3 und 4 genau einmal vor.':'In jeder Zeile, jeder Spalte und jedem dicken Feld kommen die Zahlen 1 bis 6 genau einmal vor.',
+   html:`<div class="g" style="grid-template-columns:repeat(${N>1?2:1},1fr);gap:${sz(s,5,3,2)}cqw 3cqw">${Array.from({length:N},()=>knSudokuHTML(knSudoku(n,giv),cw,fs*(s<0.4?.85:1.05))).join('')}</div>`}};
+
+T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabtenförderung und Knobelstunde: Zahlenmauern mit Lücken an beliebigen Stellen, Zauberquadrate, Logicals, Symbolrätsel, Zahlenfolgen, Streichholzrätsel, Würfelnetze und Sudokus. Jede Aufgabe ist eindeutig lösbar.',
+ opts:[opt('art','Knobelei',[['mauer','Zahlenmauern'],['zauber','Zauberquadrate'],['logical','Logical'],['symbol','Symbolrätsel'],['folge','Zahlenfolgen'],['streich','Streichholzrätsel'],['netz','Würfelnetze'],['sudoku','Sudoku']],'mauer')],
  def:{3:{art:'logical'},4:{art:'zauber'}},
  blatt(o,s,k){const fs=3.2;
+  if(['streich','netz','sudoku'].includes(o.art))return knBlatt2(o,s,k,fs);
   if(o.art==='mauer'){const n=k<=1?3:k<=3?4:pick([4,5]),cfg=k<=1?[1,6]:k===2?[2,20]:k===3?[10,120]:[20,300],N=sz(s,4,2,1),bw=n===5?sz(s,8.4,8,10):sz(s,9.6,9,11);
    const one=()=>{const M=knMauer(n,cfg[0],cfg[1],n);return `<div style="display:flex;flex-direction:column-reverse;align-items:center;gap:0">${M.rows.map((r,y)=>`<div style="display:flex">${r.map((v,x)=>`<div style="width:${bw}cqw;height:${bw*.55}cqw;border:.25cqw solid #8a5a2b;margin:-.12cqw;display:flex;align-items:center;justify-content:center;font-size:${fs*(n===5?.92:1)}cqw;background:${M.G.has(y+','+x)?'#f9dca4':'#fff'};font-weight:${M.G.has(y+','+x)?800:400}">${M.G.has(y+','+x)?v:sol(v)}</div>`).join('')}</div>`).join('')}</div>`};
    return {title:'Knifflige Zahlenmauern',anw:'Zwei Steine nebeneinander ergeben zusammen den Stein darüber. Manchmal musst du auch nach unten rechnen. Finde alle Zahlen.',
