@@ -475,7 +475,7 @@ function ampelSVG(kind,state,blank){ // kind 'auto' | 'fuss'
 /* ---------- Themen ---------- */
 const opt=(id,l,c,d)=>({id,l,c,d});
 const TOPICS=[];const T=o=>TOPICS.push(o);
-const FACH={V:['Vorlagen','var(--yellow)'],A:['Abenteuer','#c07a2a'],M:['Mathematik','var(--blue)'],D:['Deutsch','var(--red)'],S:['Sachunterricht','var(--green)'],E:['Englisch','#7b4bc4']};
+const FACH={V:['Vorlagen','var(--yellow)'],A:['Abenteuer','#c07a2a'],M:['Mathematik','var(--blue)'],D:['Deutsch','var(--red)'],S:['Sachunterricht','var(--green)'],E:['Englisch','#7b4bc4'],Z:['Deutsch als Zweitsprache','#0f8a8a']};
 const GEPLANT={};
 
 function aufgabe(op,max,mode){
@@ -490,7 +490,7 @@ const NIV=(o,M)=>o.niv&&o.niv!=='0'&&M[o.niv]?{...o,...M[o.niv]}:o;
 const nivStars=n=>`<span style="display:inline-flex;gap:.15em;vertical-align:-.1em;margin-left:.3em">${Array.from({length:+n},()=>`<svg viewBox="0 0 20 20" style="width:1em;height:1em"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L1.4 7.8l6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`).join('')}</span>`;
 function blitzFoot(N){return `<div style="flex:none;display:flex;gap:4cqw;align-items:center;justify-content:center;margin-top:1.6cqw;padding-top:1.4cqw;border-top:.25cqw dashed #c7cfdd;font-size:2.7cqw">Ich habe <span class="bx" style="min-width:2.4em"></span> von ${N} Aufgaben richtig.<span>Zeit: <span class="bx" style="min-width:2.4em"></span> Minuten</span></div>`}
 function uniqTasks(N,gen){const L=[],seen=new Set();for(let t=0;L.length<N&&t<N*60;t++){const x=gen(),k=x.slice(0,3).join();if(seen.has(k)&&t<N*40)continue;seen.add(k);L.push(x)}return L}
-function paeckchen(list,cols,luecke,fs){if(list.some(x=>x[4]!==undefined)||luecke==='mix')cols=Math.min(cols,2);
+function paeckchen(list,cols,luecke,fs){if(window.__FOE&&cols>2)cols=2;if(list.some(x=>x[4]!==undefined)||luecke==='mix')cols=Math.min(cols,2);
   const dg=n=>String(n).length*.62,mx=luecke==='mix'?2.8:0,wa=Math.max(mx,...list.map(x=>dg(x[0]))),wb=Math.max(mx,...list.map(x=>dg(x[2])));
   return `<div class="g" style="flex:1;align-content:space-evenly;grid-template-columns:repeat(${cols},1fr);${fs?`font-size:${fs}cqw`:''}">`+list.map(([a,op,b,r,rest])=>{
     const k=luecke==='mix'?pick(['e','e','a','b']):luecke;
@@ -3580,6 +3580,86 @@ T({id:'s-rad',fach:'S',stufen:[3,4],t:'Radfahrprüfung',info:'Vorbereitung auf d
   return {title:'Übungsfragen zur Radfahrprüfung',anw:'Lies die Sätze. Kreuze an: richtig oder falsch.',html:rfTab(A,fs*.88)+(s>0.9?merk:'')}},
  tafel(st){quizTafel(st,{next:()=>pick(RADZ),front:x=>`<div style="display:flex;justify-content:center">${radSign(x[0],0).replace(/width:0cqw;height:0cqw/,'width:10em;height:10em')}</div><div>Was bedeutet dieses Zeichen?</div>`,choices:x=>shuffle([x[1],...shuffle(RADZ.filter(y=>y!==x)).slice(0,2).map(y=>y[1])]),correct:x=>x[1],after:x=>x[2]})}});
 
+// ---------- Deutsch als Zweitsprache ----------
+const deSay=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='de-AT';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const deBtn=w=>`<button type="button" onclick="deSay(this.dataset.w)" data-w="${w}" style="font:inherit;font-size:.6em;border:2px solid currentColor;border-radius:999px;background:#fff;padding:.15em .7em;cursor:pointer;margin-top:.4em">▶ Anhören</button>`;
+const ARTC={der:'#2f6fd6',die:'#e0352b',das:'#2f9a4b'};
+const DZZW={schule:['In der Schule',[['en_pencil','der','Bleistift','Bleistifte'],['en_rubber','der','Radiergummi','Radiergummis'],['en_ruler','das','Lineal','Lineale'],['en_schoolbag','die','Schultasche','Schultaschen'],['en_pencilcase','das','Federpennal','Federpennale'],['en_scissors','die','Schere','Scheren'],['en_gluestick','der','Klebestift','Klebestifte'],['en_sharpener','der','Spitzer','Spitzer'],['me_buch','das','Buch','Bücher']]],
+ kleidung:['Kleidung',[['en_tshirt','das','T-Shirt','T-Shirts'],['en_trousers','die','Hose','Hosen'],['en_dress','das','Kleid','Kleider'],['en_skirt','der','Rock','Röcke'],['en_jumper','der','Pullover','Pullover'],['en_cap','die','Kappe','Kappen'],['en_coat','der','Mantel','Mäntel'],['wb_jacke','die','Jacke','Jacken']]],
+ essen:['Essen und Trinken',[['en_bread','das','Brot','Brote'],['en_milk','die','Milch','–'],['en_cheese','der','Käse','–'],['en_egg','das','Ei','Eier'],['en_orange','die','Orange','Orangen'],['en_carrot','die','Karotte','Karotten'],['en_tomato','die','Tomate','Tomaten'],['en_pizza','die','Pizza','Pizzas'],['wb_eis','das','Eis','–'],['wb_wasser','das','Wasser','–']]],
+ tiere:['Tiere',[['en_cat','die','Katze','Katzen'],['b_hund','der','Hund','Hunde'],['en_rabbit','der','Hase','Hasen'],['en_hamster','der','Hamster','Hamster'],['en_goldfish','der','Goldfisch','Goldfische'],['en_cow','die','Kuh','Kühe'],['en_pig','das','Schwein','Schweine'],['en_horse','das','Pferd','Pferde'],['en_sheep','das','Schaf','Schafe'],['W:fuchs','der','Fuchs','Füchse'],['W:igel','der','Igel','Igel'],['W:eule','die','Eule','Eulen']]],
+ familie:['Familie',[['mama','die','Mama','Mamas'],['papa','der','Papa','Papas'],['oma','die','Oma','Omas'],['opa','der','Opa','Opas'],['bruder','der','Bruder','Brüder'],['schwester','die','Schwester','Schwestern'],['baby','das','Baby','Babys']]],
+ koerper:['Mein Körper',[['auge','das','Auge','Augen'],['nase','die','Nase','Nasen'],['ohr','das','Ohr','Ohren'],['hand','die','Hand','Hände'],['zunge','die','Zunge','Zungen']]],
+ spiel:['Spielsachen',[['en_ball','der','Ball','Bälle'],['en_doll','die','Puppe','Puppen'],['en_teddy','der','Teddybär','Teddybären'],['en_kite','der','Drache','Drachen'],['en_train','die','Eisenbahn','Eisenbahnen'],['en_puzzle','das','Puzzle','Puzzles'],['en_skateboard','das','Skateboard','Skateboards']]],
+ wohnung:['Wohnung',[['wb_haus','das','Haus','Häuser'],['dr_kueche','die','Küche','Küchen'],['dr_bad','das','Badezimmer','Badezimmer'],['dr_kinderzimmer','das','Kinderzimmer','Kinderzimmer'],['dr_wohnzimmer','das','Wohnzimmer','Wohnzimmer']]]};
+const ZTH=Object.keys(DZZW),zList=o=>o.th==='mix'?shuffle(ZTH.flatMap(t=>DZZW[t][1])):DZZW[o.th][1];
+const zArt=(a,w)=>`<span style="color:${ARTC[a]};font-weight:800">${a}</span> ${w}`;
+const zLegend=fs=>`<div style="display:flex;gap:3cqw;justify-content:center;font-size:${fs*.85}cqw;margin-bottom:1.4cqw">${Object.entries(ARTC).map(([a,c])=>`<span style="display:inline-flex;align-items:center;gap:.8cqw"><span style="width:1.4em;height:1.4em;border-radius:.3em;background:${c};display:inline-block"></span><b style="color:${c}">${a}</b></span>`).join('')}</div>`;
+T({id:'z-wort',fach:'Z',stufen:[1,2,3,4],t:'Wörter mit Artikel',info:'Grundwortschatz für Deutsch als Zweitsprache mit Bildern und Artikelfarben (der blau, die rot, das grün): Artikel bestimmen, Wörter schreiben, Wörterliste mit Mehrzahl und Memory.',
+ opts:[opt('th','Thema',[...ZTH.map(t=>[t,DZZW[t][0]]),['mix','alles gemischt']],'schule'),opt('art','Übung',[['artikel','der, die oder das?'],['schreib','Schreibe das Wort'],['liste','Wörterliste mit Mehrzahl'],['memory','Memory zum Ausschneiden']],'artikel')],
+ def:{3:{art:'schreib'},4:{art:'liste'}},
+ blatt(o,s,k){const fs=k<=1?3.2:3,all=zList(o),title=o.th==='mix'?'Wörter':DZZW[o.th][0];
+  if(o.art==='artikel'){const L=shuffle(all).slice(0,sz(s,8,4,3)),w=sz(s,15,12,9.5);
+   return {title,anw:'Welcher Artikel passt? Kreuze an oder male das Kästchen in der richtigen Farbe an.',
+    html:zLegend(fs)+`<div class="g" style="grid-template-columns:repeat(${s>0.9?4:4},1fr);gap:1.4cqw">${L.map(([im,a,n])=>`<div class="card" style="gap:.8cqw;padding:1cqw">${enImg(im,w)}<b style="font-size:${fs*(n.length>9?.75:.95)}cqw">${n}</b><div style="display:flex;gap:.8cqw">${['der','die','das'].map(x=>`<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:${fs*.7}cqw;color:${ARTC[x]};font-weight:800"><span class="bx" style="min-width:1.3em;height:1.2em;border-color:${ARTC[x]}">${x===a?sol('✗'):''}</span>${x}</span>`).join('')}</div></div>`).join('')}</div>`}}
+  if(o.art==='schreib'){const L=shuffle(all).slice(0,sz(s,6,4,3)),w=sz(s,20,13,10);
+   return {title,anw:'Schreibe das Wort mit Artikel unter das Bild.',
+    html:zLegend(fs)+`<div class="wbank" style="font-size:${fs*.9}cqw">${shuffle(L).map(x=>`<span>${zArt(x[1],x[2])}</span>`).join('')}</div><div class="g" style="grid-template-columns:repeat(${s>0.9?3:L.length},1fr);gap:1.6cqw;margin-top:1.6cqw">${L.map(x=>`<div class="card" style="gap:.8cqw;padding:1cqw">${enImg(x[0],w)}<div style="font-size:${fs*.9}cqw;align-self:stretch;margin:0 .6cqw;border-bottom:.22cqw solid #1d2433;height:1.5em;line-height:1.5em;text-align:center;white-space:nowrap">${sol(x[1]+' '+x[2])}</div></div>`).join('')}</div>`}}
+  if(o.art==='liste'){const L=all.slice(0,sz(s,10,5,3)),w=sz(s,9,7.4,6);
+   return {title,anw:'Lies die Wörter laut. Decke dann eine Spalte ab und übe.',
+    html:zLegend(fs)+`<table class="t" style="font-size:${fs}cqw"><tr><th style="width:${w+4}cqw"></th><th style="text-align:left">Einzahl</th><th style="text-align:left">Mehrzahl</th></tr>${L.map(x=>`<tr><td style="padding:.3cqw">${enImg(x[0],w)}</td><td style="text-align:left">${zArt(x[1],x[2])}</td><td style="text-align:left">${x[3]==='–'?'–':zArt('die',x[3])}</td></tr>`).join('')}</table>`}}
+  const L=shuffle(all).slice(0,sz(s,6,4,2)),w=sz(s,14,11,8);
+  return {title:'Memory',anw:'Schneide die Karten aus. Spielt Memory: Finde das Bild und das passende Wort.',
+   html:`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0">${shuffle([...L.map(x=>['b',x]),...L.map(x=>['w',x])]).map(([t,x])=>`<div style="border:.25cqw dashed #9aa6bd;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:1cqw">${t==='b'?enImg(x[0],w):`<span style="font-size:${fs*(x[2].length>9?.8:1)}cqw;text-align:center">${zArt(x[1],x[2])}</span>`}</div>`).join('')}</div>`}},
+ tafel(st){quizTafel(st,{next:()=>pick(ZTH.flatMap(t=>DZZW[t][1])),front:x=>`${enImgBig(x[0])}<div style="font-size:1.4em;font-weight:800">${x[2]}</div><div>der, die oder das?</div>`,choices:()=>['der','die','das'],keep:true,correct:x=>x[1],after:x=>{const t=x[1]+' '+x[2];setTimeout(()=>deSay(t),50);return `<span style="color:${ARTC[x[1]]}">${t}</span> ${deBtn(t)}`}})}});
+
+const zEin=a=>a==='die'?'eine':'ein',zEinen=a=>a==='der'?'einen':a==='die'?'eine':'ein';
+T({id:'z-satz',fach:'Z',stufen:[1,2,3,4],t:'Erste Sätze',info:'Einfache Satzmuster für DaZ: „Das ist ein/eine …“, „Ich habe einen/eine/ein …“ und Einzahl–Mehrzahl, mit Bildern und Artikelfarben.',
+ opts:[{...opt('th','Thema',[...ZTH.filter(t=>t!=='familie').map(t=>[t,DZZW[t][0]]),['mix','alles gemischt']],'schule')},opt('art','Übung',[['dasist','Das ist ein / eine …'],['habe','Ich habe einen / eine / ein …'],['mehr','Einzahl und Mehrzahl']],'dasist')],
+ def:{2:{art:'habe'},3:{art:'mehr'},4:{art:'mehr'}},
+ blatt(o,s,k){const fs=k<=1?3.2:3,all=(o.th==='mix'?shuffle(ZTH.filter(t=>t!=='familie').flatMap(t=>DZZW[t][1])):DZZW[o.th][1]).filter(x=>!['Milch','Käse','Eis','Wasser'].includes(x[2])),w=sz(s,12,10,8);
+  const ln=(m,t)=>`<span style="display:inline-block;min-width:${m}cqw;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(t)}</span>`;
+  const row=(im,inner)=>`<div style="display:flex;align-items:center;gap:2.4cqw;margin-top:${sz(s,1.6,1,.6)}cqw;font-size:${fs}cqw">${enImg(im,w)}<div>${inner}</div></div>`;
+  if(o.art==='dasist'){const L=shuffle(all).slice(0,sz(s,6,4,3));
+   return {title:'Das ist …',anw:'Schreibe „ein“ oder „eine“ und das Wort. Tipp: der und das → ein, die → eine.',html:zLegend(fs)+L.map(([im,a,n])=>row(im,`Das ist ${ln(8,zEin(a))} ${ln(18,n)}.`)).join('')}}
+  if(o.art==='habe'){const L=shuffle(all.filter(x=>!['Drache','Teddybär','Hase'].includes(x[2]))).slice(0,sz(s,6,4,3));
+   return {title:'Ich habe …',anw:'Schreibe „einen“, „eine“ oder „ein“. Tipp: der → einen, die → eine, das → ein.',html:zLegend(fs)+L.map(([im,a,n])=>row(im,`Ich habe ${ln(10,zEinen(a))} <span style="color:${ARTC[a]};font-weight:800">${n}</span>.`)).join('')+(s>0.9?`<div style="margin-top:2.4cqw;font-size:${fs*.9}cqw;background:#e6f4f4;border-radius:1.6cqw;padding:1.4cqw 2cqw">der Ball → Ich habe <b style="color:${ARTC.der}">einen</b> Ball. · die Puppe → Ich habe <b style="color:${ARTC.die}">eine</b> Puppe. · das Buch → Ich habe <b style="color:${ARTC.das}">ein</b> Buch.</div>`:'')}}
+  const L=shuffle(all.filter(x=>x[3]!=='–')).slice(0,sz(s,7,4,3));
+  return {title:'Einzahl und Mehrzahl',anw:'Ein Ding – viele Dinge. Schreibe die Mehrzahl mit „die“.',html:L.map(([im,a,n,p])=>row(im,`${zArt(a,n)} → ${zArt('die','')}${ln(20,p)}`)).join('')}},
+ tafel(st){quizTafel(st,{next:()=>pick(ZTH.filter(t=>t!=='familie').flatMap(t=>DZZW[t][1]).filter(x=>!['Milch','Käse','Eis','Wasser'].includes(x[2]))),front:x=>`${enImgBig(x[0])}<div>Das ist … ${x[2]}.</div>`,choices:()=>['ein','eine'],keep:true,correct:x=>zEin(x[1]),after:x=>{const t=`Das ist ${zEin(x[1])} ${x[2]}.`;setTimeout(()=>deSay(t),50);return `${t} ${deBtn(t)}`}})}});
+
+const ZV=[['dr_schaukel','Das Mädchen schaukelt.'],['le_baby','Das Baby krabbelt.'],['wz_vogelhaus','Der Bub baut ein Vogelhaus.'],['le_erwachsen','Die Frau arbeitet am Computer.'],['kr_spiel','Die Kinder spielen Fußball.'],['hoeren','Das Kind hört Musik.'],['riechen','Das Mädchen riecht an der Blume.'],['schmecken','Der Bub isst ein Eis.'],['le_schulkind','Der Bub geht in die Schule.'],['me_spielen','Der Bub spielt ein Videospiel.']];
+const ZKONJ=['spielen','malen','lachen','singen','kochen','lernen','hören','turnen','schreiben','basteln'.replace('basteln','wohnen')];
+const zForms=v=>{const st=v.slice(0,-2);return [['ich',st+'e'],['du',st+'st'],['er / sie / es',st+'t'],['wir',v],['ihr',st+'t'],['sie',v]]};
+const ZVS=[['Ich','spielen','spiele','Fußball.'],['Du','malen','malst','ein Bild.'],['Wir','singen','singen','ein Lied.'],['Mama','kochen','kocht','Suppe.'],['Ihr','lachen','lacht','laut.'],['Er','hören','hört','Musik.'],['Die Kinder','tanzen','tanzen','im Turnsaal.'],['Ich','lernen','lerne','Deutsch.'],['Du','schreiben','schreibst','deinen Namen.'],['Lena','turnen','turnt','am Reck.']];
+T({id:'z-verb',fach:'Z',stufen:[1,2,3,4],t:'Was machst du? – Verben',info:'Tätigkeiten mit Bildern verbinden, Verben in der Gegenwart üben (ich spiele, du spielst …) und Sätze ergänzen.',
+ opts:[opt('art','Übung',[['bild','Was macht das Kind?'],['konj','ich – du – er/sie'],['satz','Setze das Verb ein']],'bild')],
+ def:{3:{art:'konj'},4:{art:'satz'}},
+ blatt(o,s,k){const fs=k<=1?3.2:3;
+  if(o.art==='bild'){const L=shuffle(ZV).slice(0,sz(s,6,4,3)),rh=sz(s,14,11,9);
+   return {title:'Was macht das Kind?',anw:'Schau das Bild an. Welcher Satz passt? Verbinde.',html:matchHTML(L.map(x=>[x,x[1]]),rh,a=>enImg(a[0],rh*.9),b=>`<span style="font-size:${fs*.95}cqw">${b}</span>`)}}
+  if(o.art==='konj'){const V=shuffle(ZKONJ).slice(0,sz(s,4,2,1)),miss=new Set();
+   return {title:'ich – du – er/sie',anw:'Ergänze die fehlenden Formen. Achte auf die Endungen -e, -st, -t und -en.',
+    html:`<div class="g" style="grid-template-columns:repeat(${Math.min(2,V.length)},1fr);gap:2.4cqw">${V.map(v=>{const F=zForms(v).slice(0,s<0.4?3:6),m=shuffle([...F.keys()]).slice(0,s<0.4?2:3);return `<table class="t" style="font-size:${fs*.92}cqw"><tr><th colspan="2">${v}</th></tr>${F.map(([p,f],i)=>`<tr><td style="text-align:left;color:#5b6478;white-space:nowrap">${p}</td><td style="text-align:left;font-weight:800">${m.includes(i)?`<span style="display:inline-block;min-width:14cqw;border-bottom:.22cqw solid #1d2433">${sol(f)}</span>`:f}</td></tr>`).join('')}</table>`}).join('')}</div>${s>0.9?mkMerk('Verben',['ich spiel-e · du spiel-st · er/sie/es spiel-t','wir spiel-en · ihr spiel-t · sie spiel-en'],fs*.85):''}`}}
+  const L=shuffle(ZVS).slice(0,sz(s,7,4,3));
+  return {title:'Setze das Verb ein',anw:'Setze das Verb in der richtigen Form ein.',html:L.map(([sub,inf,f,rest])=>`<div style="display:flex;align-items:flex-end;gap:1.2cqw;flex-wrap:wrap;margin-top:${sz(s,2.2,1.4,.8)}cqw;font-size:${fs}cqw">${sub} <span style="display:inline-block;min-width:18cqw;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(f)}</span> ${rest} <span style="color:#7a8599;font-size:.85em">(${inf})</span></div>`).join('')}},
+ tafel(st){quizTafel(st,{next:()=>pick(ZV),front:x=>`${enImgBig(x[0])}<div>Was macht das Kind?</div>`,choices:x=>shuffle([x[1],...shuffle(ZV.filter(y=>y!==x)).slice(0,2).map(y=>y[1])]),correct:x=>x[1],after:x=>{setTimeout(()=>deSay(x[1]),50);return `${x[1]} ${deBtn(x[1])}`}})}});
+
+const zCatImg=(x,y,w)=>`<image href="${SUIMG.en_cat}" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
+const zBox=`<path d="M60 70 L140 70 L140 130 L60 130 Z" fill="#c98b4a" stroke="#1d2433" stroke-width="2.4"/><path d="M60 70 L72 58 L152 58 L140 70 Z" fill="#dca266" stroke="#1d2433" stroke-width="2.4"/><path d="M140 70 L152 58 L152 118 L140 130 Z" fill="#a9733b" stroke="#1d2433" stroke-width="2.4"/>`;
+const zTable=`<rect x="40" y="70" width="120" height="10" rx="2" fill="#a9733b" stroke="#1d2433" stroke-width="2.4"/><rect x="48" y="80" width="8" height="50" fill="#a9733b" stroke="#1d2433" stroke-width="2"/><rect x="144" y="80" width="8" height="50" fill="#a9733b" stroke="#1d2433" stroke-width="2"/>`;
+const ZP=[['auf','der Kiste',()=>zBox+zCatImg(70,4,60)],['in','der Kiste',()=>zCatImg(72,40,56)+`<path d="M60 92 L140 92 L140 130 L60 130 Z" fill="#c98b4a" stroke="#1d2433" stroke-width="2.4"/><path d="M140 92 L152 80 L152 118 L140 130 Z" fill="#a9733b" stroke="#1d2433" stroke-width="2.4"/>`],['neben','der Kiste',()=>zBox+zCatImg(150,74,56)],['vor','der Kiste',()=>zBox+zCatImg(72,82,56)],['hinter','der Kiste',()=>zCatImg(112,40,54)+zBox],['unter','dem Tisch',()=>zTable+zCatImg(70,84,46)],['auf','dem Tisch',()=>zTable+zCatImg(72,14,56)]];
+const zScene=(f,w)=>`<svg viewBox="0 0 210 140" style="width:${w}cqw;display:block"><line x1="0" y1="131" x2="210" y2="131" stroke="#c7cfdd" stroke-width="2"/>${f()}</svg>`;
+T({id:'z-praep',fach:'Z',stufen:[2,3,4],t:'Wo ist die Katze? – Präpositionen',info:'Präpositionen mit Bildern: auf, in, neben, vor, hinter, unter. Die Kinder ergänzen „Die Katze ist … der Kiste.“',
+ opts:[opt('art','Übung',[['wo','Wo ist die Katze?'],['mal','Lies und zeichne']],'wo')],
+ blatt(o,s,k){const fs=3;
+  if(o.art==='wo'){const L=shuffle(ZP.filter((x,i)=>i!==6)).slice(0,sz(s,6,4,2));
+   return {title:'Wo ist die Katze?',anw:'Schau genau. Schreibe das richtige Wort in die Lücke.',
+    html:`<div class="wbank" style="font-size:${fs*.95}cqw">${['auf','in','neben','vor','hinter','unter'].map(x=>`<span>${x}</span>`).join('')}</div><div class="g" style="grid-template-columns:repeat(2,1fr);gap:2cqw;margin-top:1.6cqw">${L.map(([p,obj,f])=>`<div class="card" style="gap:1cqw;padding:1.2cqw">${zScene(f,sz(s,34,28,22))}<div style="font-size:${fs*.95}cqw;white-space:nowrap">Die Katze ist <span style="display:inline-block;min-width:12cqw;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(p)}</span> ${obj}.</div></div>`).join('')}</div>`}}
+  const P=shuffle([['auf','dem Tisch'],['unter','dem Tisch'],['neben','dem Tisch'],['auf','dem Bett'],['unter','dem Bett'],['neben','dem Bett']]).slice(0,sz(s,4,2,2)),obj=['einen Ball','ein Buch','eine Katze','einen Teddybären','eine Schultasche'];
+  return {title:'Lies und zeichne',anw:'Lies den Satz und zeichne das Bild.',html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:2cqw">${P.map(([p,o2],i)=>`<div style="display:flex;flex-direction:column;gap:1cqw"><div style="font-size:${fs*.95}cqw">Zeichne ${obj[i%obj.length]} <b>${p}</b> ${o2}.</div><div style="border:.3cqw dashed #9aa6bd;border-radius:1.6cqw;height:${sz(s,46,24,16)}cqw"></div></div>`).join('')}</div>`}},
+ tafel(st){quizTafel(st,{next:()=>pick(ZP),front:x=>`<div style="width:16em;margin:0 auto">${zScene(x[2],0).replace('width:0cqw','width:100%')}</div><div>Die Katze ist … ${x[1]}.</div>`,choices:x=>shuffle([x[0],...shuffle(['auf','in','neben','vor','hinter','unter'].filter(p=>p!==x[0])).slice(0,2)]),correct:x=>x[0],after:x=>{const t=`Die Katze ist ${x[0]} ${x[1]}.`;setTimeout(()=>deSay(t),50);return `${t} ${deBtn(t)}`}})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
@@ -3755,16 +3835,16 @@ function feldTafel(st,rows){const max=rows*10;let a,b,op='+',zu=false,k=-1,note=
 
 /* ---------- App ---------- */
 const S={stufe:1,topic:null,view:'ab',opts:{},fmt:1,sol:false,seed:Date.now()%100000,img:null};
-const DESIGN={rahmen:'kein',kasten:false,loch:false};try{Object.assign(DESIGN,JSON.parse(localStorage.getItem('vsw-design')||'{}'))}catch(e){}
+const DESIGN={rahmen:'kein',kasten:false,loch:false,foe:false};try{Object.assign(DESIGN,JSON.parse(localStorage.getItem('vsw-design')||'{}'))}catch(e){}
 const saveDesign=()=>{try{localStorage.setItem('vsw-design',JSON.stringify(DESIGN))}catch(e){}};
-const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b',E:'#7b4bc4'};
+const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b',E:'#7b4bc4',Z:'#0f8a8a'};
 const mixW=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
 const RAHMEN=[['kein','ohne Rahmen'],['linie','Linie'],['rund','abgerundet'],['doppelt','doppelt'],['punkte','gepunktet'],['band','breites Band'],['ecken','Ecken']];
 const $=id=>document.getElementById(id);
 function optsOf(t,k){const key=t.id+'@'+k;if(!S.opts[key]){const o={};t.opts.forEach(x=>{o[x.id]=x.d;if(x.type){try{const v=localStorage.getItem('vsw-'+t.id+'-'+x.id);if(v!==null)o[x.id]=v}catch(e){}}});Object.assign(o,(t.def||{})[k]||{});S.opts[key]=o}return S.opts[key]}
 function curOpts(){return optsOf(S.topic,S.stufe)}
 function renderKlassen(){$('klassen').innerHTML=[1,2,3,4].map(k=>`<button class="pill" data-k="${k}" aria-pressed="${k===S.stufe}">${k}. Klasse</button>`).join('')}
-function renderSide(){let h='';for(const f of ['V','A','M','D','S','E']){const list=TOPICS.filter(t=>t.fach===f&&t.stufen.includes(S.stufe)),plan=(GEPLANT[S.stufe]||{})[f]||[];
+function renderSide(){let h='';for(const f of ['V','A','M','D','Z','S','E']){const list=TOPICS.filter(t=>t.fach===f&&t.stufen.includes(S.stufe)),plan=(GEPLANT[S.stufe]||{})[f]||[];
   h+=`<div class="grp"><h3><i style="background:${FACH[f][1]}"></i>${FACH[f][0]}</h3><ul>${list.map(t=>`<li><button class="tp" data-t="${t.id}" aria-current="${S.topic&&S.topic.id===t.id}">${t.t}</button></li>`).join('')}${plan.map(p=>`<li><span class="tp plan">${p}<small>geplant</small></span></li>`).join('')}</ul></div>`}
   $('side').innerHTML=h}
 function renderHead(){$('ttl').textContent=S.topic.t;$('info').textContent=`${FACH[S.topic.fach][0]} · ${S.stufe}. Klasse – ${S.topic.info}`;
@@ -3775,7 +3855,7 @@ function renderBar(){const t=S.topic,o=curOpts();
   <label class="chk"><input type="checkbox" id="o-sol" ${S.sol?'checked':''}> Lösungen</label>
   <label class="fld">Rahmen<select id="o-rahmen">${RAHMEN.map(([v,l])=>`<option value="${v}" ${DESIGN.rahmen===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="chk"><input type="checkbox" id="o-kasten" ${DESIGN.kasten?'checked':''}> Aufgabenkasten</label>
-  <label class="chk" title="Markiert, wo der Locher die Löcher stanzt, und lässt dort Platz. Nur bei A4 ganz."><input type="checkbox" id="o-loch" ${DESIGN.loch?'checked':''}> Lochmarken</label>
+  <label class="chk" title="Markiert, wo der Locher die Löcher stanzt, und lässt dort Platz. Nur bei A4 ganz."><input type="checkbox" id="o-loch" ${DESIGN.loch?'checked':''}> Lochmarken</label>   <label class="chk" title="Förderblatt: weniger Aufgaben, größere Schrift und mehr Platz. Nur bei A4 ganz."><input type="checkbox" id="o-foe" ${DESIGN.foe?'checked':''}> Förderblatt</label>
   <span class="sp"></span>
   <button class="btn" id="b-neu">Neue Aufgaben</button>
   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Bild einfügen<input type="file" accept="image/*" id="b-img" hidden></label>${S.img?'<button class="btn" id="b-noimg">Bild entfernen</button>':''}
@@ -3791,10 +3871,10 @@ const ovKey=()=>S.topic.id+'@'+S.stufe;
 const saveOvr=()=>{try{localStorage.setItem('vsw-ovr',JSON.stringify(OVR))}catch(e){}};
 function renderSheet(){S.vi=0;for(;;){const lv=renderSheetOnce(),pg=$('page');if(!lv||S.vi>=lv)break;
   const sc=Math.min(...[...pg.querySelectorAll('.fit')].map(f=>{const z=f.style.transform;return f.dataset.over?0:z?parseFloat(z.slice(6)):1}));if(sc>=.74)break;S.vi++}}
-function renderSheetOnce(){const t=S.topic,o=curOpts();const F=t.quer?1:S.fmt,size=F===1?1:F===2?0.5:0.33;{const pgs=document.getElementById('pgsize');if(pgs)pgs.textContent=t.quer?'@page{size:A4 landscape;margin:0}@media print{html,body{height:210mm!important}}':'';$('page').classList.toggle('quer',!!t.quer)}let h='',levels=0;
+function renderSheetOnce(){const t=S.topic,o=curOpts();const F=t.quer?1:S.fmt,foe=DESIGN.foe&&F===1&&!t.quer;window.__FOE=foe;const size=foe?0.5:F===1?1:F===2?0.5:0.33;{const pgs=document.getElementById('pgsize');if(pgs)pgs.textContent=t.quer?'@page{size:A4 landscape;margin:0}@media print{html,body{height:210mm!important}}':'';$('page').classList.toggle('quer',!!t.quer)}let h='',levels=0;
   let hinweis='';try{for(let p=0;p<F;p++){rng=mulberry(S.seed);const r=t.blatt(o,size,S.stufe);hinweis=r.hinweis||'';levels=r.levels||0;
     const head=r.bare?(r.title?`<div class="ws-title" style="padding-bottom:1cqw">${esc(r.title)}</div>`:''):`<div class="ws-head">${S.img?`<img class="ws-img" src="${S.img}" alt="">`:''}<div class="ws-tt"><div class="ws-kl">${FACH[t.fach][0]==='Vorlagen'?S.stufe+'. Klasse':FACH[t.fach][0]+' · '+S.stufe+'. Klasse'}${o.niv&&o.niv!=='0'?nivStars(o.niv):''}</div><div class="ws-title" data-ed="title" contenteditable="true" spellcheck="false">${esc(OVR[ovKey()]?.title??(r.title||t.t))}</div></div><div class="ws-name">Name: <span class="ln"></span><br>Datum: <span class="ln s"></span></div></div>${(OVR[ovKey()]?.anw??r.anw)?`<div class="ws-anw" data-ed="anw" contenteditable="true" spellcheck="false">${OVR[ovKey()]?.anw!=null?esc(OVR[ovKey()].anw):r.anw}</div>`:''}`;
-    const useK=DESIGN.kasten&&!r.bare&&head.includes('ws-anw');let hd=head,bd=`<div class="ws-body"><div class="fit">${r.html}</div></div>`;
+    const useK=DESIGN.kasten&&!r.bare&&head.includes('ws-anw');let hd=head,bd=`<div class="ws-body"><div class="fit">${foe?`<div class="foe" style="width:75.76%;transform:scale(1.32);transform-origin:top left">${r.html}</div>`:r.html}</div></div>`;
     if(useK){const ai=hd.indexOf('<div class="ws-anw"');bd=`<div class="kasten">${hd.slice(ai)}${bd}</div>`;hd=hd.slice(0,ai)}
     h+=`<div class="part">${DESIGN.rahmen!=='kein'?'<div class="frm"></div>':''}${hd}${bd}</div>`}}
   finally{rng=Math.random}
@@ -3803,7 +3883,7 @@ function renderSheetOnce(){const t=S.topic,o=curOpts();const F=t.quer?1:S.fmt,si
   pg.style.setProperty('--fc',FCOL[t.fach]||'#2f5fd0');pg.style.setProperty('--fcl',mixW(FCOL[t.fach]||'#2f5fd0',.13));
   pg.classList.toggle('show-sol',S.sol);pg.classList.toggle('compact',F>1);emojiToImg(pg);fitSheet(pg);pg.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fitSheet(pg),{once:true})});FREI_OUT=null;if(t.after)t.after(pg);
   requestAnimationFrame(()=>{const over=!!pg.querySelector('.fit[data-over="1"]');$('warn').hidden=!over&&!hinweis;$('warn').textContent=hinweis||'Achtung: Der Inhalt passt nicht ganz auf das Blatt. Wähle ein größeres Format oder weniger Aufgaben.'});return levels}
-function fitSheet(pg){pg.querySelectorAll('.ws-body').forEach(b=>{const f=b.firstElementChild;f.style.transform='';f.style.flex='none';f.dataset.over='';
+function fitSheet(pg){pg.querySelectorAll('.foe').forEach(e=>{e.style.marginBottom='0px';e.style.marginBottom=(e.offsetHeight*.32)+'px'});pg.querySelectorAll('.ws-body').forEach(b=>{const f=b.firstElementChild;f.style.transform='';f.style.flex='none';f.dataset.over='';
   const br=b.getBoundingClientRect();let R=br.right;
   f.querySelectorAll('*:not(svg *)').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.right>R)R=r.right});
   const need=f.scrollHeight,have=b.clientHeight;f.style.flex='';
@@ -3828,7 +3908,7 @@ $('bar').addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.f){S.fmt=+el.value;renderSheet()}
   else if(el.id==='o-sol'){S.sol=el.checked;$('page').classList.toggle('show-sol',S.sol)}
   else if(el.id==='o-rahmen'){DESIGN.rahmen=el.value;saveDesign();renderSheet()}
-  else if(el.id==='o-kasten'||el.id==='o-loch'){DESIGN[el.id.slice(2)]=el.checked;saveDesign();renderSheet()}
+  else if(el.id==='o-kasten'||el.id==='o-loch'||el.id==='o-foe'){DESIGN[el.id.slice(2)]=el.checked;saveDesign();renderSheet()}
   else if(el.id==='b-font'&&el.files[0]){const m=$('pdfmsg');if(m)m.textContent='Schrift wird geladen …';ladeSchrift(el.files[0]).then(()=>{renderBar();renderSheet();const m2=$('pdfmsg');if(m2)m2.textContent='Schulschrift geladen. Sie bleibt in diesem Browser gespeichert.'}).catch(err=>{const m2=$('pdfmsg');if(m2)m2.textContent='Die Schrift konnte nicht geladen werden: '+(err&&err.message||'unbekannter Fehler')})}
   else if(el.id==='b-img'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{S.img=fr.result;renderBar();renderSheet()};fr.readAsDataURL(el.files[0])}});
 let TXT_T=null;
