@@ -473,7 +473,7 @@ function ampelSVG(kind,state,blank){ // kind 'auto' | 'fuss'
 /* ---------- Themen ---------- */
 const opt=(id,l,c,d)=>({id,l,c,d});
 const TOPICS=[];const T=o=>TOPICS.push(o);
-const FACH={V:['Vorlagen','var(--yellow)'],A:['Abenteuer','#c07a2a'],M:['Mathematik','var(--blue)'],D:['Deutsch','var(--red)'],S:['Sachunterricht','var(--green)']};
+const FACH={V:['Vorlagen','var(--yellow)'],A:['Abenteuer','#c07a2a'],M:['Mathematik','var(--blue)'],D:['Deutsch','var(--red)'],S:['Sachunterricht','var(--green)'],E:['Englisch','#7b4bc4']};
 const GEPLANT={};
 
 function aufgabe(op,max,mode){
@@ -3336,6 +3336,83 @@ T({id:'m-1x1fs',fach:'M',stufen:[2,3],t:'Einmaleins-Führerschein',info:'Ein Fü
   return {title:name,anw:o.r==='mix'?'Rechne alle Aufgaben. Hier kommen alle Reihen vor.':`Rechne alle Aufgaben der ${o.r}er-Reihe.`,html:paeckchen(L2,s>0.9?2:s>0.4?4:3,'e')+foot}},
  tafel(st){quizTafel(st,{next:()=>{const r=R(2,10),f=R(1,10);return rng()<.5?[f,'*',r,f*r]:[f*r,':',r,f]},front:x=>`<div style="font-size:1.8em;font-weight:800">${x[0]} ${opsym(x[1])} ${x[2]} = ?</div>`,choices:x=>{const c=new Set([x[3]]);while(c.size<3)c.add(Math.max(1,x[3]+pick([-x[2],x[2],-1,1,10,-10])));return [...c]},correct:x=>x[3],after:x=>`${x[0]} ${opsym(x[1])} ${x[2]} = ${x[3]}`})}});
 
+// ---------- Englisch ----------
+const enSay=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const enBtn=w=>`<button type="button" onclick="enSay(this.dataset.w)" data-w="${w}" style="font:inherit;font-size:.6em;border:2px solid currentColor;border-radius:999px;background:#fff;padding:.15em .7em;cursor:pointer;margin-top:.4em">▶ Anhören</button>`;
+const enImgSrc=k=>k.startsWith('W:')?WIMG[k.slice(2)]:k.startsWith('E:')?EIMG[k.slice(2)]:SUIMG[k];
+const enImg=(k,w)=>`<img src="${enImgSrc(k)}" alt="" style="width:${w}cqw;height:${w}cqw;object-fit:contain;display:block;border-radius:1.2cqw">`;
+const enImgBig=k=>`<img src="${enImgSrc(k)}" alt="" style="width:13em;height:13em;object-fit:contain;display:block;margin:0 auto;border-radius:.6em">`;
+const ENW={family:['Family – Familie',[['mama','mum','Mama'],['papa','dad','Papa'],['oma','grandma','Oma'],['opa','grandpa','Opa'],['bruder','brother','Bruder'],['schwester','sister','Schwester'],['baby','baby','Baby']]],
+ feelings:['Feelings – Gefühle',[['froh','happy','fröhlich'],['traurig','sad','traurig'],['wuetend','angry','wütend'],['muede','tired','müde'],['aengstlich','scared','ängstlich'],['ueberrascht','surprised','überrascht'],['gelangweilt','bored','gelangweilt']]],
+ food:['Food – Essen',[['m_apfel','apple','Apfel'],['m_banane','banana','Banane'],['wb_eis','ice cream','Eis'],['wb_wasser','water','Wasser'],['m_joghurt','yoghurt','Joghurt'],['fe_geburtstag','cake','Kuchen']]],
+ animals:['Animals – Tiere',[['b_hund','dog','Hund'],['W:fuchs','fox','Fuchs'],['W:igel','hedgehog','Igel'],['W:eule','owl','Eule'],['W:eich','squirrel','Eichhörnchen'],['W:wolf','wolf','Wolf'],['W:reh','deer','Reh'],['W:ameise','ant','Ameise'],['E:🐞','ladybird','Marienkäfer'],['E:🐥','chick','Küken']]],
+ transport:['Transport – Fahrzeuge',[['h_auto','car','Auto'],['sl_bus','bus','Bus'],['wb_fahrrad','bike','Fahrrad'],['e_flugzeug','plane','Flugzeug'],['e_schiff','ship','Schiff'],['hubschrauber','helicopter','Hubschrauber'],['sl_traktor','tractor','Traktor']]],
+ home:['My home – Zuhause',[['wb_haus','house','Haus'],['dr_kueche','kitchen','Küche'],['dr_bad','bathroom','Badezimmer'],['dr_kinderzimmer','bedroom','Schlafzimmer'],['dr_wohnzimmer','living room','Wohnzimmer'],['dr_schaukel','garden','Garten']]],
+ body:['My body – Körper',[['auge','eye','Auge'],['nase','nose','Nase'],['ohr','ear','Ohr'],['hand','hand','Hand'],['zunge','tongue','Zunge']]]};
+const ENTH=Object.keys(ENW);
+const enList=o=>o.th==='mix'?shuffle(ENTH.flatMap(t=>ENW[t][1])):ENW[o.th][1];
+const enThOpt=opt('th','Thema',[...ENTH.map(t=>[t,ENW[t][0]]),['mix','alles gemischt']],'family');
+T({id:'e-woerter',fach:'E',stufen:[1,2,3,4],t:'Words – Wörter mit Bildern',info:'Englischer Grundwortschatz mit Bildern: Familie, Gefühle, Essen, Tiere, Fahrzeuge, Zuhause und Körper. Zuordnen, schreiben, Wörterliste und Bingo. An der Tafel werden die Wörter vorgesprochen.',
+ opts:[enThOpt,opt('art','Übung',[['kreis','Kreise das richtige Wort ein'],['verbind','Verbinde Bild und Wort'],['schreib','Schreibe das Wort'],['liste','Wörterliste (Englisch – Deutsch)'],['bingo','Bingo zum Selbermachen']],'kreis')],
+ def:{1:{art:'kreis'},2:{art:'verbind'},3:{art:'schreib'},4:{art:'schreib',th:'mix'}},
+ blatt(o,s,k){const fs=k<=2?3.2:3,all=enList(o),title=o.th==='mix'?'Words':ENW[o.th][0].split(' – ')[0];
+  if(o.art==='kreis'){const L=shuffle(all).slice(0,sz(s,8,4,3)),w=sz(s,19,13,10),pool=o.th==='mix'?all:ENW[o.th][1];
+   return {title,anw:'Look and circle. – Schau das Bild an und kreise das richtige Wort ein.',
+    html:`<style>.show-sol .enc{box-shadow:0 0 0 .35cqw #d9432f}</style><div class="g" style="grid-template-columns:repeat(${s>0.9?2:s>0.4?2:3},1fr);gap:2cqw">${L.map(x=>{const opts=shuffle([x,...shuffle(pool.filter(y=>y!==x)).slice(0,2)]);return `<div class="card" style="flex-direction:row;gap:2cqw;padding:1.2cqw 1.6cqw;justify-content:flex-start">${enImg(x[0],w)}<div style="display:flex;flex-direction:column;gap:${sz(s,1.2,.8,.5)}cqw;font-size:${fs*(s<0.4?.8:1)}cqw">${opts.map(y=>`<span style="padding:.1em .5em;border-radius:999px;${y===x?'':''}white-space:nowrap" class="${y===x?'enc':''}">${y[1]}</span>`).join('')}</div></div>`}).join('')}</div>`}}
+  if(o.art==='verbind'){const L=shuffle(all).slice(0,sz(s,6,4,3)),rh=sz(s,14,11,9);
+   return {title,anw:'Match. – Verbinde das Bild mit dem englischen Wort.',html:matchHTML(L.map(x=>[x,x[1]]),rh,a=>enImg(a[0],rh*.9),b=>`<b style="font-size:${fs}cqw">${b}</b>`)}}
+  if(o.art==='schreib'){const L=shuffle(all).slice(0,sz(s,o.th==='body'?5:6,4,3)),w=sz(s,24,13,10);
+   return {title,anw:'Look and write. – Schreibe das englische Wort unter das Bild.',
+    html:`<div class="wbank" style="font-size:${fs*.92}cqw">${shuffle(L).map(x=>`<span>${x[1]}</span>`).join('')}</div><div class="g" style="grid-template-columns:repeat(${s>0.9?3:L.length},1fr);gap:1.6cqw;margin-top:1.6cqw">${L.map(x=>`<div class="card" style="gap:.8cqw;padding:1cqw">${enImg(x[0],w)}<div style="font-size:${fs*.95}cqw;align-self:stretch;margin:0 .6cqw;border-bottom:.22cqw solid #1d2433;height:1.5em;line-height:1.5em;text-align:center;white-space:nowrap">${sol(x[1])}</div></div>`).join('')}</div>`}}
+  if(o.art==='liste'){const L=(o.th==='mix'?all.slice(0,sz(s,10,5,3)):all.slice(0,sz(s,10,5,3))),w=sz(s,9,7.4,6);
+   return {title:o.th==='mix'?'My word list':ENW[o.th][0],anw:'Lies die Wörter laut. Decke dann eine Spalte ab und übe.',
+    html:`<table class="t" style="font-size:${fs}cqw"><tr><th style="width:${w+4}cqw"></th><th style="text-align:left">English</th><th style="text-align:left">Deutsch</th></tr>${L.map(x=>`<tr><td style="padding:.3cqw">${enImg(x[0],w)}</td><td style="text-align:left;font-weight:800">${x[1]}</td><td style="text-align:left">${x[2]}</td></tr>`).join('')}</table>`}}
+  const n=s>0.4?3:3,L=all.slice(0,sz(s,9,6,4)),w=sz(s,11,9,7);
+  return {title:'Bingo',anw:'Wähle Wörter aus und schreibe oder zeichne sie in die Felder. Hörst du ein Wort, male das Feld an. Eine volle Reihe: „Bingo!“',
+   html:`<div style="display:flex;gap:3cqw;align-items:flex-start"><div style="flex:none;width:${sz(s,50,40,34)}%;display:grid;grid-template-columns:repeat(${n},1fr);gap:.8cqw">${Array.from({length:n*n},()=>`<div style="aspect-ratio:1;border:.35cqw solid #7b4bc4;border-radius:1.2cqw;background:#fff"></div>`).join('')}</div><div style="flex:1;display:grid;grid-template-columns:repeat(${s>0.9?2:2},1fr);gap:1cqw">${L.map(x=>`<div style="display:flex;align-items:center;gap:1cqw;font-size:${fs*.85}cqw">${enImg(x[0],w)}<b>${x[1]}</b></div>`).join('')}</div></div>`}},
+ tafel(st){quizTafel(st,{next:()=>{const t=pick(ENTH);return [...pick(ENW[t][1]),t]},front:x=>`${enImgBig(x[0])}<div>What's this?</div>`,choices:x=>shuffle([x[1],...shuffle(ENW[x[3]][1].filter(y=>y[1]!==x[1])).slice(0,2).map(y=>y[1])]),correct:x=>x[1],after:x=>{setTimeout(()=>enSay(x[1]),50);return `${x[1]} – ${x[2]} ${enBtn(x[1])}`}})}});
+
+const ENC=[['red','rot','#e0352b'],['blue','blau','#2f6fd6'],['yellow','gelb','#f5cc1c'],['green','grün','#2f9a4b'],['orange','orange','#f28a1c'],['pink','rosa','#f27ab0'],['purple','lila','#8a4fc6'],['brown','braun','#8a5a2b'],['black','schwarz','#1d2433'],['white','weiß','#ffffff'],['grey','grau','#9aa3b0']];
+const ENN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const enBlob=(c,w)=>`<svg viewBox="0 0 60 40" style="width:${w}cqw;height:${w*2/3}cqw;display:block"><path d="M8 20 C6 8 22 4 32 6 C46 4 56 12 52 22 C56 34 40 38 28 35 C14 38 4 32 8 20Z" fill="${c}" stroke="#1d2433" stroke-width="1.6"/></svg>`;
+const enBalloon=(i,c,lab,showc)=>{const x=(i%4)*50+25,y=Math.floor(i/4)*72+30;return `<g><path d="M${x} ${y+28} q-4 14 2 26" fill="none" stroke="#7a8599" stroke-width="1.2"/><ellipse cx="${x}" cy="${y}" rx="18" ry="23" fill="${showc?c:'#fff'}" stroke="#1d2433" stroke-width="1.6" class="${showc?'':''}"/><ellipse cx="${x}" cy="${y}" rx="18" ry="23" fill="${c}" class="sol" stroke="#1d2433" stroke-width="1.6"/><path d="M${x-4} ${y+23} l4 5 l4 -5z" fill="#1d2433"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#1d2433">${lab}</text></g>`};
+T({id:'e-colours',fach:'E',stufen:[1,2,3,4],t:'Colours and numbers',info:'Farben und Zahlen auf Englisch: zuordnen, nach Anweisung anmalen, Zahlwörter lesen und schreiben.',
+ opts:[opt('art','Übung',[['farbe','Colours: verbinden'],['malen','Colour the balloons (anmalen)'],['zahl','Numbers: Zahl und Wort verbinden'],['zaehl','How many? (zählen und schreiben)']],'farbe'),{...opt('max','Zahlen',[[10,'1 bis 10'],[20,'1 bis 20']],10),whenKey:'art',when:['zahl','zaehl']}],
+ def:{1:{art:'farbe'},2:{art:'malen'},3:{art:'zahl',max:20},4:{art:'zaehl',max:20}},
+ blatt(o,s,k){const fs=k<=2?3.2:3;
+  if(o.art==='farbe'){const L=shuffle(ENC.filter(c=>c[0]!=='white')).slice(0,sz(s,7,4,3)),rh=sz(s,11,10,9);
+   return {title:'Colours',anw:'Match. – Verbinde die Farbe mit dem englischen Wort.',html:matchHTML(L.map(c=>[c,c[0]]),rh,a=>enBlob(a[2],rh*1.1),b=>`<b style="font-size:${fs}cqw">${b}</b>`)}}
+  if(o.art==='malen'){const n=sz(s,8,4,4),C=shuffle(ENC.filter(c=>!['white','black'].includes(c[0]))).slice(0,n),rows=Math.ceil(n/4);
+   const lab=C.map((c,i)=>i+1);
+   return {title:'Colour the balloons',anw:'Read and colour. – Lies und male die Luftballons richtig an.',
+    html:`<div style="display:grid;grid-template-columns:repeat(${s>0.4?4:4},1fr);gap:.8cqw 2cqw;font-size:${fs*.95}cqw;margin-bottom:1.6cqw">${C.map((c,i)=>`<div style="white-space:nowrap"><b>${i+1}</b> = ${c[0]}</div>`).join('')}</div><svg viewBox="0 0 200 ${rows*72+10}" style="width:${s>0.4?86:70}%;display:block;margin:0 auto">${shuffle(C.map((c,i)=>[c,i])).map(([c,i],j)=>enBalloon(j,c[2],i+1,false)).join('')}</svg>`}}
+  const max=+o.max||10;
+  if(o.art==='zahl'){const L=shuffle([...Array(max).keys()].map(i=>i+1)).slice(0,sz(s,7,4,3)),rh=sz(s,9,8.5,8);
+   return {title:'Numbers',anw:'Match. – Verbinde die Zahl mit dem englischen Zahlwort.',html:matchHTML(L.map(n=>[n,ENN[n]]),rh,a=>`<b style="font-size:${fs*1.3}cqw">${a}</b>`,b=>`<span style="font-size:${fs}cqw">${b}</span>`)}}
+  const it=[['E:🐞','ladybirds'],['E:🐥','chicks'],['E:🍐','pears'],['E:🎈','balloons']],NS=shuffle([...Array((max>10?14:max)-1).keys()].map(i=>i+2)),L=Array.from({length:sz(s,6,3,2)},(_,i)=>[it[i%it.length],NS[i]]);
+  return {title:'How many?',anw:'Count and write. – Zähle und schreibe das Zahlwort auf Englisch.',
+   html:L.map(([x,n])=>`<div style="display:flex;align-items:center;gap:2cqw;margin-bottom:${sz(s,2.4,1.6,1)}cqw"><div style="flex:1;display:flex;flex-wrap:wrap;gap:.6cqw">${Array.from({length:n},()=>enImg(x[0],sz(s,5.4,4.6,4))).join('')}</div><div style="flex:none;font-size:${fs}cqw;white-space:nowrap">${x[1]}: <span style="display:inline-block;min-width:${sz(s,22,18,16)}cqw;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(ENN[n])}</span></div></div>`).join('')}},
+ tafel(st){quizTafel(st,{next:()=>rng()<.5?['c',pick(ENC)]:['n',R(1,20)],front:x=>x[0]==='c'?`<div style="margin:0 auto;width:10em">${enBlob(x[1][2],0).replace('width:0cqw;height:0cqw','width:10em;height:6.6em')}</div><div>What colour is it?</div>`:`<div style="font-size:3em;font-weight:800">${x[1]}</div><div>Say the number!</div>`,choices:x=>x[0]==='c'?shuffle([x[1][0],...shuffle(ENC.filter(c=>c!==x[1])).slice(0,2).map(c=>c[0])]):shuffle([ENN[x[1]],...shuffle(ENN.slice(1).filter(w=>w!==ENN[x[1]])).slice(0,2)]),correct:x=>x[0]==='c'?x[1][0]:ENN[x[1]],after:x=>{const w=x[0]==='c'?x[1][0]:ENN[x[1]];setTimeout(()=>enSay(w),50);return `${w} ${enBtn(w)}`}})}});
+
+const ENFOOD=[['m_apfel','apples'],['m_banane','bananas'],['wb_eis','ice cream'],['m_joghurt','yoghurt'],['fe_geburtstag','cake'],['wb_wasser','water']];
+const ENFEEL=[['froh',"I'm happy."],['traurig',"I'm sad."],['wuetend',"I'm angry."],['muede',"I'm tired."],['aengstlich',"I'm scared."],['ueberrascht',"I'm surprised."]];
+T({id:'e-talk',fach:'E',stufen:[1,2,3,4],t:'Little talks – kleine Dialoge',info:'Sich vorstellen, sagen wie es einem geht, was man mag und was nicht, und ein Steckbrief „All about me“.',
+ opts:[opt('art','Übung',[['hello','Hello! (Dialog ergänzen)'],['feel','How are you?'],['like','I like … / I don\'t like …'],['me','All about me (Steckbrief)']],'hello')],
+ def:{1:{art:'feel'},2:{art:'hello'},3:{art:'like'},4:{art:'me'}},
+ blatt(o,s,k){const fs=k<=2?3.2:3;
+  const bub=(t,r,c)=>`<div style="display:flex;justify-content:${r?'flex-end':'flex-start'};margin-top:${sz(s,2,1.2,.8)}cqw"><div style="max-width:72%;background:${c};border:.25cqw solid #1d2433;border-radius:${r?'2cqw 2cqw .4cqw 2cqw':'2cqw 2cqw 2cqw .4cqw'};padding:${sz(s,1.4,1,.8)}cqw 2cqw;font-size:${fs}cqw">${t}</div></div>`,ln=w=>`<span style="display:inline-block;min-width:${w}cqw;border-bottom:.22cqw solid #1d2433"></span>`;
+  if(o.art==='hello'){const L=[["Hello! What's your name?",`My name is ${ln(22)}.`],['How old are you?',`I'm ${ln(10)} years old.`],['How are you?',`I'm ${ln(16)}.`],["What's your favourite colour?",`My favourite colour is ${ln(16)}.`],['Where do you live?',`I live in ${ln(22)}.`]].slice(0,sz(s,5,3,2));
+   return {title:'Hello!',anw:'Read and write. – Lies die Fragen und schreibe deine Antworten.',html:L.map(([q,a])=>bub(q,false,'#eef4ff')+bub(a,true,'#f4eefc')).join('')}}
+  if(o.art==='feel'){const L=shuffle(ENFEEL).slice(0,sz(s,6,4,3)),rh=sz(s,14,11,9);
+   return {title:'How are you?',anw:'Match. – Wie geht es dem Kind? Verbinde.',html:matchHTML(L.map(x=>[x,x[1]]),rh,a=>SUI(a[0],rh*.9),b=>`<b style="font-size:${fs}cqw">${b}</b>`)}}
+  if(o.art==='like'){const L=shuffle(ENFOOD).slice(0,sz(s,6,4,3)),w=sz(s,12,10,8);
+   return {title:'I like …',anw:'Do you like it? Tick and write. – Kreuze an und schreibe einen Satz.',
+    html:L.map(([im,wd])=>`<div style="display:flex;align-items:center;gap:2cqw;margin-top:${sz(s,1.6,1,.6)}cqw;font-size:${fs*.95}cqw">${SUI(im,w)}<div style="display:flex;flex-direction:column;gap:.5cqw;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.2em;height:1.1em"></span>I like ${wd}.</span><span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.2em;height:1.1em"></span>I don't like ${wd}.</span></div>${s>0.4?`<div style="flex:1;align-self:flex-end;border-bottom:.22cqw solid #1d2433;height:1.4em"></div>`:''}</div>`).join('')}}
+  const F=[['My name is','28'],["I'm","8",'years old.'],['I live in','26'],['My favourite colour is','16'],['My favourite food is','18'],['My favourite animal is','16'],['I have got','10','brothers and','6','sisters.']].slice(0,sz(s,7,4,3));
+  return {title:'All about me',anw:'Write about you. – Schreibe über dich und male ein Bild von dir.',
+   html:`<div style="display:flex;gap:3cqw"><div style="flex:none;width:${sz(s,26,20,15)}cqw;height:${sz(s,32,24,17)}cqw;border:.35cqw dashed #7b4bc4;border-radius:2cqw;display:flex;align-items:flex-end;justify-content:center;font-size:${fs*.75}cqw;color:#8a7aa8;padding-bottom:1cqw">This is me!</div><div style="flex:1;display:flex;flex-direction:column;gap:${sz(s,2.6,1.6,1)}cqw;font-size:${fs}cqw">${F.map(p=>`<div style="display:flex;gap:1cqw;align-items:flex-end;flex-wrap:nowrap;white-space:nowrap">${p.map((x,i)=>i%2?`<span style="${i===p.length-1&&p.length===2?'flex:1;':''}min-width:${x}cqw;border-bottom:.22cqw solid #1d2433;height:1.3em;display:inline-block"></span>`:x).join(' ')}</div>`).join('')}</div></div>`}},
+ tafel(st){quizTafel(st,{next:()=>pick(ENFEEL),front:x=>`<div style="margin:0 auto">${SUI(x[0],0).replace(/width:0cqw;height:0cqw/,'width:13em;height:13em')}</div><div>How are you?</div>`,choices:x=>shuffle([x[1],...shuffle(ENFEEL.filter(y=>y!==x)).slice(0,2).map(y=>y[1])]),correct:x=>x[1],after:x=>{setTimeout(()=>enSay(x[1]),50);return `${x[1]} ${enBtn(x[1])}`}})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
@@ -3513,14 +3590,14 @@ function feldTafel(st,rows){const max=rows*10;let a,b,op='+',zu=false,k=-1,note=
 const S={stufe:1,topic:null,view:'ab',opts:{},fmt:1,sol:false,seed:Date.now()%100000,img:null};
 const DESIGN={rahmen:'kein',kasten:false,loch:false};try{Object.assign(DESIGN,JSON.parse(localStorage.getItem('vsw-design')||'{}'))}catch(e){}
 const saveDesign=()=>{try{localStorage.setItem('vsw-design',JSON.stringify(DESIGN))}catch(e){}};
-const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b'};
+const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b',E:'#7b4bc4'};
 const mixW=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
 const RAHMEN=[['kein','ohne Rahmen'],['linie','Linie'],['rund','abgerundet'],['doppelt','doppelt'],['punkte','gepunktet'],['band','breites Band'],['ecken','Ecken']];
 const $=id=>document.getElementById(id);
 function optsOf(t,k){const key=t.id+'@'+k;if(!S.opts[key]){const o={};t.opts.forEach(x=>{o[x.id]=x.d;if(x.type){try{const v=localStorage.getItem('vsw-'+t.id+'-'+x.id);if(v!==null)o[x.id]=v}catch(e){}}});Object.assign(o,(t.def||{})[k]||{});S.opts[key]=o}return S.opts[key]}
 function curOpts(){return optsOf(S.topic,S.stufe)}
 function renderKlassen(){$('klassen').innerHTML=[1,2,3,4].map(k=>`<button class="pill" data-k="${k}" aria-pressed="${k===S.stufe}">${k}. Klasse</button>`).join('')}
-function renderSide(){let h='';for(const f of ['V','A','M','D','S']){const list=TOPICS.filter(t=>t.fach===f&&t.stufen.includes(S.stufe)),plan=(GEPLANT[S.stufe]||{})[f]||[];
+function renderSide(){let h='';for(const f of ['V','A','M','D','S','E']){const list=TOPICS.filter(t=>t.fach===f&&t.stufen.includes(S.stufe)),plan=(GEPLANT[S.stufe]||{})[f]||[];
   h+=`<div class="grp"><h3><i style="background:${FACH[f][1]}"></i>${FACH[f][0]}</h3><ul>${list.map(t=>`<li><button class="tp" data-t="${t.id}" aria-current="${S.topic&&S.topic.id===t.id}">${t.t}</button></li>`).join('')}${plan.map(p=>`<li><span class="tp plan">${p}<small>geplant</small></span></li>`).join('')}</ul></div>`}
   $('side').innerHTML=h}
 function renderHead(){$('ttl').textContent=S.topic.t;$('info').textContent=`${FACH[S.topic.fach][0]} · ${S.stufe}. Klasse – ${S.topic.info}`;
