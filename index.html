@@ -3719,6 +3719,77 @@ T({id:'d-genau',fach:'D',stufen:[1,2,3,4],t:'Genau hören und schreiben',info:'F
    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,2.4,1.6,1)}cqw 4cqw">${L.map(b=>{const sy=b[3].split('-');return `<div style="display:flex;align-items:center;gap:2cqw"><span style="font-size:${fs*.9}cqw">${b[1]}</span><span style="font-size:${fs*1.15}cqw;font-weight:700;letter-spacing:.03em;flex:1">${sy.map((x,i)=>`<span style="color:${col[i%2]}">${i===0?x:x}</span>`).join('')}</span><span class="bx" style="min-width:1.6em;font-size:${fs}cqw">${sol(sy.length)}</span></div>`}).join('')}</div>`}},
  tafel(st){quizTafel(st,{next:()=>pick(VERL),front:x=>`<div style="font-size:2em;font-weight:800">${x[0].slice(0,-1)}_</div><div>Verlängere das Wort! Welcher Buchstabe fehlt?</div>`,choices:x=>[x[2],x[3]],keep:true,correct:x=>x[2],after:x=>{const t=`${x[0]} – die ${x[1]}`;setTimeout(()=>deSay(t),50);return `${t} ${deBtn(t)}`}})}});
 
+// ---------- Knobeln und Tüfteln ----------
+const KNN=['Anna','Ben','Lea','Tim','Mia','Noah','Emma','Paul','Lina','Jonas','Sara','Elias'];
+const KNP=[['Hund','den Hund'],['Katze','die Katze'],['Hase','den Hasen'],['Vogel','den Vogel']];
+const KNC=[['Rot','Rot'],['Blau','Blau'],['Grün','Grün'],['Gelb','Gelb']];
+const knPerms=n=>{const out=[],rec=(a,r)=>{if(!r.length){out.push(a);return}r.forEach((x,i)=>rec([...a,x],r.filter((_,j)=>j!==i)))};rec([],[...Array(n).keys()]);return out};
+// Zahlenmauer: Lösbarkeit durch schrittweises Ergänzen
+const knMauer=(n,lo,hi,nGiven)=>{for(let t=0;t<400;t++){const base=Array.from({length:n},()=>R(lo,hi)),rows=[base];while(rows[rows.length-1].length>1){const p=rows[rows.length-1];rows.push(p.slice(1).map((x,i)=>p[i]+x))}
+  const cells=[];rows.forEach((r,y)=>r.forEach((_,x)=>cells.push([y,x])));const G=shuffle(cells).slice(0,nGiven);
+  if(G.filter(([y])=>y===0).length>=n-1)continue;if(!G.some(([y])=>y===n-1))continue;
+  const kn=rows.map(r=>r.map(()=>false));G.forEach(([y,x])=>kn[y][x]=true);let ch=true;
+  while(ch){ch=false;for(let y=0;y<n-1;y++)for(let x=0;x<n-1-y;x++){const a=kn[y][x],b=kn[y][x+1],c=kn[y+1][x];if(a+b+c===2){kn[y][x]=kn[y][x+1]=kn[y+1][x]=true;ch=true}}}
+  if(kn.every(r=>r.every(Boolean)))return {rows,G:new Set(G.map(([y,x])=>y+','+x))}}return null};
+// Zauberquadrat
+const KNLO=[[2,7,6],[9,5,1],[4,3,8]];
+const knZauber=(k,nGiven)=>{let q=KNLO.map(r=>r.slice());if(rng()<.5)q=q.map(r=>r.reverse());for(let i=R(0,3);i>0;i--)q=q[0].map((_,c)=>q.map(r=>r[c]).reverse());
+  const f=k<=2?1:pick(k===3?[2,5]:[10,20,25]),o=k<=1?0:k===2?R(1,10):k===3?R(0,20):R(0,100);q=q.map(r=>r.map(v=>v*f+o));const S=q[0].reduce((a,b)=>a+b,0);
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let t=0;t<300;t++){const g=new Set(shuffle([...Array(9).keys()]).slice(0,nGiven)),kn=new Set(g);let ch=true;while(ch){ch=false;for(const l of L){const u=l.filter(i=>!kn.has(i));if(u.length===1){kn.add(u[0]);ch=true}}}if(kn.size===9)return {q:q.flat(),g,S}}return null};
+// Logical
+const knLogical=(nK,two)=>{const names=shuffle(KNN).slice(0,nK),pets=shuffle(KNP).slice(0,nK),cols=shuffle(KNC).slice(0,nK),P=knPerms(nK),sp=pick(P),sc=pick(P);
+  const all=[];for(const a of P)for(const b of (two?P:[sc]))all.push([a,b]);
+  const pool=[];for(let i=0;i<nK;i++)for(let j=0;j<nK;j++){
+   pool.push({t:`${names[i]} hat ${sp[i]===j?'':'nicht '}${pets[j][1]}.`,f:(a)=>(a[0][i]===j)===(sp[i]===j),w:sp[i]===j?3:1});
+   if(two){pool.push({t:`${names[i]}s Lieblingsfarbe ist ${sc[i]===j?'':'nicht '}${cols[j][1]}.`,f:a=>(a[1][i]===j)===(sc[i]===j),w:sc[i]===j?3:1});
+    const ip=sp.indexOf(i);pool.push({t:`Das Kind mit ${pets[i][1]} mag ${sc[ip]===j?'':'nicht '}${cols[j][1]}.`,f:a=>(a[1][a[0].indexOf(i)]===j)===(sc[ip]===j),w:2})}}
+  let best=null;for(let t=0;t<200;t++){let cand=all,C=[];const pl=shuffle(pool).sort((a,b)=>(a.w===3)-(b.w===3));
+   for(const c of pl){const nc=cand.filter(c.f);if(nc.length<cand.length){C.push(c);cand=nc}if(cand.length===1)break}
+   // überflüssige Hinweise entfernen
+   for(let i=C.length-1;i>=0;i--){const T2=C.filter((_,j)=>j!==i);if(all.filter(a=>T2.every(c=>c.f(a))).length===1)C=T2}
+   if(cand.length===1&&(!best||C.length<best.length))best=C;if(best&&best.length<=(two?7:nK+1))break}return {names,pets,cols,sp,sc,C:shuffle(best)}};
+const knShape=(i,w)=>{const c=['#e0352b','#2f6fd6','#2f9a4b','#c9970e'][i],s=[`<circle cx="12" cy="12" r="10" fill="${c}"/>`,`<path d="M12 2 L22 21 L2 21 Z" fill="${c}"/>`,`<rect x="3" y="3" width="18" height="18" rx="2" fill="${c}"/>`,`<path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9 Z" fill="${c}"/>`][i];return `<svg viewBox="0 0 24 24" style="width:${w}em;height:${w}em;vertical-align:-.25em">${s}</svg>`};
+const knFolge=k=>{const T=[];
+  const add=(a,d)=>Array.from({length:8},(_,i)=>a+i*d);
+  if(k<=1){T.push(()=>{const d=pick([1,2,3,5]),a=R(0,4);return [add(a,d),`immer + ${d}`]},()=>{const d=pick([1,2]),a=R(16,20);return [add(a,-d),`immer − ${d}`]},()=>{const a=R(1,4),p=pick([2,3]),q=1;const s=[a];for(let i=1;i<8;i++)s.push(s[i-1]+(i%2?p:-q));return [s,`+ ${p}, − ${q}, …`]})}
+  else if(k===2){T.push(()=>{const d=pick([4,5,6,9,10,11]),a=R(1,20);return [add(a,d),`immer + ${d}`]},()=>{const a=R(1,5),s=[a];for(let i=1;i<8;i++)s.push(s[i-1]+i);return [s,'+1, +2, +3, …']},()=>{const p=pick([5,10]),q=pick([2,3]),s=[R(1,10)];for(let i=1;i<8;i++)s.push(s[i-1]+(i%2?p:-q));return [s,`+ ${p}, − ${q}, …`]},()=>{const d=pick([3,4,6,7]),s=add(d,d);return [s,`immer + ${d} (Einmaleins mit ${d})`]})}
+  else{T.push(()=>{const s=[R(1,3)];for(let i=1;i<8;i++)s.push(s[i-1]*2);return [s,'immer · 2']},()=>{const a=R(1,9),s=[a];for(let i=1;i<8;i++)s.push(s[i-1]+2*i);return [s,'+2, +4, +6, …']},()=>{const p=pick([25,50,100]),q=pick([10,20]),s=[R(1,20)*10];for(let i=1;i<8;i++)s.push(s[i-1]+(i%2?p:-q));return [s,`+ ${p}, − ${q}, …`]},()=>{const s=[1,1];for(let i=2;i<8;i++)s.push(s[i-1]+s[i-2]);return [s,'die zwei Zahlen davor zusammen']},()=>{const s=Array.from({length:8},(_,i)=>(i+1)*(i+1));return [s,'1·1, 2·2, 3·3, …']})}
+  return pick(T)()};
+const knSymbol=k=>{const mx=k<=1?9:k===2?20:k===3?50:100,v=[R(2,mx),R(2,mx),R(2,mx)],sh=shuffle([0,1,2,3]).slice(0,3),S=i=>knShape(sh[i],1.1);
+  const E=[];const mul=k>=3&&v[0]<=12;
+  if(mul)E.push([`${S(0)} ${S(0)} ${S(0)}`,` = ${3*v[0]}`]);else{const z=v[0]*2;if(k<=1&&z>20)v[0]=R(2,9);E.push([`${S(0)} + ${S(0)}`,` = ${v[0]*2}`])}
+  E.push([`${S(0)} + ${S(1)}`,` = ${v[0]+v[1]}`]);
+  if(k>=2&&v[2]>v[1])E.push([`${S(2)} − ${S(1)}`,` = ${v[2]-v[1]}`]);else E.push([`${S(1)} + ${S(2)}`,` = ${v[1]+v[2]}`]);
+  return {E:mul?[[`${S(0)} + ${S(0)} + ${S(0)}`,` = ${3*v[0]}`],...E.slice(1)]:E,v,S}};
+T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabtenförderung und Knobelstunde: Zahlenmauern mit Lücken an beliebigen Stellen, Zauberquadrate, Logicals, Symbolrätsel und Zahlenfolgen. Jede Aufgabe ist eindeutig lösbar.',
+ opts:[opt('art','Knobelei',[['mauer','Zahlenmauern'],['zauber','Zauberquadrate'],['logical','Logical'],['symbol','Symbolrätsel'],['folge','Zahlenfolgen']],'mauer')],
+ def:{3:{art:'logical'},4:{art:'zauber'}},
+ blatt(o,s,k){const fs=3.2;
+  if(o.art==='mauer'){const n=k<=1?3:k<=3?4:pick([4,5]),cfg=k<=1?[1,6]:k===2?[2,20]:k===3?[10,120]:[20,300],N=sz(s,4,2,1),bw=n===5?sz(s,8.4,8,10):sz(s,9.6,9,11);
+   const one=()=>{const M=knMauer(n,cfg[0],cfg[1],n);return `<div style="display:flex;flex-direction:column-reverse;align-items:center;gap:0">${M.rows.map((r,y)=>`<div style="display:flex">${r.map((v,x)=>`<div style="width:${bw}cqw;height:${bw*.55}cqw;border:.25cqw solid #8a5a2b;margin:-.12cqw;display:flex;align-items:center;justify-content:center;font-size:${fs*(n===5?.92:1)}cqw;background:${M.G.has(y+','+x)?'#f9dca4':'#fff'};font-weight:${M.G.has(y+','+x)?800:400}">${M.G.has(y+','+x)?v:sol(v)}</div>`).join('')}</div>`).join('')}</div>`};
+   return {title:'Knifflige Zahlenmauern',anw:'Zwei Steine nebeneinander ergeben zusammen den Stein darüber. Manchmal musst du auch nach unten rechnen. Finde alle Zahlen.',
+    html:`<div class="g" style="grid-template-columns:repeat(${N>1?2:1},1fr);gap:${sz(s,5,3,2)}cqw 3cqw;justify-items:center">${Array.from({length:N},one).join('')}</div>${s>0.9?mkMerk('Zahlenmauer',['Unten + unten = oben.','Oben − unten = der andere Stein unten.'],fs*.8):''}`}}
+  if(o.art==='zauber'){const N=sz(s,4,2,1),cw=sz(s,10,9,7.4),giv=k<=1?4:k<=2?3:3;
+   const one=()=>{const Z=knZauber(k,giv);return `<div style="text-align:center"><table class="t" style="width:auto;margin:0 auto;font-size:${fs*1.05}cqw;table-layout:fixed">${[0,1,2].map(r=>`<tr>${[0,1,2].map(c=>{const i=r*3+c;return `<td style="width:${cw}cqw;height:${cw}cqw;padding:0;${Z.g.has(i)?'background:#f9dca4;font-weight:800':''}">${Z.g.has(i)?Z.q[i]:sol(Z.q[i])}</td>`}).join('')}</tr>`).join('')}</table><div style="font-size:${fs*.9}cqw;margin-top:1cqw">Zauberzahl: <b>${Z.S}</b></div></div>`};
+   return {title:'Zauberquadrate',anw:'In jeder Zeile, jeder Spalte und in beiden Diagonalen ergeben die drei Zahlen zusammen die Zauberzahl. Ergänze die fehlenden Zahlen.',
+    html:`<div class="g" style="grid-template-columns:repeat(${N>1?2:1},1fr);gap:${sz(s,5,3,2)}cqw 3cqw">${Array.from({length:N},one).join('')}</div>`}}
+  if(o.art==='logical'){const nK=k===3&&s>0.4?4:3,two=k>=4&&s>0.4,N=s>0.9&&!two&&nK===3?2:1;
+   const one=()=>{const L=knLogical(nK,two),cols=[...L.pets.map(p=>p[0]),...(two?L.cols.map(c=>c[0]):[])];
+    const stack=two||s<0.4,cf=fs*(s<0.4?.8:.95),clues=`<div style="${stack?'display:grid;grid-template-columns:1fr 1fr;gap:0 3cqw;margin-bottom:1.6cqw':'flex:1'};font-size:${cf}cqw;line-height:1.45">${L.C.map((c,i)=>`<div style="padding-left:1.6em;text-indent:-1.6em"><b>${i+1}.</b>&nbsp; ${c.t}</div>`).join('')}</div>`,
+     tab=`<table class="t" style="width:auto;${stack?'margin:0 auto;':''}font-size:${fs*(s<0.4?.75:.85)}cqw;table-layout:fixed"><tr><th></th>${cols.map((c,j)=>`<th style="width:${two?8.4:8.6}cqw;${two&&j===nK?'border-left:.5cqw solid #1d2433':''}">${c}</th>`).join('')}</tr>${L.names.map((nm,i)=>`<tr style="height:${sz(s,6.4,6,4.4)}cqw"><th style="text-align:left;padding:0 .5em">${nm}</th>${cols.map((_,j)=>{const yes=j<nK?L.sp[i]===j:L.sc[i]===j-nK;return `<td style="${two&&j===nK?'border-left:.5cqw solid #1d2433':''}">${sol(yes?'✓':'✗')}</td>`}).join('')}</tr>`).join('')}</table>`;
+    return stack?clues+tab:`<div style="display:flex;gap:3cqw;align-items:flex-start">${clues}${tab}</div>`};
+   return {title:two?'Logical: Tiere und Farben':'Logical: Wer hat welches Tier?',anw:'Lies die Hinweise genau. Mache in der Tabelle ein ✓ für ja und ein ✗ für nein. Jedes Kind hat genau ein Tier'+(two?' und genau eine Lieblingsfarbe.':'.'),
+    html:Array.from({length:N},one).join(`<div style="height:${sz(s,5,3,2)}cqw"></div>`)+(s>0.9?mkMerk('So knobelst du',['Trage zuerst die sicheren Hinweise ein.','Hat ein Kind ein Tier, bekommen alle anderen dort ein ✗.','Bleibt nur ein freies Feld, ist das die Lösung.'],fs*.78):'')}}
+  if(o.art==='symbol'){const N=sz(s,4,2,1);
+   const one=()=>{const Y=knSymbol(k);return `<div style="border:.25cqw solid #c7cfdd;border-radius:1.6cqw;padding:1.6cqw 2.4cqw;font-size:${fs*1.05}cqw;line-height:2">${Y.E.map(([l,r])=>`<div>${l}${r}</div>`).join('')}<div style="border-top:.2cqw dashed #c7cfdd;margin-top:.6cqw;padding-top:.4cqw;display:flex;gap:3cqw;flex-wrap:wrap">${[0,1,2].map(i=>`<span>${Y.S(i)} = <span class="bx">${sol(Y.v[i])}</span></span>`).join('')}</div></div>`};
+   return {title:'Symbolrätsel',anw:'Gleiche Zeichen bedeuten gleiche Zahlen. Welche Zahl versteckt sich hinter jedem Zeichen?',
+    html:`<div class="g" style="grid-template-columns:repeat(${N>1?2:1},1fr);gap:${sz(s,3,2,1.4)}cqw 3cqw">${Array.from({length:N},one).join('')}</div>`}}
+  const N=sz(s,6,3,2),F=[],cnt={};for(let t=0;F.length<N&&t<500;t++){const f=knFolge(k),key=f[1].replace(/[0-9]+/g,'#');if((cnt[key]||0)<(t>200?3:1)&&!F.some(g=>g[0].join()===f[0].join())){cnt[key]=(cnt[key]||0)+1;F.push(f)}}
+  return {title:'Zahlenfolgen',anw:'Finde die Regel. Wie geht es weiter? Schreibe die Regel in das Kästchen.',
+   html:F.map(([q,r])=>`<div style="margin-top:${sz(s,2.6,1.6,1)}cqw;font-size:${fs*1.02}cqw"><div style="display:flex;gap:1cqw;flex-wrap:wrap">${q.map((v,i)=>i<5?`<span style="min-width:2.4em;text-align:center">${v}</span>`:`<span class="bx" style="min-width:2.4em">${sol(v)}</span>`).join('<span style="color:#9aa3b2">,</span>')}</div><div style="margin-top:.6cqw;font-size:.85em;display:flex;align-items:center;gap:1.4cqw">Regel: <span style="flex:1;border:.2cqw solid #c7cfdd;border-radius:.6cqw;min-height:1.6em;padding:0 .4em;display:flex;align-items:center">${sol(r)}</span></div></div>`).join('')}},
+ tafel(st,c){quizTafel(st,{next:()=>knFolge((c&&c.stufe)||2),front:f=>`<div style="font-size:1.5em;font-weight:800">${f[0].slice(0,5).join(', ')}, …</div><div>Welche Zahl kommt als Nächstes?</div>`,choices:f=>{const a=f[0][5];return shuffle([a,...shuffle([a+1,a-1,a+2,f[0][4]+1,a+10].filter(x=>x!==a&&x>=0)).slice(0,2)])},correct:f=>f[0][5],after:f=>`${f[0].slice(0,6).join(', ')} – ${f[1]}`})}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
