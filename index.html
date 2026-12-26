@@ -133,6 +133,29 @@ button,select,input{font:inherit;color:inherit}
 details.gest{border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface)}
 details.gest>summary{cursor:pointer;font-weight:700;padding:4px 0}
 .gest-in{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:8px 0 4px}
+
+/* Stil: Sachlich (schwarz-weiß, geradlinig) */
+.d-st-sachlich .ws-head{border:.25cqw solid #1d2433;padding:0;gap:0;align-items:stretch}
+.d-st-sachlich .ws-img{padding:.8cqw;border-right:.25cqw solid #1d2433}
+.d-st-sachlich .ws-tt{padding:1cqw 1.8cqw;display:flex;flex-direction:column;justify-content:center}
+.d-st-sachlich .ws-kl{color:#1d2433;font-size:1.7cqw}
+.d-st-sachlich .ws-title{font-weight:700}
+.d-st-sachlich .ws-name{border-left:.25cqw solid #1d2433;padding:.6cqw 1.8cqw;display:flex;flex-direction:column;justify-content:center}
+.d-st-sachlich .part>.ws-anw{border:.25cqw solid #1d2433;border-left-width:1cqw;padding:.8cqw 1.6cqw}
+.d-st-sachlich.d-sy-punkt .part>.ws-anw::before,.d-st-sachlich.d-sy-punkt .ws-sub::before{background:#1d2433;border-radius:0;box-shadow:none;width:1.5cqw;height:1.5cqw;margin-top:.75cqw}
+.d-st-sachlich .kasten{border-radius:0;border-color:#1d2433}
+.d-st-sachlich .kasten>.ws-anw{background:#fff;border-bottom-color:#1d2433}
+.d-st-sachlich .kasten>.ws-anw::before{background:#1d2433;border-radius:0}
+.d-st-sachlich .kasten .ws-sub{background:#fff;border:.2cqw solid #1d2433;border-radius:0}
+.d-st-sachlich .merk{border-color:#1d2433!important;background:#fff!important;border-radius:0!important;border-width:.25cqw!important;border-left-width:1cqw!important}
+.d-st-sachlich .merk-t{color:#1d2433!important;font-family:var(--font-b)!important;font-weight:700!important}
+.d-st-sachlich .ws-foot{border-top:.2cqw solid #1d2433;color:#1d2433}
+.d-st-sachlich .frm{border-radius:0!important}
+.d-st-sachlich.d-r-rund .frm,.d-st-sachlich.d-r-punkte .frm{border-color:#1d2433}
+.d-ber .fit>*{border:.25cqw solid var(--fc);border-radius:1.6cqw;padding:1.4cqw 1.8cqw}
+.d-st-sachlich.d-ber .fit>*{border-color:#1d2433;border-radius:0}
+.d-ber .fit>.merk{padding:1.4cqw 2.4cqw}
+.compact.d-ber .fit>*{padding:.8cqw 1.2cqw}
 /* Design: Rahmen, Aufgabenkasten, Lochmarken */
 .frm{position:absolute;inset:1.8cqw;pointer-events:none;z-index:0}
 .part>*:not(.frm){position:relative;z-index:1}
@@ -2308,7 +2331,7 @@ T({id:'s-stab',fach:'S',stufen:[1,2,3,4],t:'Stabschrecken',info:'Die Stabschreck
   act(st,{neu(){L=shuffle(STRF);i=0;pt=0;draw()},weiter(){i++;draw()}});draw()}});
 
 // ===== GEPLANTE THEMEN (Jause, Längen, Gewichte, Wörtliche Rede, Himmelsrichtungen, Wasser, Fläche, Brüche, Fälle, Strom) =====
-const mkMerk=(t,L,f=2.8,col='#2f9a5b',bg='#f1faf4')=>`<div style="border:.4cqw solid ${col};border-radius:1.6cqw;background:${bg};padding:1.4cqw 2.4cqw;color:#1d2433;margin-top:1.4cqw"><div style="font-family:var(--font-d);font-weight:800;font-size:${f*1.12}cqw;color:${col}">Merke: ${t}</div>${L.map(l=>`<div style="font-size:${f}cqw;line-height:1.45;padding-left:${f*1.3}cqw;text-indent:-${f*1.3}cqw;margin-top:.3cqw">▸ ${l}</div>`).join('')}</div>`;
+const mkMerk=(t,L,f=2.8,col='#2f9a5b',bg='#f1faf4')=>`<div class="merk" style="border:.4cqw solid ${col};border-radius:1.6cqw;background:${bg};padding:1.4cqw 2.4cqw;color:#1d2433;margin-top:1.4cqw"><div class="merk-t" style="font-family:var(--font-d);font-weight:800;font-size:${f*1.12}cqw;color:${col}">Merke: ${t}</div>${L.map(l=>`<div style="font-size:${f}cqw;line-height:1.45;padding-left:${f*1.3}cqw;text-indent:-${f*1.3}cqw;margin-top:.3cqw">▸ ${l}</div>`).join('')}</div>`;
 const rfTab=(A,fs,c1='richtig',c2='falsch')=>`<table class="t" style="font-size:${fs}cqw"><tr><th style="text-align:left">Satz</th><th style="width:14%">${c1}</th><th style="width:14%">${c2}</th></tr>${A.map(([t,r])=>`<tr><td style="text-align:left">${t}</td><td>${r?sol('✗'):''}</td><td>${r?'':sol('✗')}</td></tr>`).join('')}</table>`;
 const gap=(w,c)=>`<span style="display:inline-block;min-width:${w}em;border-bottom:.22cqw solid #1d2433;text-align:center;margin:0 .15em">${sol(c)}</span>`;
 const emo=(w,f)=>BI[w]?BI[w][1]:f;
@@ -4148,13 +4171,13 @@ function feldTafel(st,rows){const max=rows*10;let a,b,op='+',zu=false,k=-1,note=
 
 /* ---------- App ---------- */
 const S={stufe:1,topic:null,view:'ab',opts:{},fmt:1,sol:false,seed:Date.now()%100000,img:null};
-const DESIGN_DEF={rahmen:'kein',kasten:false,loch:false,foe:false,stil:'klassisch',farbe:'fach',tschrift:'rund',kopf:'nd',symbol:'punkt',fuss:'kein',ftext:'',gopen:false};const DESIGN={...DESIGN_DEF};try{Object.assign(DESIGN,JSON.parse(localStorage.getItem('vsw-design')||'{}'))}catch(e){}
+const DESIGN_DEF={rahmen:'kein',kasten:false,loch:false,foe:false,stil:'klassisch',farbe:'fach',tschrift:'rund',kopf:'nd',symbol:'punkt',fuss:'kein',ftext:'',gopen:false,ber:false};const DESIGN={...DESIGN_DEF};try{Object.assign(DESIGN,JSON.parse(localStorage.getItem('vsw-design')||'{}'))}catch(e){}
 const saveDesign=()=>{try{localStorage.setItem('vsw-design',JSON.stringify(DESIGN))}catch(e){}};
 const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b',E:'#7b4bc4',Z:'#0f8a8a'};
 const mixW=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
 const RAHMEN=[['kein','ohne Rahmen'],['linie','Linie'],['rund','abgerundet'],['doppelt','doppelt'],['punkte','gepunktet'],['band','breites Band'],['ecken','Ecken']];
 
-const STILE=[['klassisch','Klassisch'],['froh','Fröhlich (farbige Kopfzeile)'],['schlicht','Schlicht (wenig Farbe)'],['heft','Heft (Farbbalken)'],['etikett','Etikett (Titel im Schild)'],['sticker','Comic (Titel mit Schatten)'],['band','Farbband (viel Farbe)']];
+const STILE=[['klassisch','Klassisch'],['sachlich','Sachlich (schwarz-weiß, geradlinig)'],['froh','Fröhlich (farbige Kopfzeile)'],['schlicht','Schlicht (wenig Farbe)'],['heft','Heft (Farbbalken)'],['etikett','Etikett (Titel im Schild)'],['sticker','Comic (Titel mit Schatten)'],['band','Farbband (viel Farbe)']];
 const FARBEN=[['fach','Farbe des Fachs'],['#2f5fd0','Blau'],['#0f8a8a','Türkis'],['#2f9a5b','Grün'],['#c9970e','Gelb'],['#e07a1f','Orange'],['#d9432f','Rot'],['#d1477e','Pink'],['#7b4bc4','Lila'],['#8a5a2b','Braun'],['grau','Grau'],['sw','Schwarz-weiß']];
 const TSCHRIFT=[['rund','rund (Baloo)'],['fredoka','verspielt (Fredoka)'],['druck','Druckschrift (Andika)'],['hand','Handschrift'],['kreide','Kreide'],['klassisch','klassisch (Serifen)']];
 const KOPF=[['nd','Name und Datum'],['ndk','Name, Datum, Klasse'],['n','nur Name'],['kein','ohne Name']];
@@ -4181,20 +4204,21 @@ function designCSS(fc){let c='';
     c+=`.d-r-${k} .frm{background:${H} top left/3.4cqw 3.4cqw space no-repeat,${H} bottom left/3.4cqw 3.4cqw space no-repeat,${V} top left/3.4cqw 3.4cqw no-repeat space,${V} top right/3.4cqw 3.4cqw no-repeat space}.compact.d-r-${k} .frm{background-size:2.4cqw 2.4cqw}`}
   return c}
 const FACE=m=>`<svg class="fc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1d2433" stroke-width="1.4"/><circle cx="8.5" cy="9.5" r="1.3"/><circle cx="15.5" cy="9.5" r="1.3"/><path d="${m===0?'M7 14 Q12 19 17 14':m===1?'M7.5 15.5 L16.5 15.5':'M7 17 Q12 12.5 17 17'}" fill="none" stroke="#1d2433" stroke-width="1.4" stroke-linecap="round"/></svg>`;
-function wsNameHTML(){const k=DESIGN.kopf;if(k==='kein')return '';if(k==='n')return '<div class="ws-name">Name: <span class="ln"></span></div>';
-  if(k==='ndk')return '<div class="ws-name">Name: <span class="ln"></span><br>Datum: <span class="ln s"></span> Klasse: <span class="ln xs"></span></div>';
-  return '<div class="ws-name">Name: <span class="ln"></span><br>Datum: <span class="ln s"></span></div>'}
+function wsNameHTML(){const k=DESIGN.kopf,L=x=>`<div>${x}</div>`,N=L('Name: <span class="ln"></span>'),D=L('Datum: <span class="ln s"></span>');if(k==='kein')return '';if(k==='n')return `<div class="ws-name">${N}</div>`;
+  if(k==='ndk')return `<div class="ws-name">${N}${L('Datum: <span class="ln s"></span> Klasse: <span class="ln xs"></span>')}</div>`;
+  return `<div class="ws-name">${N}${D}</div>`}
 function wsFootHTML(){const f=DESIGN.fuss;if(f==='smiley')return `<div class="ws-foot">So ging es mir: ${FACE(0)}${FACE(1)}${FACE(2)}</div>`;
   if(f==='ampel')return `<div class="ws-foot">Das kann ich: <span class="amp" style="border-color:#2f9a5b"></span><span class="amp" style="border-color:#e0b000"></span><span class="amp" style="border-color:#d9432f"></span></div>`;
   if(f==='punkte')return `<div class="ws-foot">Punkte: <span class="ln xs"></span> von <span class="ln xs"></span></div>`;
   if(f==='kontrolle')return `<div class="ws-foot"><span class="bx" style="min-width:1.2em;height:1.2em"></span> erledigt &nbsp; <span class="bx" style="min-width:1.2em;height:1.2em"></span> kontrolliert &nbsp; Unterschrift: <span class="ln"></span></div>`;
   if(f==='text'&&DESIGN.ftext.trim())return `<div class="ws-foot" style="justify-content:center">${esc(DESIGN.ftext)}</div>`;return ''}
-function designColors(fach){const f=DESIGN.farbe;if(f==='sw')return ['#1d2433','#ececec'];if(f==='grau')return ['#5b6578',mixW('#5b6578',.13)];const c=f==='fach'?(FCOL[fach]||'#2f5fd0'):f;return [c,mixW(c,.13)]}
+function designColors(fach){const f=DESIGN.stil==='sachlich'?'sw':DESIGN.farbe;if(f==='sw')return ['#1d2433','#ececec'];if(f==='grau')return ['#5b6578',mixW('#5b6578',.13)];const c=f==='fach'?(FCOL[fach]||'#2f5fd0'):f;return [c,mixW(c,.13)]}
 function gestHTML(){const sel=(k,L,lab)=>`<label class="fld">${lab}<select data-d="${k}">${L.map(([v,l])=>`<option value="${v}" ${DESIGN[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
   return `<details class="gest" id="gest" ${DESIGN.gopen?'open':''} style="flex-basis:100%"><summary>Gestaltung des Blattes</summary><div class="gest-in">
-  ${sel('stil',STILE,'Stil')}${sel('farbe',FARBEN,'Farbe')}${sel('tschrift',TSCHRIFT,'Überschrift')}${sel('kopf',KOPF,'Kopfzeile')}${sel('symbol',SYMB,'Symbol beim Auftrag')}
+  ${sel('stil',STILE,'Stil')}${DESIGN.stil==='sachlich'?'<label class="fld">Farbe<select disabled><option>Schwarz-weiß</option></select></label>':sel('farbe',FARBEN,'Farbe')}${sel('tschrift',TSCHRIFT,'Überschrift')}${sel('kopf',KOPF,'Kopfzeile')}${sel('symbol',SYMB,'Symbol beim Auftrag')}
   <label class="fld">Rahmen<select id="o-rahmen">${[...RAHMEN,...RAHMEN_M].map(([v,l])=>`<option value="${v}" ${DESIGN.rahmen===v?'selected':''}>${l}</option>`).join('')}</select></label>
   ${sel('fuss',FUSS,'Fußzeile')}${DESIGN.fuss==='text'?`<label class="fld">Text der Fußzeile<input data-d="ftext" value="${esc(DESIGN.ftext)}" placeholder="z. B. Schulname · Klasse" style="font-size:15px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px"></label>`:''}
+  <label class="chk" title="Zieht um jeden Aufgabenbereich einen eigenen Kasten."><input type="checkbox" data-d="ber" ${DESIGN.ber?'checked':''}> Bereiche einzeln umrahmen</label>
   <label class="chk"><input type="checkbox" id="o-kasten" ${DESIGN.kasten?'checked':''}> Aufgabenkasten</label>
   <label class="chk" title="Markiert, wo der Locher die Löcher stanzt, und lässt dort Platz. Nur bei A4 ganz."><input type="checkbox" id="o-loch" ${DESIGN.loch?'checked':''}> Lochmarken</label>
   <button class="btn" id="b-dreset" type="button">Gestaltung zurücksetzen</button>
@@ -4237,7 +4261,7 @@ function renderSheetOnce(){const t=S.topic,o=curOpts();const F=t.quer?1:S.fmt,fo
     h+=`<div class="part">${DESIGN.rahmen!=='kein'?'<div class="frm"></div>':''}${hd}${bd}${r.bare?'':wsFootHTML()}</div>`}}
   finally{rng=Math.random}
   const pg=$('page');const lo=DESIGN.loch&&F===1;if(lo)h+=t.quer?'<div class="lochm" style="top:33%"></div><div class="lochm" style="top:67%"></div>':'<div class="lochm" style="top:36.53%"></div><div class="lochm" style="top:63.47%"></div>';pg.innerHTML=h;
-  pg.className=pg.className.replace(/\bd-[a-z-]+/g,'').trim();if(DESIGN.rahmen!=='kein')pg.classList.add('d-rahmen','d-r-'+DESIGN.rahmen);if(RAHMEN_M.some(x=>x[0]===DESIGN.rahmen))pg.classList.add('d-rm');pg.classList.add('d-st-'+DESIGN.stil,'d-ts-'+DESIGN.tschrift,'d-sy-'+DESIGN.symbol);if(lo)pg.classList.add('d-loch');
+  pg.className=pg.className.replace(/\bd-[a-z-]+/g,'').trim();if(DESIGN.rahmen!=='kein')pg.classList.add('d-rahmen','d-r-'+DESIGN.rahmen);if(RAHMEN_M.some(x=>x[0]===DESIGN.rahmen))pg.classList.add('d-rm');if(DESIGN.ber)pg.classList.add('d-ber');pg.classList.add('d-st-'+DESIGN.stil,'d-ts-'+DESIGN.tschrift,'d-sy-'+DESIGN.symbol);if(lo)pg.classList.add('d-loch');
   {const [c1,c2]=designColors(t.fach);pg.style.setProperty('--fc',c1);pg.style.setProperty('--fcl',c2);let ds=document.getElementById('dsty');if(!ds){ds=document.createElement('style');ds.id='dsty';document.head.appendChild(ds)}const css=designCSS(c1);if(ds.textContent!==css)ds.textContent=css}
   pg.classList.toggle('show-sol',S.sol);pg.classList.toggle('compact',F>1);emojiToImg(pg);fitSheet(pg);pg.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fitSheet(pg),{once:true})});FREI_OUT=null;if(t.after)t.after(pg);
   requestAnimationFrame(()=>{const over=!!pg.querySelector('.fit[data-over="1"]');$('warn').hidden=!over&&!hinweis;$('warn').textContent=hinweis||'Achtung: Der Inhalt passt nicht ganz auf das Blatt. Wähle ein größeres Format oder weniger Aufgaben.'});return levels}
@@ -4266,7 +4290,7 @@ $('bar').addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.f){S.fmt=+el.value;renderSheet()}
   else if(el.id==='o-sol'){S.sol=el.checked;$('page').classList.toggle('show-sol',S.sol)}
   else if(el.id==='o-rahmen'){DESIGN.rahmen=el.value;saveDesign();renderSheet()}
-  else if(el.dataset.d){DESIGN[el.dataset.d]=el.type==='checkbox'?el.checked:el.value;saveDesign();if(el.dataset.d==='fuss')renderBar();renderSheet()}
+  else if(el.dataset.d){DESIGN[el.dataset.d]=el.type==='checkbox'?el.checked:el.value;saveDesign();if(el.dataset.d==='fuss'||el.dataset.d==='stil')renderBar();renderSheet()}
   else if(el.id==='o-kasten'||el.id==='o-loch'||el.id==='o-foe'){DESIGN[el.id.slice(2)]=el.checked;saveDesign();renderSheet()}
   else if(el.id==='b-font'&&el.files[0]){const m=$('pdfmsg');if(m)m.textContent='Schrift wird geladen …';ladeSchrift(el.files[0]).then(()=>{renderBar();renderSheet();const m2=$('pdfmsg');if(m2)m2.textContent='Schulschrift geladen. Sie bleibt in diesem Browser gespeichert.'}).catch(err=>{const m2=$('pdfmsg');if(m2)m2.textContent='Die Schrift konnte nicht geladen werden: '+(err&&err.message||'unbekannter Fehler')})}
   else if(el.id==='b-img'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{S.img=fr.result;renderBar();renderSheet()};fr.readAsDataURL(el.files[0])}});
