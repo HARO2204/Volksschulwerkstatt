@@ -100,6 +100,10 @@ button,select,input{font:inherit;color:inherit}
 .mp-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .mp-t{flex:1;min-width:180px;display:flex;flex-direction:column}.mp-t small{color:var(--muted,#5b6578)}
 .mp-b{display:flex;gap:6px}.mp-b .btn{padding:4px 10px;min-height:34px}
+.mp-plan{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:8px}
+.mp-plan input:not([type]){font-size:15px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
+.mp-b select{min-height:34px}
+.pnr{display:inline-block;font-size:1.8cqw;font-weight:800;border:.22cqw solid #1d2433;border-radius:.6cqw;padding:0 .6em;margin-bottom:.4cqw;margin-right:.6em}
 .mp-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:8px}
 #mprint{display:none}
 @media print{
@@ -4372,21 +4376,39 @@ const MOPT={sol:'kein',open:false};try{Object.assign(MOPT,JSON.parse(localStorag
 const saveMappe=()=>{try{localStorage.setItem('vsw-mappe',JSON.stringify(MAPPE));localStorage.setItem('vsw-mopt',JSON.stringify(MOPT))}catch(e){}};
 const mFmt=e=>{const t=TOPICS.find(x=>x.id===e.id);return t&&t.quer?'A4 quer':e.fmt===2?'½ A4':e.fmt===3?'⅓ A4':'A4'};
 const mSay=t=>{const m=$('mmsg');if(m)m.textContent=t};
-function mappeAdd(){const o=JSON.parse(JSON.stringify(curOpts()));MAPPE.push({id:S.topic.id,k:S.stufe,o,fmt:S.fmt,seed:S.seed,t:(OVR[ovKey()]&&OVR[ovKey()].title)||S.topic.t});saveMappe();renderBar();if(MOPT.open)renderMappe();
+/* ---------- Wochenplan-Deckblatt ---------- */
+Object.assign(MOPT,{plan:false,ptitle:'Mein Wochenplan',pzeit:'',psign:'eltern',pfeel:true},JSON.parse((()=>{try{return localStorage.getItem('vsw-mopt')||'{}'}catch(e){return '{}'}})()));
+const pStar=n=>n>0?`<span style="white-space:nowrap;color:#c9970e">${'★'.repeat(n)}<span style="color:#d5d9e2">${'★'.repeat(3-n)}</span></span>`:'';
+const pFace=m=>`<svg viewBox="0 0 24 24" style="width:1.35em;height:1.35em;vertical-align:middle"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1d2433" stroke-width="1.4"/><circle cx="8.5" cy="9.5" r="1.3"/><circle cx="15.5" cy="9.5" r="1.3"/><path d="${m===0?'M7 14 Q12 19 17 14':m===1?'M7.5 15.5 L16.5 15.5':'M7 17 Q12 12.5 17 17'}" fill="none" stroke="#1d2433" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const pBox='<span style="display:inline-block;width:1.15em;height:1.15em;border:.22cqw solid #1d2433;border-radius:.2em;vertical-align:middle"></span>';
+const PLAN_T={id:'v-plan',fach:'V',stufen:[1,2,3,4],t:'Wochenplan',info:'Deckblatt für die Blätter in der Mappe: Abhak-Tabelle mit Pflicht- und Wahlaufgaben.',opts:[],def:{},
+ blatt(o,s,k){const L=MAPPE,n=L.length,fs=n>12?2.2:n>9?2.45:2.7,rh=n>12?5.6:n>9?6.6:n>6?7.6:9;
+  const hasW=L.some(e=>e.pf==='w');
+  const rows=L.map((e,i)=>{const t=TOPICS.find(x=>x.id===e.id),w=e.pf==='w';return `<tr style="height:${rh}cqw"><td style="font-weight:800;font-size:1.15em">${i+1}</td><td style="text-align:left;padding:.2em .7em"><b>${esc(e.t)}</b><br><span style="font-size:.8em;color:#5b6578">${t?FACH[t.fach][0]:''}</span></td><td style="white-space:nowrap">${w?'<span style="font-size:1.1em">○</span> Wahl':'<span style="font-size:1.1em">●</span> Pflicht'}</td><td>${pStar(+e.st||0)}</td><td>${pBox}</td><td>${pBox}</td>${MOPT.pfeel?`<td style="white-space:nowrap">${pFace(0)} ${pFace(1)} ${pFace(2)}</td>`:''}</tr>`}).join('');
+  const sig=MOPT.psign==='kein'?'':`<div style="display:flex;gap:4cqw;margin-top:${n>9?2:3.4}cqw;font-size:${fs}cqw;align-items:flex-end">${MOPT.psign!=='lehrer'?'<span style="flex:1;display:flex;gap:1.2cqw;align-items:flex-end">Unterschrift Eltern:<span style="flex:1;border-bottom:.22cqw solid #1d2433"></span></span>':''}${MOPT.psign!=='eltern'?'<span style="flex:1;display:flex;gap:1.2cqw;align-items:flex-end">Lehrkraft:<span style="flex:1;border-bottom:.22cqw solid #1d2433"></span></span>':''}</div>`;
+  return {title:MOPT.ptitle||'Mein Wochenplan',anw:hasW?'Mach zuerst alle Pflichtaufgaben (●). Danach wählst du aus den Wahlaufgaben (○). Hake ab, was du fertig hast.':'Bearbeite die Blätter der Reihe nach. Hake ab, was du fertig hast.',
+   html:`${MOPT.pzeit?`<div style="font-size:${fs*1.05}cqw;font-weight:700">Zeitraum: ${esc(MOPT.pzeit)}</div>`:''}
+   <table class="t" style="font-size:${fs}cqw;table-layout:fixed;width:100%"><tr style="font-size:.85em"><th style="width:6%">Nr.</th><th style="width:${MOPT.pfeel?36:51}%">Aufgabe</th><th style="width:12%">Art</th><th style="width:9%">Stufe</th><th style="width:10%">fertig</th><th style="width:12%">geprüft</th>${MOPT.pfeel?'<th style="width:15%">Wie war es?</th>':''}</tr>${rows}</table>
+   <div style="font-size:${fs}cqw;margin-top:${n>9?1.4:2.4}cqw">Das habe ich diese Woche gelernt:</div><div style="border-bottom:.22cqw solid #1d2433;height:${n>9?5:7}cqw"></div><div style="border-bottom:.22cqw solid #1d2433;height:${n>9?5:7}cqw"></div>${sig}`}}};
+
+function mappeAdd(){if(S.topic.id==='v-plan'){return}const o=JSON.parse(JSON.stringify(curOpts()));MAPPE.push({pf:'p',st:o.niv&&o.niv!=='0'?+o.niv:0,id:S.topic.id,k:S.stufe,o,fmt:S.fmt,seed:S.seed,t:(OVR[ovKey()]&&OVR[ovKey()].title)||S.topic.t});saveMappe();renderBar();if(MOPT.open)renderMappe();
   const b=$('b-mopen');if(b){b.classList.add('pri');setTimeout(()=>{const b2=$('b-mopen');if(b2)b2.classList.remove('pri')},900)}}
 function renderMappe(){const el=$('mappe');if(!el)return;el.hidden=!MOPT.open;if(!MOPT.open)return;
   el.innerHTML=`<div class="mp-head"><b>Meine Mappe</b><span class="hint">${MAPPE.length?MAPPE.length+(MAPPE.length===1?' Blatt':' Blätter'):'noch leer'}</span><span class="sp"></span><button class="btn" id="m-close" type="button">Schließen</button></div>
-  ${MAPPE.length?`<ol class="mp-list">${MAPPE.map((e,i)=>{const t=TOPICS.find(x=>x.id===e.id);return `<li><span class="mp-dot" style="background:${t?FACH[t.fach][1]:'#999'}"></span><span class="mp-t"><b>${esc(e.t)}</b><small>${t?FACH[t.fach][0]:''} · ${e.k}. Klasse · ${mFmt(e)}</small></span><span class="mp-b"><button class="btn" data-m="show" data-i="${i}" type="button" title="Anzeigen und bearbeiten">Öffnen</button><button class="btn" data-m="up" data-i="${i}" type="button" ${i?'':'disabled'} title="nach oben">↑</button><button class="btn" data-m="down" data-i="${i}" type="button" ${i<MAPPE.length-1?'':'disabled'} title="nach unten">↓</button><button class="btn" data-m="del" data-i="${i}" type="button" title="entfernen">✕</button></span></li>`}).join('')}</ol>`:`<p class="hint">Stelle ein Blatt ein und klicke auf „＋ Zur Mappe“. So sammelst du mehrere Blätter, zum Beispiel für eine Woche oder eine Förderstunde, und speicherst sie als eine einzige PDF.</p>`}
+  ${MAPPE.length?`<ol class="mp-list">${MAPPE.map((e,i)=>{const t=TOPICS.find(x=>x.id===e.id);return `<li><span class="mp-dot" style="background:${t?FACH[t.fach][1]:'#999'}"></span><span class="mp-t"><b>${esc(e.t)}</b><small>${t?FACH[t.fach][0]:''} · ${e.k}. Klasse · ${mFmt(e)}</small></span><span class="mp-b">${MOPT.plan?`<select data-pf="${i}" title="Pflicht oder Wahl"><option value="p" ${e.pf!=='w'?'selected':''}>● Pflicht</option><option value="w" ${e.pf==='w'?'selected':''}>○ Wahl</option></select><select data-st="${i}" title="Schwierigkeit"><option value="0" ${!+e.st?'selected':''}>–</option><option value="1" ${+e.st===1?'selected':''}>★</option><option value="2" ${+e.st===2?'selected':''}>★★</option><option value="3" ${+e.st===3?'selected':''}>★★★</option></select>`:''}<button class="btn" data-m="show" data-i="${i}" type="button" title="Anzeigen und bearbeiten">Öffnen</button><button class="btn" data-m="up" data-i="${i}" type="button" ${i?'':'disabled'} title="nach oben">↑</button><button class="btn" data-m="down" data-i="${i}" type="button" ${i<MAPPE.length-1?'':'disabled'} title="nach unten">↓</button><button class="btn" data-m="del" data-i="${i}" type="button" title="entfernen">✕</button></span></li>`}).join('')}</ol>`:`<p class="hint">Stelle ein Blatt ein und klicke auf „＋ Zur Mappe“. So sammelst du mehrere Blätter, zum Beispiel für eine Woche oder eine Förderstunde, und speicherst sie als eine einzige PDF.</p>`}
+  <div class="mp-plan"><label class="chk"><input type="checkbox" id="m-plan" ${MOPT.plan?'checked':''}> Wochenplan als Deckblatt</label>${MOPT.plan?`<label class="fld">Überschrift<input id="m-ptitle" value="${esc(MOPT.ptitle)}"></label><label class="fld">Zeitraum (frei)<input id="m-pzeit" value="${esc(MOPT.pzeit)}" placeholder="z. B. 12. bis 16. Jänner"></label><label class="fld">Unterschrift<select id="m-psign"><option value="eltern" ${MOPT.psign==='eltern'?'selected':''}>Eltern</option><option value="beide" ${MOPT.psign==='beide'?'selected':''}>Eltern und Lehrkraft</option><option value="lehrer" ${MOPT.psign==='lehrer'?'selected':''}>Lehrkraft</option><option value="kein" ${MOPT.psign==='kein'?'selected':''}>keine</option></select></label><label class="chk"><input type="checkbox" id="m-pfeel" ${MOPT.pfeel?'checked':''}> Spalte „Wie war es?“</label><button class="btn" id="m-pshow" type="button" ${MAPPE.length?'':'disabled'}>Deckblatt ansehen</button><p class="hint" style="flex-basis:100%;margin:0">Bei jedem Blatt stellst du in der Liste Pflicht oder Wahl und die Sternchen ein. Die Blätter bekommen oben die Nummer aus dem Plan.</p>`:''}</div>
   <div class="mp-foot"><label class="fld">Lösungsblätter<select id="m-sol"><option value="kein" ${MOPT.sol==='kein'?'selected':''}>keine</option><option value="nach" ${MOPT.sol==='nach'?'selected':''}>nach jedem Blatt</option><option value="ende" ${MOPT.sol==='ende'?'selected':''}>alle am Ende</option><option value="nur" ${MOPT.sol==='nur'?'selected':''}>nur Lösungen</option></select></label>
   <button class="btn pri" id="m-pdf" type="button" ${MAPPE.length?'':'disabled'}>Mappe als PDF speichern</button><button class="btn" id="m-print" type="button" ${MAPPE.length?'':'disabled'}>Mappe drucken</button><button class="btn" id="m-clear" type="button" ${MAPPE.length?'':'disabled'}>Mappe leeren</button>
   <p class="hint" id="mmsg" style="flex-basis:100%;margin:0">Die Blätter kommen genau so in die Mappe, wie du sie eingestellt hast, mit denselben Aufgaben. Die Gestaltung (Stil, Rahmen …) gilt für die ganze Mappe.</p></div>`}
-function mSeq(){const L=[];MAPPE.forEach((e,i)=>{if(MOPT.sol!=='nur')L.push([i,false]);if(MOPT.sol==='nach'||MOPT.sol==='nur')L.push([i,true])});if(MOPT.sol==='ende')MAPPE.forEach((e,i)=>L.push([i,true]));return L}
+function mSeq(){const L=MOPT.plan&&MAPPE.length?[['plan',false]]:[];MAPPE.forEach((e,i)=>{if(MOPT.sol!=='nur')L.push([i,false]);if(MOPT.sol==='nach'||MOPT.sol==='nur')L.push([i,true])});if(MOPT.sol==='ende')MAPPE.forEach((e,i)=>L.push([i,true]));return L}
 const mFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-async function mRender(e,sol){const t=TOPICS.find(x=>x.id===e.id&&x.stufen.includes(e.k));if(!t)return false;S.topic=t;S.stufe=e.k;S.fmt=e.fmt;S.seed=e.seed;S.sol=sol;S.opts[t.id+'@'+e.k]=JSON.parse(JSON.stringify(e.o));renderSheet();
+const pStufe=()=>{const c={};MAPPE.forEach(e=>c[e.k]=(c[e.k]||0)+1);return +Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||S.stufe};
+async function mRender(e,sol){if(e==='plan'){S.topic=PLAN_T;S.stufe=pStufe();S.fmt=1;S.sol=false;renderSheet()}else{const t=TOPICS.find(x=>x.id===e.id&&x.stufen.includes(e.k));if(!t)return false;S.topic=t;S.stufe=e.k;S.fmt=e.fmt;S.seed=e.seed;S.sol=sol;S.opts[t.id+'@'+e.k]=JSON.parse(JSON.stringify(e.o));renderSheet();
+  if(MOPT.plan){const nr=MAPPE.indexOf(e)+1;$('page').querySelectorAll('.ws-tt').forEach(x=>x.insertAdjacentHTML('afterbegin',`<span class="pnr">Nr. ${nr}${e.pf==='w'?' · Wahl':''}</span>`))}}
   const pg=$('page');await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));await mFrame();fitSheet(pg);await mFrame();return true}
 async function mWalk(fn){const keep={topic:S.topic,stufe:S.stufe,fmt:S.fmt,seed:S.seed,sol:S.sol,view:S.view,opts:{...S.opts}};
   if(S.view==='tf'){S.view='ab';renderHead()}
-  try{let n=0;for(const [i,sol] of mSeq()){n++;mSay(`Blatt ${n} von ${mSeq().length} wird vorbereitet …`);if(await mRender(MAPPE[i],sol))await fn($('page'))}}
+  try{let n=0;for(const [i,sol] of mSeq()){n++;mSay(`Blatt ${n} von ${mSeq().length} wird vorbereitet …`);if(await mRender(i==='plan'?'plan':MAPPE[i],sol))await fn($('page'))}}
   finally{Object.assign(S,{topic:keep.topic,stufe:keep.stufe,fmt:keep.fmt,seed:keep.seed,sol:keep.sol,view:keep.view});S.opts=keep.opts;render();renderMappe()}}
 async function mCanvas(el){if(typeof html2canvas==='function'){try{return await html2canvas(el,{scale:Math.min(3,1754/el.offsetWidth),backgroundColor:'#ffffff',useCORS:true,logging:false,ignoreElements:x=>x.classList&&x.classList.contains('fed')})}catch(e){}}
   return await pageToCanvasFO(el,1754)}
@@ -4423,13 +4445,20 @@ $('mappe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.id==='m-clear'){MAPPE=[];saveMappe();renderMappe();renderBar();return}
   if(b.id==='m-pdf'){mappePDF(b);return}
   if(b.id==='m-print'){mappePrint();return}
+  if(b.id==='m-pshow'){S.topic=PLAN_T;S.stufe=pStufe();S.fmt=1;S.view='ab';renderKlassen();renderSide();renderHead();renderBar();renderSheet();$('page').scrollIntoView({behavior:'smooth',block:'start'});return}
   const i=+b.dataset.i,m=b.dataset.m;if(!m)return;
   if(m==='del')MAPPE.splice(i,1);
   else if(m==='up'&&i>0)[MAPPE[i-1],MAPPE[i]]=[MAPPE[i],MAPPE[i-1]];
   else if(m==='down'&&i<MAPPE.length-1)[MAPPE[i+1],MAPPE[i]]=[MAPPE[i],MAPPE[i+1]];
   else if(m==='show'){const en=MAPPE[i],t=TOPICS.find(x=>x.id===en.id&&x.stufen.includes(en.k));if(t){S.stufe=en.k;S.topic=t;S.fmt=en.fmt;S.seed=en.seed;S.view='ab';S.opts[t.id+'@'+en.k]=JSON.parse(JSON.stringify(en.o));render();$('ttl').scrollIntoView({behavior:'smooth'})}return}
   saveMappe();renderMappe();renderBar()});
-$('mappe').addEventListener('change',e=>{if(e.target.id==='m-sol'){MOPT.sol=e.target.value;saveMappe()}});
+$('mappe').addEventListener('change',e=>{const el=e.target;if(el.id==='m-sol'){MOPT.sol=el.value;saveMappe()}
+  else if(el.id==='m-plan'){MOPT.plan=el.checked;saveMappe();renderMappe()}
+  else if(el.id==='m-psign'){MOPT.psign=el.value;saveMappe();if(S.topic===PLAN_T)renderSheet()}
+  else if(el.id==='m-pfeel'){MOPT.pfeel=el.checked;saveMappe();if(S.topic===PLAN_T)renderSheet()}
+  else if(el.dataset.pf!=null){MAPPE[+el.dataset.pf].pf=el.value;saveMappe();if(S.topic===PLAN_T)renderSheet()}
+  else if(el.dataset.st!=null){MAPPE[+el.dataset.st].st=+el.value;saveMappe();if(S.topic===PLAN_T)renderSheet()}});
+$('mappe').addEventListener('input',e=>{const el=e.target;if(el.id==='m-ptitle'||el.id==='m-pzeit'){MOPT[el.id.slice(2)]=el.value;saveMappe();if(S.topic===PLAN_T){clearTimeout(TXT_T);TXT_T=setTimeout(renderSheet,300)}}});
 $('bar').addEventListener('click',e=>{if(e.target.id==='b-madd')mappeAdd();else if(e.target.id==='b-mopen'){MOPT.open=!MOPT.open;saveMappe();renderMappe();if(MOPT.open)$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 renderMappe();
 
