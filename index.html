@@ -165,6 +165,7 @@ details.gest>summary{cursor:pointer;font-weight:700;padding:4px 0}
 .compact .kasten>.ws-anw{padding:.7cqw 1.6cqw}
 .compact .kasten>.ws-anw::before{content:"";width:1.8cqw;height:1.8cqw;padding:0;border-radius:50%;margin-top:.45cqw}
 .d-r-linie .frm{border:.35cqw solid var(--fc)}
+.d-r-einfach .frm{border:.25cqw solid #1d2433}
 .d-r-rund .frm{border:.45cqw solid var(--fc);border-radius:3.2cqw}
 .d-r-doppelt .frm{border:1.1cqw double #1d2433}
 .d-r-punkte .frm{border:.55cqw dotted var(--fc);border-radius:2cqw}
@@ -4175,7 +4176,7 @@ const DESIGN_DEF={rahmen:'kein',kasten:false,loch:false,foe:false,stil:'klassisc
 const saveDesign=()=>{try{localStorage.setItem('vsw-design',JSON.stringify(DESIGN))}catch(e){}};
 const FCOL={V:'#c9970e',A:'#c07a2a',M:'#2f5fd0',D:'#d9432f',S:'#2f9a5b',E:'#7b4bc4',Z:'#0f8a8a'};
 const mixW=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
-const RAHMEN=[['kein','ohne Rahmen'],['linie','Linie'],['rund','abgerundet'],['doppelt','doppelt'],['punkte','gepunktet'],['band','breites Band'],['ecken','Ecken']];
+const RAHMEN=[['kein','ohne Rahmen'],['einfach','einfach (dünne schwarze Linie)'],['linie','Linie'],['rund','abgerundet'],['doppelt','doppelt'],['punkte','gepunktet'],['band','breites Band'],['ecken','Ecken']];
 
 const STILE=[['klassisch','Klassisch'],['sachlich','Sachlich (schwarz-weiß, geradlinig)'],['froh','Fröhlich (farbige Kopfzeile)'],['schlicht','Schlicht (wenig Farbe)'],['heft','Heft (Farbbalken)'],['etikett','Etikett (Titel im Schild)'],['sticker','Comic (Titel mit Schatten)'],['band','Farbband (viel Farbe)']];
 const FARBEN=[['fach','Farbe des Fachs'],['#2f5fd0','Blau'],['#0f8a8a','Türkis'],['#2f9a5b','Grün'],['#c9970e','Gelb'],['#e07a1f','Orange'],['#d9432f','Rot'],['#d1477e','Pink'],['#7b4bc4','Lila'],['#8a5a2b','Braun'],['grau','Grau'],['sw','Schwarz-weiß']];
@@ -4290,7 +4291,7 @@ $('bar').addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.f){S.fmt=+el.value;renderSheet()}
   else if(el.id==='o-sol'){S.sol=el.checked;$('page').classList.toggle('show-sol',S.sol)}
   else if(el.id==='o-rahmen'){DESIGN.rahmen=el.value;saveDesign();renderSheet()}
-  else if(el.dataset.d){DESIGN[el.dataset.d]=el.type==='checkbox'?el.checked:el.value;saveDesign();if(el.dataset.d==='fuss'||el.dataset.d==='stil')renderBar();renderSheet()}
+  else if(el.dataset.d){DESIGN[el.dataset.d]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.d==='stil'&&el.value==='sachlich'&&DESIGN.rahmen==='kein')DESIGN.rahmen='einfach';saveDesign();if(el.dataset.d==='fuss'||el.dataset.d==='stil')renderBar();renderSheet()}
   else if(el.id==='o-kasten'||el.id==='o-loch'||el.id==='o-foe'){DESIGN[el.id.slice(2)]=el.checked;saveDesign();renderSheet()}
   else if(el.id==='b-font'&&el.files[0]){const m=$('pdfmsg');if(m)m.textContent='Schrift wird geladen …';ladeSchrift(el.files[0]).then(()=>{renderBar();renderSheet();const m2=$('pdfmsg');if(m2)m2.textContent='Schulschrift geladen. Sie bleibt in diesem Browser gespeichert.'}).catch(err=>{const m2=$('pdfmsg');if(m2)m2.textContent='Die Schrift konnte nicht geladen werden: '+(err&&err.message||'unbekannter Fehler')})}
   else if(el.id==='b-img'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{S.img=fr.result;renderBar();renderSheet()};fr.readAsDataURL(el.files[0])}});
