@@ -3863,6 +3863,73 @@ T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabt
    html:F.map(([q,r])=>`<div style="margin-top:${sz(s,2.6,1.6,1)}cqw;font-size:${fs*1.02}cqw"><div style="display:flex;gap:1cqw;flex-wrap:wrap">${q.map((v,i)=>i<5?`<span style="min-width:2.4em;text-align:center">${v}</span>`:`<span class="bx" style="min-width:2.4em">${sol(v)}</span>`).join('<span style="color:#9aa3b2">,</span>')}</div><div style="margin-top:.6cqw;font-size:.85em;display:flex;align-items:center;gap:1.4cqw">Regel: <span style="flex:1;border:.2cqw solid #c7cfdd;border-radius:.6cqw;min-height:1.6em;padding:0 .4em;display:flex;align-items:center">${sol(r)}</span></div></div>`).join('')}},
  tafel(st,c){quizTafel(st,{next:()=>knFolge((c&&c.stufe)||2),front:f=>`<div style="font-size:1.5em;font-weight:800">${f[0].slice(0,5).join(', ')}, …</div><div>Welche Zahl kommt als Nächstes?</div>`,choices:f=>{const a=f[0][5];return shuffle([a,...shuffle([a+1,a-1,a+2,f[0][4]+1,a+10].filter(x=>x!==a&&x>=0)).slice(0,2)])},correct:f=>f[0][5],after:f=>`${f[0].slice(0,6).join(', ')} – ${f[1]}`})}});
 
+// ---------- Englisch: Drucken, Förderung, Zuhause ----------
+const enUniq=o=>{const seen=new Set();return enList(o).filter(x=>!seen.has(x[1])&&seen.add(x[1]))};
+const enPickN=(o,n)=>{const L=shuffle(enUniq(o));const out=[];for(let i=0;i<n;i++)out.push(L[i%L.length]);return out};
+const enTafelQ=st=>quizTafel(st,{next:()=>{const t=pick(ENTH);return [...pick(ENW[t][1]),t]},front:x=>`${enImgBig(x[0])}<div>What's this?</div>`,choices:x=>shuffle([x[1],...shuffle(ENW[x[3]][1].filter(y=>y[1]!==x[1])).slice(0,2).map(y=>y[1])]),correct:x=>x[1],after:x=>{setTimeout(()=>enSay(x[1]),50);return `${x[1]} – ${x[2]} ${enBtn(x[1])}`}});
+const ENCUT='border:.28cqw dashed #9aa3b2';
+T({id:'e-druck',fach:'E',stufen:[1,2,3,4],t:'Zum Ausdrucken: Karten und Spiele',info:'Druckvorlagen für den Englischunterricht: Wortkarten (auch als Memory), Bild-Wort-Domino und ein Würfelspiel mit Bildern. Ausschneiden, laminieren und immer wieder verwenden.',
+ opts:[enThOpt,opt('art','Vorlage',[['karten','Wortkarten (Bild und Wort)'],['memory','Memory (Bild- und Wortkarten getrennt)'],['domino','Bild-Wort-Domino'],['spiel','Würfelspiel']],'karten')],
+ def:{},
+ blatt(o,s,k){const fs=3.2;
+  if(o.art==='karten'){const N=Math.min(sz(s,12,6,3),enUniq(o).length),cols=3,L=enPickN(o,N),iw=sz(s,17,12,9);
+   return {title:'Word cards',anw:'Schneide die Karten aus. Zeige das Bild, sage das Wort, dreh die Karte um.',
+    html:`<div class="g" style="grid-template-columns:repeat(${cols},1fr);gap:0">${L.map(x=>`<div style="${ENCUT};margin:-.14cqw;padding:${sz(s,2,1.4,1)}cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw">${enImg(x[0],iw)}<div style="font-size:${fs*1.15}cqw;font-weight:800">${x[1]}</div></div>`).join('')}</div>`}}
+  if(o.art==='memory'){const n=Math.min(sz(s,6,3,3),enUniq(o).length),L=enPickN(o,n),iw=sz(s,13,9,6),cards=[...L.map(x=>['b',x]),...L.map(x=>['w',x])],cols=s<0.4?6:4;
+   return {title:'Memory',anw:'Schneide die Karten aus. Lege sie verdeckt hin. Finde Bild und Wort, die zusammenpassen, und sage das Wort laut.',
+    html:`<div class="g" style="grid-template-columns:repeat(${cols},1fr);gap:0">${cards.map(([t,x])=>`<div style="${ENCUT};margin:-.14cqw;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:1cqw">${t==='b'?enImg(x[0],iw):`<div style="font-size:${fs*sz(s,1.2,1,.85)}cqw;font-weight:800;text-align:center">${x[1]}</div>`}</div>`).join('')}</div>`}}
+  if(o.art==='domino'){const n=Math.min(sz(s,8,4,3),enUniq(o).length),L=enPickN(o,n),iw=sz(s,13,10,8);
+   return {title:'Domino',anw:'Schneide die Dominosteine aus. Lege sie so aneinander, dass Wort und Bild zusammenpassen. Am Ende schließt sich der Kreis.',
+    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:${sz(s,2.4,1.6,1)}cqw 3cqw">${L.map((x,i)=>`<div style="${ENCUT};display:flex;align-items:stretch;border-radius:1.4cqw"><div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:${fs*1.1}cqw;font-weight:800;padding:1cqw;text-align:center">${x[1]}</div><div style="width:.4cqw;background:#1d2433"></div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:1cqw">${enImg(L[(i+1)%n][0],iw)}</div></div>`).join('')}</div>`}}
+  const cols=sz(s,5,6,6),rows=sz(s,4,2,2),M=cols*rows,L=enPickN(o,M),fw=sz(s,16,13,11),sp={4:'Roll again!',9:'Go back 2!',14:'Roll again!',17:'Go back 3!'};
+  const cells=[];for(let r=0;r<rows;r++){const row=[];for(let c=0;c<cols;c++)row.push(r*cols+c);if(r%2)row.reverse();cells.push(...row)}
+  const lab=i=>i===0?'START':i===M-1?'FINISH':'';
+  return {title:'Dice game',anw:'Spielt zu zweit oder zu dritt. Würfle und gehe vor. Sage das Wort auf Englisch. Weißt du es nicht, gehst du ein Feld zurück.',
+   html:`<div class="g" style="grid-template-columns:repeat(${cols},${fw}cqw);gap:1.2cqw;justify-content:center">${cells.map(i=>`<div style="width:${fw}cqw;height:${fw}cqw;border:.3cqw solid ${lab(i)?'#7b4bc4':'#1d2433'};border-radius:1.6cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:${lab(i)?'#efe7fb':sp[i]&&i<M-1?'#fdf3dc':'#fff'}"><span style="position:absolute;top:.4cqw;left:.8cqw;font-size:${fs*.6}cqw;color:#7a8599">${i+1}</span>${lab(i)?`<b style="font-size:${fs*.85}cqw;color:#7b4bc4">${lab(i)}</b>`:sp[i]?`<b style="font-size:${fs*.7}cqw;text-align:center">${sp[i]}</b>`:enImg(L[i][0],fw*.66)}</div>`).join('')}</div>`}},
+ tafel(st){enTafelQ(st)}});
+
+T({id:'e-foerder',fach:'E',stufen:[1,2,3,4],t:'Englisch Schritt für Schritt',info:'Fördermaterial: Wörter nachspuren und abschreiben, fehlende Buchstaben einsetzen, Buchstabensalat und Bild und Wort verbinden. Große Bilder, wenige Wörter.',
+ opts:[enThOpt,opt('art','Übung',[['spur','Nachspuren und abschreiben'],['luecke','Fehlende Buchstaben'],['salat','Buchstabensalat'],['verbind','Bild und Wort verbinden']],'spur')],
+ def:{3:{art:'luecke'},4:{art:'salat'}},
+ blatt(o,s,k){const fs=3.4,iw=sz(s,14,11,8),line=`<span style="display:block;flex:1;border-bottom:.25cqw solid #1d2433;height:${sz(s,7,6,5)}cqw"></span>`;
+  if(o.art==='spur'){const L=enPickN(o,sz(s,6,3,2));
+   return {title:'Trace and write',anw:'Fahre das Wort mit dem Stift nach. Schreibe es dann selbst daneben.',
+    html:L.map(x=>`<div style="display:flex;align-items:center;gap:3cqw;margin-top:${sz(s,2.4,1.6,1)}cqw">${enImg(x[0],iw)}<span style="font-size:${fs*1.9}cqw;font-weight:700;color:transparent;-webkit-text-stroke:.16cqw #9aa3b2;letter-spacing:.06em;min-width:30%">${x[1]}</span>${line}</div>`).join('')}}
+  if(o.art==='luecke'){const L=enPickN(o,sz(s,6,3,2)),abc='abcdefghiklmnoprstuwy';
+   return {title:'Missing letters',anw:'Welcher Buchstabe fehlt? Kreuze an und schreibe ihn in die Lücke.',
+    html:L.map(x=>{const w=x[1],idx=[...w].map((c,i)=>i).filter(i=>/[a-z]/.test(w[i])),miss=shuffle(idx).slice(0,k>=3&&w.length>4?2:1).sort((a,b)=>a-b),need=miss.map(i=>w[i]),ch=shuffle([...new Set([...need,...shuffle([...abc].filter(c=>!need.includes(c))).slice(0,3-need.length+1)])]);
+     return `<div style="display:flex;align-items:center;gap:3cqw;margin-top:${sz(s,2.4,1.6,1)}cqw">${enImg(x[0],iw)}<span style="font-size:${fs*1.4}cqw;font-weight:700;letter-spacing:.06em;white-space:nowrap;flex:1">${[...w].map((c,i)=>miss.includes(i)?`<span style="display:inline-block;min-width:.9em;border-bottom:.3cqw solid #1d2433;text-align:center">${sol(c)}</span>`:c===' '?'&nbsp;':c).join('')}</span><span style="display:flex;flex:none;gap:2cqw;font-size:${fs*1.1}cqw">${ch.map(c=>`<span style="display:inline-flex;align-items:center;gap:.6cqw"><span class="bx" style="min-width:1.2em;height:1.2em">${need.includes(c)?sol('✗'):''}</span>${c}</span>`).join('')}</span></div>`}).join('')}}
+  if(o.art==='salat'){const L=enPickN(o,sz(s,6,3,2));
+   return {title:'Letter salad',anw:'Die Buchstaben sind durcheinander. Schau auf das Bild und schreibe das Wort richtig.',
+    html:L.map(x=>{const w=x[1].replace(/ /g,'');let sc=w;for(let t=0;t<20&&sc===w;t++)sc=shuffle([...w]).join('');
+     return `<div style="display:flex;align-items:center;gap:3cqw;margin-top:${sz(s,2.4,1.6,1)}cqw">${enImg(x[0],iw)}<span style="display:flex;gap:.8cqw;flex-wrap:wrap;min-width:36%">${[...sc].map(c=>`<span style="width:${fs*1.5}cqw;height:${fs*1.5}cqw;border:.25cqw solid #7b4bc4;border-radius:.8cqw;display:inline-flex;align-items:center;justify-content:center;font-size:${fs*1.1}cqw;font-weight:700;background:#efe7fb">${c}</span>`).join('')}</span><span style="flex:1;border-bottom:.25cqw solid #1d2433;font-size:${fs*1.2}cqw;text-align:center;min-height:1.3em">${sol(x[1])}</span></div>`}).join('')}}
+  const n=sz(s,5,3,3),L=enPickN(o,n),R2=shuffle(L.map((_,i)=>i)),dot=`<span style="width:2cqw;height:2cqw;border-radius:50%;background:#1d2433;display:inline-block;flex:none"></span>`;
+  return {title:'Match',anw:'Verbinde das Bild mit dem richtigen Wort. Sage das Wort laut.',
+   html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:${sz(s,2.4,1.4,1)}cqw 22cqw;margin-top:1cqw">${L.map((x,i)=>`<div style="display:flex;align-items:center;justify-content:flex-end;gap:2cqw">${enImg(x[0],iw)}${dot}</div><div style="display:flex;align-items:center;gap:2cqw">${dot}<span style="font-size:${fs*1.4}cqw;font-weight:700">${L[R2[i]][1]}</span><span style="font-size:${fs*.8}cqw;white-space:nowrap">${sol('→ '+(L.indexOf(L[R2[i]])+1)+'. Bild')}</span></div>`).join('')}</div>`}},
+ tafel(st){enTafelQ(st)}});
+
+const ENDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+T({id:'e-zuhause',fach:'E',stufen:[1,2,3,4],t:'Englisch zuhause üben',info:'Für die Hausübung und zum Mitgeben: Lernkarte zum Falten und Abdecken, Wochenplan mit kurzen Aufgaben für jeden Tag (mit Unterschrift) und ein Selbstcheck „Das kann ich schon“.',
+ opts:[enThOpt,opt('art','Vorlage',[['lern','Lernkarte zum Falten'],['woche','Wochenplan'],['check','Das kann ich schon']],'lern'),{...opt('sign','Unterschrift',[['ja','mit Unterschrift'],['nein','ohne']],'ja'),whenKey:'art',when:['woche']}],
+ def:{},
+ blatt(o,s,k){const fs=3.2,ck=`<span class="bx" style="min-width:1.2em;height:1.2em"></span>`;
+  if(o.art==='lern'){const L=enPickN(o,Math.min(sz(s,8,4,2),enUniq(o).length)),iw=sz(s,9,8,6);
+   return {title:'Learning card',anw:'Falte das Blatt an der Linie. Schau auf das Bild und sage das englische Wort. Dreh um und kontrolliere. Mach jeden Tag ein Häkchen, wenn du es gewusst hast.',
+    html:`<table class="t" style="font-size:${fs*1.05}cqw;table-layout:fixed"><tr><th style="width:15%"></th><th>English</th><th style="width:.1%;padding:0;border-left:.35cqw dashed #7b4bc4"></th><th>Deutsch</th><th style="width:22%">✓ ✓ ✓</th></tr>${L.map(x=>`<tr style="height:${iw+2}cqw"><td>${enImg(x[0],iw).replace('display:block','display:block;margin:0 auto')}</td><td style="font-weight:800">${x[1]}</td><td style="padding:0;border-left:.35cqw dashed #7b4bc4"></td><td>${x[2]}</td><td><span style="display:inline-flex;gap:1.4cqw">${ck}${ck}${ck}</span></td></tr>`).join('')}</table>`}}
+  if(o.art==='woche'){const L=enPickN(o,8),w=L.slice(0,3).map(x=>x[1]),nD=s>0.9?5:3,
+    tasks=[`Sage diese Wörter zu jemandem zuhause: <b>${L.slice(0,s>0.9?4:3).map(x=>x[1]).join(', ')}</b>.`,
+     `Zeichne zwei Dinge aus dem Thema und schreibe die englischen Wörter dazu.`,
+     `Schreibe diese Wörter dreimal: <b>${w.join(', ')}</b>.`,
+     `Spiel „I spy with my little eye …“ zuhause. Finde mindestens drei Dinge.`,
+     `Decke die englischen Wörter auf deiner Lernkarte ab. Wie viele weißt du schon?`];
+   const T5=nD===5?tasks:[tasks[0],tasks[2],tasks[4]];
+   return {title:'My English week',anw:s<0.4?'Jeden Tag eine kleine Aufgabe. Hake ab!':'Mach jeden Tag eine kleine Aufgabe. Sie dauert nur 5 Minuten. Hake ab, wenn du fertig bist.',
+    html:`<table class="t" style="font-size:${fs*sz(s,1,.9,.7)}cqw;line-height:${s<0.4?1.2:1.4};table-layout:fixed"><tr><th style="width:23%">Day</th><th>Aufgabe</th><th style="width:11%">✓</th></tr>${T5.map((t,i)=>`<tr style="height:${sz(s,14,6,4)}cqw"><td style="font-weight:800;color:#7b4bc4">${ENDAYS[nD===5?i:[0,2,4][i]]}</td><td style="text-align:left;padding:${s<0.4?'.15em .6em':'.4em .8em'}">${t}</td><td>${ck}</td></tr>`).join('')}</table>${o.sign!=='nein'?`<div style="display:flex;justify-content:flex-end;gap:2cqw;margin-top:${sz(s,4,1.6,1)}cqw;font-size:${fs*.9}cqw;align-items:flex-end"><span>Unterschrift:</span><span style="width:40%;border-bottom:.22cqw solid #1d2433"></span></div>`:''}`}}
+  const L=enPickN(o,Math.min(sz(s,8,4,3),enUniq(o).length)),iw=sz(s,8,7,5.4),face=m=>`<svg viewBox="0 0 24 24" style="width:${fs*1.6}cqw;height:${fs*1.6}cqw"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1d2433" stroke-width="1.4"/><circle cx="8.5" cy="9.5" r="1.3"/><circle cx="15.5" cy="9.5" r="1.3"/><path d="${m===0?'M7 14 Q12 19 17 14':m===1?'M7.5 15.5 L16.5 15.5':'M7 17 Q12 12.5 17 17'}" fill="none" stroke="#1d2433" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  return {title:'I can …',anw:'Kannst du das Wort auf Englisch sagen? Male das passende Gesicht an.',
+   html:`<table class="t" style="font-size:${fs}cqw;table-layout:fixed"><tr><th style="width:16%"></th><th>English</th><th style="width:36%">So gut kann ich es</th></tr>${L.map(x=>`<tr style="height:${iw+2}cqw"><td>${enImg(x[0],iw).replace('display:block','display:block;margin:0 auto')}</td><td style="font-weight:800">${x[1]}</td><td><span style="display:inline-flex;gap:2.4cqw">${face(0)}${face(1)}${face(2)}</span></td></tr>`).join('')}</table>${s>0.9?`<div style="margin-top:3cqw;font-size:${fs}cqw;display:flex;gap:2cqw;align-items:flex-end"><span>Mein Lieblingswort:</span><span style="flex:1;border-bottom:.22cqw solid #1d2433"></span></div>`:''}`}},
+ tafel(st){enTafelQ(st)}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
