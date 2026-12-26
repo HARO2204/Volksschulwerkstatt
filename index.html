@@ -3793,7 +3793,35 @@ const knSudoku=(n,giv)=>{const bw=n===4?2:3,bh=2;let g=Array.from({length:n},(_,
   const P=g.map(r=>r.slice());let left=n*n;for(const i of shuffle([...Array(n*n).keys()])){if(left<=giv)break;const r=Math.floor(i/n),c=i%n,v=P[r][c];P[r][c]=0;if(count(P.map(x=>x.slice()))!==1)P[r][c]=v;else left--}
   return {g,P,bw,bh}};
 const knSudokuHTML=(S,cw,fs)=>{const n=S.g.length;return `<table style="border-collapse:collapse;margin:0 auto;font-size:${fs}cqw;border:.6cqw solid #1d2433">${S.g.map((r,i)=>`<tr>${r.map((v,j)=>`<td style="width:${cw}cqw;height:${cw}cqw;text-align:center;padding:0;border:.2cqw solid #8a93a6;${(j+1)%S.bw===0&&j<n-1?'border-right:.6cqw solid #1d2433;':''}${(i+1)%S.bh===0&&i<n-1?'border-bottom:.6cqw solid #1d2433;':''}${S.P[i][j]?'font-weight:800;background:#fdf3dc':''}">${S.P[i][j]?v:sol(v)}</td>`).join('')}</tr>`).join('')}</table>`};
+const KNTX=k=>{const nm=()=>pick(KNN),T=[];
+ // jeder Eintrag: [typ, ()=>[text, antwort, einheit]]
+ if(k<=1){
+  T.push(['voegel',()=>{const a=R(5,9),b=R(1,a-1),c=R(1,4);return [`Auf einem Baum sitzen ${a} Vögel. ${b} fliegen weg. Dann kommen ${c} Vögel dazu. Wie viele Vögel sitzen jetzt auf dem Baum?`,a-b+c,'Vögel']}]);
+  T.push(['beine1',()=>{const h=R(1,3),c=R(1,2);return [`Auf der Wiese stehen ${h} ${h>1?'Hühner':'Huhn'} und ${c} ${c>1?'Kühe':'Kuh'}. Ein Huhn hat 2 Beine, eine Kuh hat 4 Beine. Wie viele Beine sind es zusammen?`,2*h+4*c,'Beine']}]);
+  T.push(['denk1',()=>{const x=R(2,9),a=R(1,20-x>9?9:20-x);return [`Ich denke mir eine Zahl. Ich rechne + ${a} und bekomme ${x+a}. Welche Zahl habe ich mir gedacht?`,x,'']}]);
+  T.push(['treppe1',()=>{const n=R(6,10),m=R(2,n-2);return [`${nm()} steht auf der ${m}. Stufe einer Treppe. Die Treppe hat ${n} Stufen. Wie viele Stufen fehlen noch bis ganz oben?`,n-m,'Stufen']}]);
+  T.push(['reihe',()=>{const v=R(2,6),h=R(2,6);return [`Kinder stehen in einer Reihe. ${nm()} steht an ${v}. Stelle von vorne und an ${h}. Stelle von hinten. Wie viele Kinder stehen in der Reihe?`,v+h-1,'Kinder']}]);
+  T.push(['sock',()=>{const p=R(2,6);return [`In einer Lade liegen ${p} Paar Socken. Wie viele Socken sind es?`,2*p,'Socken']}]);
+ }else{
+  T.push(['beine',()=>{if(k>=3){const h=R(2,9),c=R(2,9);return [`Auf einem Bauernhof gibt es Hühner und Kühe. Es sind ${h+c} Tiere mit zusammen ${2*h+4*c} Beinen. Wie viele Kühe sind es?`,c,'Kühe']}const h=R(2,7),c=R(2,6);return [`Auf dem Hof stehen ${h} Hühner und ${c} Kühe. Wie viele Beine haben sie zusammen?`,2*h+4*c,'Beine']}]);
+  T.push(['raeder',()=>{const f=R(2,8),d=R(1,6);return k>=3?[`Vor der Schule stehen Fahrräder und Dreiräder. Es sind ${f+d} Fahrzeuge mit zusammen ${2*f+3*d} Rädern. Wie viele Dreiräder sind es?`,d,'Dreiräder']:[`Vor der Schule stehen ${f} Fahrräder und ${d} Dreiräder. Wie viele Räder sind das zusammen?`,2*f+3*d,'Räder']}]);
+  T.push(['alter',()=>{const t=R(5,12),d=R(2,6),a=nm(),b=pick(KNN.filter(x=>x!==a));return [`${a} ist ${d} Jahre älter als ${b}. Zusammen sind beide ${2*t+d} Jahre alt. Wie alt ist ${b}?`,t,'Jahre']}]);
+  T.push(['zaun',()=>{const d=pick([2,3,4,5]),n=R(3,k>=3?12:6);return [`Ein Zaun ist ${d*n} m lang. Alle ${d} m steht ein Pfosten, auch ganz am Anfang und ganz am Ende. Wie viele Pfosten sind es?`,n+1,'Pfosten']}]);
+  T.push(['denk',()=>{const x=R(2,k>=3?30:12),a=R(2,9);return k>=3?[`Ich denke mir eine Zahl. Ich rechne + ${a}, dann verdopple ich das Ergebnis. Ich bekomme ${2*(x+a)}. Welche Zahl habe ich mir gedacht?`,x,'']:[`Ich denke mir eine Zahl. Ich verdopple sie und rechne dann + ${a}. Ich bekomme ${2*x+a}. Welche Zahl habe ich mir gedacht?`,x,'']}]);
+  T.push(['tag',()=>{const D=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],i=R(0,6),n=R(8,k>=3?40:20);return [`Heute ist ${D[i]}. Welcher Wochentag ist in ${n} Tagen?`,D[(i+n)%7],'']}]);
+  T.push(['reihe',()=>{const v=R(3,12),h=R(3,12);return [`Kinder stehen in einer Reihe. ${nm()} steht an ${v}. Stelle von vorne und an ${h}. Stelle von hinten. Wie viele Kinder stehen in der Reihe?`,v+h-1,'Kinder']}]);
+  T.push(['muenz',()=>{const C=[1,2,5,10,20,50];for(;;){const s=[pick(C),pick(C),pick(C)].sort((a,b)=>b-a),sum=s[0]+s[1]+s[2];let n=0;for(const a of C)for(const b of C)for(const c of C)if(a>=b&&b>=c&&a+b+c===sum)n++;if(n===1)return [`${nm()} hat genau 3 Münzen in der Tasche, zusammen ${sum} Cent. Welche Münzen sind es?`,s.join(' Cent, ')+' Cent','']}}]);
+  if(k>=3){T.push(['schnecke',()=>{const u=R(3,5),d=R(1,u-1),H=R(u+3,u+12);return [`Eine Schnecke ist in einem Brunnen, ${H} m unter dem Rand. Am Tag kriecht sie ${u} m hinauf, in der Nacht rutscht sie ${d} m hinunter. Am wievielten Tag erreicht sie den Rand?`,Math.ceil((H-u)/(u-d))+1+'. Tag','']}]);
+   T.push(['haende',()=>{const n=R(3,7);return [`${n} Kinder treffen sich. Jedes Kind gibt jedem anderen Kind genau einmal die Hand. Wie oft werden Hände geschüttelt?`,n*(n-1)/2,'mal']}]);
+   T.push(['teil',()=>{const p=R(3,6),q=R(3,8),r=R(1,p-1);return [`${p*q+r} Gummibären werden gerecht an ${p} Kinder verteilt. Wie viele bekommt jedes Kind und wie viele bleiben übrig?`,`je ${q}, Rest ${r}`,'']}])}
+ }
+ return T};
+const knText=(k,N)=>{const T=shuffle(KNTX(k)),L=[];for(let i=0;i<N;i++){const [,f]=T[i%T.length];L.push(f())}return L};
 const knBlatt2=(o,s,k,fs)=>{
+  if(o.art==='text'){const pl=o.platz||'1',N=pl==='0'?sz(s,6,3,2):pl==='1'?sz(s,5,2,1):sz(s,4,2,1),L=knText(k,N),hh=pl==='1'?sz(s,5,5,3.4):sz(s,12,9,8),
+    sp=pl==='0'?'':pl==='k'?`<div style="height:${hh}cqw;margin-top:1cqw;background-image:linear-gradient(#c9d3e3 .12cqw,transparent .12cqw),linear-gradient(90deg,#c9d3e3 .12cqw,transparent .12cqw);background-size:2.5cqw 2.5cqw;border:.12cqw solid #c9d3e3"></div>`:`<div style="height:${hh}cqw"></div>`;
+   return {title:'Sachknobeleien',anw:'Lies genau. Überlege, zeichne oder rechne. Schreibe die Antwort in das Kästchen.',
+    html:L.map(([t,a,u],i)=>`<div style="margin-top:${i?sz(s,2.4,1.6,1):0}cqw;font-size:${fs}cqw;line-height:1.4;display:flex;gap:1.4cqw"><b style="flex:none;width:1.4em">${i+1}.</b><div style="flex:1">${t} <span style="display:inline-block;white-space:nowrap;margin-left:1cqw"><span class="bx" style="min-width:${/[a-z]/.test(String(a))?'6.5em':'3em'};justify-content:center">${sol(a)}</span>${u?' '+u:''}</span>${sp}</div></div>`).join('')}}
   if(o.art==='streich'){const N=sz(s,6,3,2),seen=new Set(),L=[];for(let t=0;L.length<N&&t<60;t++){const z=knStreich(k);if(z&&!seen.has(z.W.join(''))&&!seen.has(z.G.join(''))){seen.add(z.W.join(''));seen.add(z.G.join(''));L.push(z)}}
    const fx=t=>t.replace('-','−');
    return {title:'Streichholzrätsel',anw:'Die Rechnung stimmt nicht. Lege genau ein Streichholz um, damit sie stimmt. Schreibe die richtige Rechnung auf.',
@@ -3806,11 +3834,11 @@ const knBlatt2=(o,s,k,fs)=>{
   return {title:n===4?'Sudoku 4 × 4':'Sudoku 6 × 6',anw:n===4?'In jeder Zeile, jeder Spalte und jedem dicken Kästchen kommen die Zahlen 1, 2, 3 und 4 genau einmal vor.':'In jeder Zeile, jeder Spalte und jedem dicken Feld kommen die Zahlen 1 bis 6 genau einmal vor.',
    html:`<div class="g" style="grid-template-columns:repeat(${N>1?2:1},1fr);gap:${sz(s,5,3,2)}cqw 3cqw">${Array.from({length:N},()=>knSudokuHTML(knSudoku(n,giv),cw,fs*(s<0.4?.85:1.05))).join('')}</div>`}};
 
-T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabtenförderung und Knobelstunde: Zahlenmauern mit Lücken an beliebigen Stellen, Zauberquadrate, Logicals, Symbolrätsel, Zahlenfolgen, Streichholzrätsel, Würfelnetze und Sudokus. Jede Aufgabe ist eindeutig lösbar.',
- opts:[opt('art','Knobelei',[['mauer','Zahlenmauern'],['zauber','Zauberquadrate'],['logical','Logical'],['symbol','Symbolrätsel'],['folge','Zahlenfolgen'],['streich','Streichholzrätsel'],['netz','Würfelnetze'],['sudoku','Sudoku']],'mauer')],
+T({id:'m-knobel',fach:'M',stufen:[1,2,3,4],t:'Knobeln und Tüfteln',info:'Begabtenförderung und Knobelstunde: Zahlenmauern mit Lücken an beliebigen Stellen, Zauberquadrate, Logicals, Symbolrätsel, Zahlenfolgen, Streichholzrätsel, Würfelnetze, Sudokus und Sachknobeleien. Jede Aufgabe ist eindeutig lösbar.',
+ opts:[opt('art','Knobelei',[['mauer','Zahlenmauern'],['zauber','Zauberquadrate'],['logical','Logical'],['symbol','Symbolrätsel'],['folge','Zahlenfolgen'],['streich','Streichholzrätsel'],['netz','Würfelnetze'],['sudoku','Sudoku'],['text','Sachknobeleien']],'mauer'),{...opt('platz','Rechenplatz',[['0','kein Platz (Heft)'],['1','etwas Platz'],['2','viel Platz'],['k','Kästchenfeld']],'1'),whenKey:'art',when:['text']}],
  def:{3:{art:'logical'},4:{art:'zauber'}},
  blatt(o,s,k){const fs=3.2;
-  if(['streich','netz','sudoku'].includes(o.art))return knBlatt2(o,s,k,fs);
+  if(['streich','netz','sudoku','text'].includes(o.art))return knBlatt2(o,s,k,fs);
   if(o.art==='mauer'){const n=k<=1?3:k<=3?4:pick([4,5]),cfg=k<=1?[1,6]:k===2?[2,20]:k===3?[10,120]:[20,300],N=sz(s,4,2,1),bw=n===5?sz(s,8.4,8,10):sz(s,9.6,9,11);
    const one=()=>{const M=knMauer(n,cfg[0],cfg[1],n);return `<div style="display:flex;flex-direction:column-reverse;align-items:center;gap:0">${M.rows.map((r,y)=>`<div style="display:flex">${r.map((v,x)=>`<div style="width:${bw}cqw;height:${bw*.55}cqw;border:.25cqw solid #8a5a2b;margin:-.12cqw;display:flex;align-items:center;justify-content:center;font-size:${fs*(n===5?.92:1)}cqw;background:${M.G.has(y+','+x)?'#f9dca4':'#fff'};font-weight:${M.G.has(y+','+x)?800:400}">${M.G.has(y+','+x)?v:sol(v)}</div>`).join('')}</div>`).join('')}</div>`};
    return {title:'Knifflige Zahlenmauern',anw:'Zwei Steine nebeneinander ergeben zusammen den Stein darüber. Manchmal musst du auch nach unten rechnen. Finde alle Zahlen.',
