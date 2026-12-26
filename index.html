@@ -91,6 +91,27 @@ button,select,input{font:inherit;color:inherit}
 .ln.s{width:14cqw}
 .ws-anw{font-weight:700;display:flex;gap:1.2cqw;align-items:flex-start}
 
+
+/* Sammelmappe */
+.mappe{border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.mp-head{display:flex;align-items:center;gap:10px}.mp-head .sp{flex:1}
+.mp-list{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:6px}
+.mp-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mp-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.mp-t{flex:1;min-width:180px;display:flex;flex-direction:column}.mp-t small{color:var(--muted,#5b6578)}
+.mp-b{display:flex;gap:6px}.mp-b .btn{padding:4px 10px;min-height:34px}
+.mp-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:8px}
+#mprint{display:none}
+@media print{
+  body.mp #page{display:none!important}
+  body.mp #mprint{display:block;position:absolute;left:0;top:0;width:210mm}
+  body.mp #mprint,body.mp #mprint *{visibility:visible}
+  body.mp #mprint .mpw{position:relative;width:210mm;height:297mm;overflow:hidden;break-after:page;page-break-after:always}
+  body.mp #mprint .page{position:absolute;left:0;top:0;width:210mm;height:297mm;max-width:none;box-shadow:none;margin:0}
+  body.mp #mprint .page.quer{width:297mm;height:210mm;max-width:none;transform-origin:top left;transform:rotate(90deg) translateY(-210mm)}
+  body.mp #mprint .page:not(.show-sol) .sol,body.mp #mprint .page:not(.show-sol) .sol *{visibility:hidden!important}
+  html:has(body.mp),body.mp{height:auto!important;overflow:visible!important}
+}
 /* Gestaltung: Stile, Schriften, Fußzeile */
 .ws-head{border-bottom-color:var(--fc)}
 .ln.xs{width:7cqw}
@@ -360,6 +381,7 @@ table.t th{background:#eef2fa;font-size:2.4cqw}
 
     <section id="v-ab">
       <div class="bar" id="bar"></div>
+      <div class="mappe" id="mappe" hidden></div>
       <p class="warn" id="warn" hidden></p>
       <div class="preview"><div class="page" id="page"></div></div>
     </section>
@@ -4240,6 +4262,7 @@ function renderBar(){const t=S.topic,o=curOpts();
   <label class="chk" title="Förderblatt: weniger Aufgaben, größere Schrift und mehr Platz. Nur bei A4 ganz."><input type="checkbox" id="o-foe" ${DESIGN.foe?'checked':''}> Förderblatt</label>
   <span class="sp"></span>
   <button class="btn" id="b-neu">Neue Aufgaben</button>
+  <button class="btn" id="b-madd" title="Dieses Blatt mit genau diesen Aufgaben in die Mappe legen">＋ Zur Mappe</button><button class="btn" id="b-mopen" title="Gesammelte Blätter ansehen, ordnen und als eine PDF speichern">Mappe (${MAPPE.length})</button>
   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Bild einfügen<input type="file" accept="image/*" id="b-img" hidden></label>${S.img?'<button class="btn" id="b-noimg">Bild entfernen</button>':''}
   ${['d-schreibschrift','d-eigen'].includes(t.id)?(SF.flip||!FONT_EMBEDDED?(SGLY?'<button class="btn" id="b-fontx" title="Gespeicherte Schulschrift aus diesem Browser entfernen">Schulschrift entfernen</button>':`<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Schulschrift laden<input type="file" accept=".ttf,.otf,.woff" id="b-font" hidden></label>`):''):''}
   ${t.barExtra?t.barExtra(o):''}${OVR[ovKey()]?'<button class="btn" id="b-ovr">Überschrift zurücksetzen</button>':''}
@@ -4343,6 +4366,73 @@ async function savePDF(btn){const msg=$('pdfmsg'),say=t=>{if(msg)msg.textContent
     else say('Speichern ist in dieser Ansicht nicht möglich. Öffne die Werkstatt auf GitHub Pages und nutze dort „Als PDF speichern“ oder „Drucken“.')}
   catch(e){say('Das PDF konnte nicht erstellt werden. Grund: '+(e&&e.message||e)+'. Alternative: „Drucken“ und dann „Als PDF sichern“.')}
   finally{btn.disabled=false;btn.textContent=old}}
+/* ---------- Sammelmappe ---------- */
+let MAPPE=[];try{MAPPE=JSON.parse(localStorage.getItem('vsw-mappe')||'[]')}catch(e){MAPPE=[]}
+const MOPT={sol:'kein',open:false};try{Object.assign(MOPT,JSON.parse(localStorage.getItem('vsw-mopt')||'{}'))}catch(e){}
+const saveMappe=()=>{try{localStorage.setItem('vsw-mappe',JSON.stringify(MAPPE));localStorage.setItem('vsw-mopt',JSON.stringify(MOPT))}catch(e){}};
+const mFmt=e=>{const t=TOPICS.find(x=>x.id===e.id);return t&&t.quer?'A4 quer':e.fmt===2?'½ A4':e.fmt===3?'⅓ A4':'A4'};
+const mSay=t=>{const m=$('mmsg');if(m)m.textContent=t};
+function mappeAdd(){const o=JSON.parse(JSON.stringify(curOpts()));MAPPE.push({id:S.topic.id,k:S.stufe,o,fmt:S.fmt,seed:S.seed,t:(OVR[ovKey()]&&OVR[ovKey()].title)||S.topic.t});saveMappe();renderBar();if(MOPT.open)renderMappe();
+  const b=$('b-mopen');if(b){b.classList.add('pri');setTimeout(()=>{const b2=$('b-mopen');if(b2)b2.classList.remove('pri')},900)}}
+function renderMappe(){const el=$('mappe');if(!el)return;el.hidden=!MOPT.open;if(!MOPT.open)return;
+  el.innerHTML=`<div class="mp-head"><b>Meine Mappe</b><span class="hint">${MAPPE.length?MAPPE.length+(MAPPE.length===1?' Blatt':' Blätter'):'noch leer'}</span><span class="sp"></span><button class="btn" id="m-close" type="button">Schließen</button></div>
+  ${MAPPE.length?`<ol class="mp-list">${MAPPE.map((e,i)=>{const t=TOPICS.find(x=>x.id===e.id);return `<li><span class="mp-dot" style="background:${t?FACH[t.fach][1]:'#999'}"></span><span class="mp-t"><b>${esc(e.t)}</b><small>${t?FACH[t.fach][0]:''} · ${e.k}. Klasse · ${mFmt(e)}</small></span><span class="mp-b"><button class="btn" data-m="show" data-i="${i}" type="button" title="Anzeigen und bearbeiten">Öffnen</button><button class="btn" data-m="up" data-i="${i}" type="button" ${i?'':'disabled'} title="nach oben">↑</button><button class="btn" data-m="down" data-i="${i}" type="button" ${i<MAPPE.length-1?'':'disabled'} title="nach unten">↓</button><button class="btn" data-m="del" data-i="${i}" type="button" title="entfernen">✕</button></span></li>`}).join('')}</ol>`:`<p class="hint">Stelle ein Blatt ein und klicke auf „＋ Zur Mappe“. So sammelst du mehrere Blätter, zum Beispiel für eine Woche oder eine Förderstunde, und speicherst sie als eine einzige PDF.</p>`}
+  <div class="mp-foot"><label class="fld">Lösungsblätter<select id="m-sol"><option value="kein" ${MOPT.sol==='kein'?'selected':''}>keine</option><option value="nach" ${MOPT.sol==='nach'?'selected':''}>nach jedem Blatt</option><option value="ende" ${MOPT.sol==='ende'?'selected':''}>alle am Ende</option><option value="nur" ${MOPT.sol==='nur'?'selected':''}>nur Lösungen</option></select></label>
+  <button class="btn pri" id="m-pdf" type="button" ${MAPPE.length?'':'disabled'}>Mappe als PDF speichern</button><button class="btn" id="m-print" type="button" ${MAPPE.length?'':'disabled'}>Mappe drucken</button><button class="btn" id="m-clear" type="button" ${MAPPE.length?'':'disabled'}>Mappe leeren</button>
+  <p class="hint" id="mmsg" style="flex-basis:100%;margin:0">Die Blätter kommen genau so in die Mappe, wie du sie eingestellt hast, mit denselben Aufgaben. Die Gestaltung (Stil, Rahmen …) gilt für die ganze Mappe.</p></div>`}
+function mSeq(){const L=[];MAPPE.forEach((e,i)=>{if(MOPT.sol!=='nur')L.push([i,false]);if(MOPT.sol==='nach'||MOPT.sol==='nur')L.push([i,true])});if(MOPT.sol==='ende')MAPPE.forEach((e,i)=>L.push([i,true]));return L}
+const mFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+async function mRender(e,sol){const t=TOPICS.find(x=>x.id===e.id&&x.stufen.includes(e.k));if(!t)return false;S.topic=t;S.stufe=e.k;S.fmt=e.fmt;S.seed=e.seed;S.sol=sol;S.opts[t.id+'@'+e.k]=JSON.parse(JSON.stringify(e.o));renderSheet();
+  const pg=$('page');await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));await mFrame();fitSheet(pg);await mFrame();return true}
+async function mWalk(fn){const keep={topic:S.topic,stufe:S.stufe,fmt:S.fmt,seed:S.seed,sol:S.sol,view:S.view,opts:{...S.opts}};
+  if(S.view==='tf'){S.view='ab';renderHead()}
+  try{let n=0;for(const [i,sol] of mSeq()){n++;mSay(`Blatt ${n} von ${mSeq().length} wird vorbereitet …`);if(await mRender(MAPPE[i],sol))await fn($('page'))}}
+  finally{Object.assign(S,{topic:keep.topic,stufe:keep.stufe,fmt:keep.fmt,seed:keep.seed,sol:keep.sol,view:keep.view});S.opts=keep.opts;render();renderMappe()}}
+async function mCanvas(el){if(typeof html2canvas==='function'){try{return await html2canvas(el,{scale:Math.min(3,1754/el.offsetWidth),backgroundColor:'#ffffff',useCORS:true,logging:false,ignoreElements:x=>x.classList&&x.classList.contains('fed')})}catch(e){}}
+  return await pageToCanvasFO(el,1754)}
+function pdfFromJpegs(P){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body();push(`\nendobj\n`)};
+  push('%PDF-1.4\n%AAAA\n');const N=P.length,kids=P.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>push(`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`));
+  P.forEach((p,i)=>{const b=3+i*3,PW=p.w>p.h?841.89:595.28,PH=p.w>p.h?595.28:841.89;
+    obj(b,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${b+1} 0 R >> >> /Contents ${b+2} 0 R >>`));
+    obj(b+1,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream')});
+    const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(b+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
+  const M=3+N*3,x=len;push(`xref\n0 ${M}\n0000000000 65535 f \n${Array.from({length:M-1},(_,k)=>String(offs[k+1]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${M} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+async function mappePDF(btn){btn.disabled=true;const P=[];
+  try{await mWalk(async pg=>{const cv=await mCanvas(pg);const url=cv.toDataURL('image/jpeg',.88),bin=atob(url.split(',')[1]),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);P.push({jpg,w:cv.width,h:cv.height})});
+    if(!P.length)throw new Error('keine Blätter');
+    const blob=pdfFromJpegs(P),name=`Mappe ${new Date().toLocaleDateString('de-AT')} (${P.length} Seiten).pdf`.replace(/[\\/:*?"<>|]/g,'-');
+    let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}
+    if(dl){try{await dl.save({filename:name,data:blob});mSay(`Gespeichert: ${name}`)}catch(e){mSay(e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern ist hier gerade nicht möglich. Öffne die Werkstatt auf GitHub Pages und speichere die Mappe dort.')}}
+    else if(window.self===window.top){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);mSay(`Gespeichert: ${name} (im Download-Ordner)`)}
+    else mSay('Speichern ist in dieser Ansicht nicht möglich. Öffne die Werkstatt auf GitHub Pages und speichere die Mappe dort.')}
+  catch(e){mSay('Die Mappe konnte nicht als PDF gespeichert werden. Grund: '+(e&&e.message||e))}
+  finally{const b=$('m-pdf');if(b)b.disabled=!MAPPE.length}}
+async function mappePrint(){if(window.self!==window.top){mSay('Drucken ist in der Claude-Vorschau gesperrt. Speichere die Mappe als PDF und drucke die PDF – oder öffne die Werkstatt auf GitHub Pages.');return}
+  let box=$('mprint');if(box)box.remove();box=document.createElement('div');box.id='mprint';
+  await mWalk(async pg=>{const c=pg.cloneNode(true);c.removeAttribute('id');c.classList.add('mpg');c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));const w=document.createElement('div');w.className='mpw';w.appendChild(c);box.appendChild(w)});
+  document.body.appendChild(box);document.body.classList.add('mp');mSay('Das Druckfenster öffnet sich …');
+  const pgs=document.getElementById('pgsize'),oldPg=pgs?pgs.textContent:'';if(pgs)pgs.textContent='@page{size:A4 portrait;margin:0}';
+  const done=()=>{if(pgs)pgs.textContent=oldPg;document.body.classList.remove('mp');const b=$('mprint');if(b)b.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print()}catch(e){done()}},150)}
+$('mappe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='m-close'){MOPT.open=false;saveMappe();renderMappe();renderBar();return}
+  if(b.id==='m-clear'){MAPPE=[];saveMappe();renderMappe();renderBar();return}
+  if(b.id==='m-pdf'){mappePDF(b);return}
+  if(b.id==='m-print'){mappePrint();return}
+  const i=+b.dataset.i,m=b.dataset.m;if(!m)return;
+  if(m==='del')MAPPE.splice(i,1);
+  else if(m==='up'&&i>0)[MAPPE[i-1],MAPPE[i]]=[MAPPE[i],MAPPE[i-1]];
+  else if(m==='down'&&i<MAPPE.length-1)[MAPPE[i+1],MAPPE[i]]=[MAPPE[i],MAPPE[i+1]];
+  else if(m==='show'){const en=MAPPE[i],t=TOPICS.find(x=>x.id===en.id&&x.stufen.includes(en.k));if(t){S.stufe=en.k;S.topic=t;S.fmt=en.fmt;S.seed=en.seed;S.view='ab';S.opts[t.id+'@'+en.k]=JSON.parse(JSON.stringify(en.o));render();$('ttl').scrollIntoView({behavior:'smooth'})}return}
+  saveMappe();renderMappe();renderBar()});
+$('mappe').addEventListener('change',e=>{if(e.target.id==='m-sol'){MOPT.sol=e.target.value;saveMappe()}});
+$('bar').addEventListener('click',e=>{if(e.target.id==='b-madd')mappeAdd();else if(e.target.id==='b-mopen'){MOPT.open=!MOPT.open;saveMappe();renderMappe();if(MOPT.open)$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+renderMappe();
+
 function fromHash(){const m=location.hash.match(/^#k([1-4])-([a-z0-9-]+?)(-tafel)?$/);if(m){S.stufe=+m[1];S.view=m[3]?'tf':'ab';selectTopic(m[2])}else selectTopic('m-zr20')}
 window.addEventListener('hashchange',fromHash);fromHash();
 
