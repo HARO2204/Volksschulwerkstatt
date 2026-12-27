@@ -4044,6 +4044,103 @@ T({id:'e-zuhause',fach:'E',stufen:[1,2,3,4],t:'Englisch zuhause üben',info:'Fü
    html:`<table class="t" style="font-size:${fs}cqw;table-layout:fixed"><tr><th style="width:16%"></th><th>English</th><th style="width:36%">So gut kann ich es</th></tr>${L.map(x=>`<tr style="height:${iw+2}cqw"><td>${enImg(x[0],iw).replace('display:block','display:block;margin:0 auto')}</td><td style="font-weight:800">${x[1]}</td><td><span style="display:inline-flex;gap:2.4cqw">${face(0)}${face(1)}${face(2)}</span></td></tr>`).join('')}</table>${s>0.9?`<div style="margin-top:3cqw;font-size:${fs}cqw;display:flex;gap:2cqw;align-items:flex-end"><span>Mein Lieblingswort:</span><span style="flex:1;border-bottom:.22cqw solid #1d2433"></span></div>`:''}`}},
  tafel(st){enTafelQ(st)}});
 
+// ---------- Klassenspiele an der Tafel ----------
+const SPSU=[[1,'Wie viele Tage hat eine Woche?','7',['5','6','8']],[1,'Welche Jahreszeit kommt nach dem Winter?','Frühling',['Sommer','Herbst','Regenzeit']],[1,'Welches Tier hält Winterschlaf?','Igel',['Fuchs','Reh','Amsel']],[1,'Bei welcher Ampelfarbe darfst du gehen?','Grün',['Rot','Gelb','Blau']],[1,'Wie viele Monate hat ein Jahr?','12',['10','11','7']],[1,'Womit putzt man die Zähne?','Zahnbürste',['Kamm','Löffel','Pinsel']],[1,'Welches Obst ist gelb und krumm?','Banane',['Apfel','Kirsche','Birne']],[1,'Was ist kein Tier vom Bauernhof?','Löwe',['Kuh','Schwein','Huhn']],
+ [2,'Was brauchen Pflanzen zum Wachsen?','Licht und Wasser',['Sand und Steine','nur Dunkelheit','Milch']],[2,'Wie heißt die Hauptstadt von Österreich?','Wien',['Linz','Graz','Salzburg']],[2,'Welcher Monat hat oft nur 28 Tage?','Februar',['Jänner','März','Juni']],[2,'Woraus wird Butter gemacht?','aus Milch',['aus Mehl','aus Eiern','aus Äpfeln']],[2,'Was gehört in die Biotonne?','Bananenschale',['Joghurtbecher','Batterie','Glasflasche']],[2,'Wie viele Beine hat eine Spinne?','8',['6','4','10']],[2,'Wie viele Beine hat ein Insekt?','6',['8','4','10']],[2,'Welches Tier legt Eier?','Huhn',['Kuh','Pferd','Katze']],
+ [3,'In welchem Bundesland liegt Linz?','Oberösterreich',['Niederösterreich','Steiermark','Tirol']],[3,'Wie heißt der größte Fluss Österreichs?','Donau',['Inn','Mur','Enns']],[3,'Bei wie viel Grad gefriert Wasser?','0 °C',['10 °C','100 °C','50 °C']],[3,'Bei wie viel Grad kocht Wasser?','100 °C',['50 °C','0 °C','200 °C']],[3,'Welches Organ pumpt das Blut durch den Körper?','Herz',['Lunge','Magen','Leber']],[3,'Wie viele Bundesländer hat Österreich?','9',['7','8','10']],[3,'Wie heißt der höchste Berg Österreichs?','Großglockner',['Dachstein','Schneeberg','Ötscher']],
+ [4,'Mit welchem Gerät misst man die Temperatur?','Thermometer',['Kompass','Waage','Lineal']],[4,'Wohin zeigt die Kompassnadel?','nach Norden',['nach Süden','nach Osten','nach Westen']],[4,'Wie heißt die Landeshauptstadt der Steiermark?','Graz',['Linz','Klagenfurt','Innsbruck']],[4,'Wie heißt die Landeshauptstadt von Tirol?','Innsbruck',['Salzburg','Bregenz','Graz']],[4,'Welchen Teil der Luft braucht unser Körper zum Atmen?','Sauerstoff',['Kohlendioxid','Wasserdampf','Staub']],[4,'Wann leuchtet die Lampe in einem Stromkreis?','wenn der Kreis geschlossen ist',['wenn der Kreis offen ist','wenn nur ein Kabel da ist','nie']],[4,'Auf welchem Planeten leben wir?','Erde',['Mars','Venus','Jupiter']]];
+const SPD={nomen:['Hund','Tisch','Sonne','Haus','Blume','Schule','Apfel','Baum','Ball','Katze'],verb:['laufen','singen','malen','lesen','springen','essen','spielen','schreiben'],adj:['groß','klein','schnell','rot','lustig','warm','leise','bunt'],
+ art:[['Sonne','die'],['Haus','das'],['Hund','der'],['Blume','die'],['Auto','das'],['Tisch','der'],['Katze','die'],['Buch','das'],['Ball','der'],['Schule','die'],['Fenster','das'],['Apfel','der']],
+ mz:[['Hund','Hunde',['Hunds','Hünde','Hunden']],['Maus','Mäuse',['Mauser','Mause','Mäusen']],['Buch','Bücher',['Buchs','Buche','Büchen']],['Baum','Bäume',['Baumen','Baums','Bäumer']],['Kind','Kinder',['Kinde','Kinds','Kindern']],['Blume','Blumen',['Blumes','Blümer','Blume']],['Apfel','Äpfel',['Apfels','Apfeln','Äpfle']],['Haus','Häuser',['Hause','Hausen','Häuse']]],
+ reim:[['Haus','Maus',['Hose','Hand','Hut']],['Hand','Sand',['Hund','Haus','Hemd']],['Kanne','Tanne',['Kerze','Kiste','Kamm']],['Ball','Stall',['Bett','Bein','Blatt']],['Rose','Hose',['Rabe','Rad','Ring']],['Nase','Hase',['Nest','Nuss','Nadel']],['Fisch','Tisch',['Fuß','Fell','Fahne']],['Mond','wohnt',['Mund','Mann','Maus']]]};
+const spAbc='ABCDEFGHIJKLMNOPRSTUVWZ';
+function spQ(ber,k){const b=ber==='mix'?pick(['mathe','deutsch','su','englisch']):ber;
+  if(b==='mathe'){let a,c,op,res;const r=rng();
+   if(k<=1){op=r<.5?'+':'−';a=R(2,15);c=op==='+'?R(1,20-a):R(1,a);res=op==='+'?a+c:a-c}
+   else if(k===2){if(r<.4){op='·';a=R(2,10);c=R(2,10);res=a*c}else{op=r<.7?'+':'−';a=R(11,89);c=op==='+'?R(5,99-a):R(5,a);res=op==='+'?a+c:a-c}}
+   else if(k===3){if(r<.3){op=':';c=R(2,9);res=R(2,10);a=c*res}else if(r<.6){op='·';a=R(2,9)*10;c=R(2,9);res=a*c}else{op=r<.8?'+':'−';a=R(1,8)*100+R(1,9)*10;c=R(1,9)*10;res=op==='+'?a+c:a-c}}
+   else{if(r<.3){op=':';c=R(2,9);res=R(2,9)*10;a=c*res}else if(r<.6){op='·';a=R(11,25);c=R(3,9);res=a*c}else{op=r<.8?'+':'−';a=R(1,9)*1000+R(1,9)*100;c=R(1,9)*100;res=op==='+'?a+c:a-c}}
+   const d=new Set([res]);for(const x of shuffle([res+1,res-1,res+2,res-2,res+10,res-10]))if(x>=0&&d.size<4)d.add(x);
+   return {f:'Rechnen',q:`${a} ${op} ${c} = ?`,a:String(res),c:[...d].map(String)}}
+  if(b==='deutsch'){const t=pick(k<=1?['nomen','verb','art','reim','abc']:k===2?['nomen','verb','adj','art','mz','reim']:['nomen','verb','adj','mz','art']);
+   if(t==='abc'){const i=R(0,spAbc.length-2);return {f:'ABC',q:`Welcher Buchstabe kommt nach ${spAbc[i]}?`,a:spAbc[i+1],c:[spAbc[i+1],...shuffle(spAbc.split('').filter(x=>x!==spAbc[i+1]&&x!==spAbc[i])).slice(0,3)]}}
+   if(t==='art'){const [w,a]=pick(SPD.art);return {f:'Artikel',q:`der, die oder das? &nbsp; … ${w}`,a,c:['der','die','das'],keep:true}}
+   if(t==='mz'){const [w,a,d]=pick(SPD.mz);return {f:'Mehrzahl',q:`Wie heißt die Mehrzahl von „${w}“?`,a,c:[a,...d]}}
+   if(t==='reim'){const [w,a,d]=pick(SPD.reim);return {f:'Reime',q:`Was reimt sich auf „${w}“?`,a,c:[a,...d]}}
+   const nm={nomen:'ein Nomen (Namenwort)',verb:'ein Verb (Zeitwort)',adj:'ein Adjektiv (Eigenschaftswort)'}[t],a=pick(SPD[t]),oth=shuffle(Object.keys(SPD).filter(x=>['nomen','verb','adj'].includes(x)&&x!==t).flatMap(x=>SPD[x])).slice(0,3);
+   return {f:'Wortarten',q:`Welches Wort ist ${nm}?`,a:t==='nomen'?a:a,c:[a,...oth].map(x=>x)}}
+  if(b==='su'){const L=SPSU.filter(x=>x[0]<=k),w=L.filter(x=>x[0]>=k-1),it=pick(w.length>=4?w:L);return {f:'Sachunterricht',q:it[1],a:it[2],c:[it[2],...it[3]]}}
+  const th=pick(ENTH),x=pick(ENW[th][1]);return {f:'Englisch',q:`${enImgBig(x[0])}<div>What's this?</div>`,a:x[1],c:[x[1],...shuffle(ENW[th][1].filter(y=>y[1]!==x[1])).slice(0,3).map(y=>y[1])],say:x[1]}}
+function spBlitzTask(rech,k){const r=rng(),mal=rech==='mal'||(rech==='mix'&&r<.4);
+  if(mal){if(k<=1){const a=R(1,10);return [`${a} + ${a}`,2*a]}if(k>=3&&rng()<.5){const c=R(2,9),q=R(2,10);return [`${c*q} : ${c}`,q]}const a=R(2,10),c=R(2,10);return [`${a} · ${c}`,a*c]}
+  if(k<=1){const a=R(2,15),c=R(1,20-a);return rng()<.5?[`${a} + ${c}`,a+c]:[`${a+c} − ${c}`,a]}
+  if(k===2){const a=R(10,80),c=R(2,19);return rng()<.5?[`${a} + ${c}`,a+c]:[`${a+c} − ${c}`,a]}
+  const a=R(1,9)*100+R(0,9)*10,c=R(1,9)*10;return rng()<.5?[`${a} + ${c}`,a+c]:[`${a+c} − ${c}`,a]}
+const SPWER=[[1,'Igel',['Ich habe Stacheln.','Ich halte Winterschlaf.','Ich fresse gern Käfer und Schnecken.','Bei Gefahr rolle ich mich zusammen.']],
+ [1,'Eichhörnchen',['Ich klettere sehr gut.','Ich habe einen buschigen Schwanz.','Ich sammle Nüsse für den Winter.','Mein Nest heißt Kobel.']],
+ [1,'Biene',['Ich habe sechs Beine.','Ich fliege von Blüte zu Blüte.','Ich lebe mit vielen anderen in einem Stock.','Ich mache Honig.']],
+ [1,'Kuh',['Ich lebe auf dem Bauernhof.','Ich fresse Gras und Heu.','Ich gebe Milch.','Ich sage „Muh“.']],
+ [1,'Frosch',['Ich lebe am Teich.','Ich war einmal eine Kaulquappe.','Ich kann weit springen.','Ich quake.']],
+ [1,'Schmetterling',['Ich habe bunte Flügel.','Ich trinke Nektar.','Ich war einmal eine Raupe.','Ich fliege von Blume zu Blume.']],
+ [1,'Schneemann',['Kinder bauen mich im Winter.','Ich habe oft eine Karottennase.','Ich bin aus Schnee.','Im Frühling schmelze ich.']],
+ [1,'Zahnbürste',['Ich wohne im Badezimmer.','Ich habe viele Borsten.','Du brauchst mich morgens und abends.','Mit mir putzt du deine Zähne.']],
+ [1,'Uhr',['Ich habe ein Zifferblatt.','Ich habe zwei Zeiger.','Manche von mir klingeln am Morgen.','Ich zeige dir die Zeit.']],
+ [1,'Bleistift',['Ich bin in deiner Federschachtel.','Beim Spitzen werde ich kürzer.','Was ich schreibe, kann man radieren.','Ich schreibe grau.']],
+ [1,'Feuerwehrauto',['Ich fahre mit Blaulicht.','Ich bin meistens rot.','Ich habe eine lange Leiter.','Mit mir löscht man Brände.']],
+ [2,'Mond',['Ich bin am Nachthimmel zu sehen.','Ich sehe nicht immer gleich aus.','Manchmal bin ich ganz rund.','Menschen sind schon auf mir gelandet.']],
+ [2,'Regenbogen',['Ich bin ein Bogen am Himmel.','Man kann mich nicht anfassen.','Ich komme, wenn Sonne und Regen zusammentreffen.','Ich habe viele Farben.']],
+ [2,'Kartoffel',['Ich wachse unter der Erde.','Ich bin eine Knolle.','Man kann mich kochen oder braten.','Aus mir macht man Pommes.']],
+ [2,'Sonne',['Ich bin ein Stern.','Ich gehe im Osten auf.','Am Abend gehe ich im Westen unter.','Ich gebe Licht und Wärme.']],
+ [3,'Kompass',['Ich habe eine Nadel.','Wanderer nehmen mich gern mit.','Ich zeige die Himmelsrichtungen.','Meine Nadel zeigt nach Norden.']],
+ [3,'Herz',['Ich bin in deinem Körper.','Wenn du läufst, arbeite ich schneller.','Ich schlage ohne Pause.','Ich pumpe das Blut.']],
+ [3,'Donau',['Ich bin sehr lang und fließe durch viele Länder.','Ich fließe durch Linz und Wien.','Ich münde ins Schwarze Meer.','Ich bin der größte Fluss Österreichs.']],
+ [3,'Wien',['Ich bin eine Stadt.','Hier steht der Stephansdom.','Ich bin die größte Stadt Österreichs.','Ich bin die Hauptstadt.']],
+ [3,'Thermometer',['Ich zeige eine Zahl.','Man hängt mich oft vor das Fenster.','Ich zeige Grad Celsius.','Ich messe, wie warm oder kalt es ist.']]];
+T({id:'v-spiele',fach:'V',stufen:[1,2,3,4],t:'Klassenspiele an der Tafel',info:'Spiele für die ganze Klasse an der Tafel: Klassen-Quiz mit zwei Teams und Punktestand, Blitz-Kopfrechnen mit Zeitbalken und „Wer bin ich?“-Rätsel mit Hinweisen. Öffne dafür die Tafel-Ansicht. Als Blatt gibt es Quizkarten, ein Antwortblatt und Rätselkarten.',
+ opts:[opt('spiel','Spiel',[['quiz','Klassen-Quiz (zwei Teams)'],['blitz','Blitz-Kopfrechnen'],['wer','Wer bin ich?']],'quiz'),
+  {...opt('ber','Fragen aus',[['mix','allen Fächern gemischt'],['mathe','Mathematik'],['deutsch','Deutsch'],['su','Sachunterricht'],['englisch','Englisch']],'mix'),whenKey:'spiel',when:['quiz']},
+  {...opt('rech','Rechenart',[['pm','Plus und Minus'],['mal','Mal und Geteilt'],['mix','gemischt']],'mix'),whenKey:'spiel',when:['blitz']},
+  {...opt('zeit','Zeit je Aufgabe',[['3','3 Sekunden'],['5','5 Sekunden'],['8','8 Sekunden'],['12','12 Sekunden']],'8'),whenKey:'spiel',when:['blitz']},
+  {...opt('anz','Anzahl',[['10','10 Aufgaben'],['15','15 Aufgaben'],['20','20 Aufgaben']],'10'),whenKey:'spiel',when:['blitz']}],
+ def:{1:{rech:'pm'}},
+ blatt(o,s,k){const fs=2.9;
+  if(o.spiel==='blitz'){const n=+o.anz||10,cols=n>10?(s<0.4?10:5):5;
+   return {title:'Blitz-Kopfrechnen',anw:'Schau an die Tafel. Rechne im Kopf und schreibe nur das Ergebnis ins Kästchen.',
+    html:`<div class="g" style="grid-template-columns:repeat(${cols},1fr);gap:${sz(s,3,1.6,1)}cqw 2.4cqw">${Array.from({length:n},(_,i)=>`<div style="display:flex;align-items:center;gap:1cqw;font-size:${fs}cqw"><b style="min-width:1.6em;text-align:right">${i+1}.</b><span class="bx" style="flex:1;height:${sz(s,7,5.4,4.2)}cqw"></span></div>`).join('')}</div>${s>0.9?`<div style="margin-top:4cqw;font-size:${fs}cqw;display:flex;gap:2cqw;align-items:center">Richtig: <span class="ln xs"></span> von ${n}</div>`:''}`}}
+  if(o.spiel==='wer'){const L=shuffle(SPWER.filter(x=>x[0]<=k)).slice(0,sz(s,4,2,1));
+   return {title:'Wer bin ich?',anw:'Lies die Hinweise der Reihe nach. Wer bin ich? Schreibe es auf.',
+    html:`<div class="g" style="grid-template-columns:repeat(${L.length>1?2:1},1fr);gap:${sz(s,3,2,1.2)}cqw 3cqw">${L.map(x=>`<div style="border:.3cqw solid var(--fc);border-radius:1.8cqw;padding:1.6cqw 2cqw;font-size:${fs}cqw;line-height:1.45">${x[2].map((c,i)=>`<div><b>${i+1}.</b> ${c}</div>`).join('')}<div style="margin-top:1.2cqw;display:flex;gap:1.2cqw;align-items:flex-end"><b>Ich bin</b><span style="flex:1;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(x[1])}</span></div></div>`).join('')}</div>`}}
+  const L=[];for(let t=0;L.length<sz(s,8,4,2)&&t<60;t++){const q=spQ(o.ber||'mix',k);if(q.f==='Englisch'||L.some(x=>x.q===q.q))continue;L.push(q)}
+  return {title:'Quizkarten',anw:'Für das Klassen-Quiz ohne Tafel: Karten ausschneiden. Ein Kind liest vor, die Teams antworten.',
+   html:`<div class="g" style="grid-template-columns:1fr 1fr;gap:0">${L.map((q,i)=>`<div style="border:.28cqw dashed #9aa3b2;margin:-.14cqw;padding:2cqw 2.2cqw;font-size:${fs}cqw;display:flex;flex-direction:column;gap:1cqw"><span style="font-size:.75em;font-weight:700;color:var(--fc)">${q.f} · Frage ${i+1}</span><b>${q.q}</b><span style="font-size:.9em">${shuffle(q.c).join(' &nbsp;·&nbsp; ')}</span><span style="font-size:.9em">Lösung: ${sol(q.a)}</span></div>`).join('')}</div>`}},
+ tafel(st,c){const k=(c&&c.stufe)||S.stufe,o=curOpts();
+  if(o.spiel==='blitz'){const n=+o.anz||10,sec=+o.zeit||8;let i=0,run=false,list=[],tm=null;
+   st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="go">Start</button><button class="btn" data-a="pause">Pause</button><button class="btn" data-a="neu">Neu mischen</button><button class="btn" data-a="sol">Alle Ergebnisse</button><span class="score">Aufgabe <b class="sp-i">–</b> von ${n} · ${sec} Sekunden</span></div><div class="canvas col" style="gap:3vh"><div class="qcard sp-t" style="font-size:2.4em;font-weight:800;min-height:1.4em">Bereit?</div><div style="width:min(80%,900px);height:22px;border:3px solid #1d2433;border-radius:12px;overflow:hidden;background:#fff"><div class="sp-bar" style="height:100%;width:100%;background:#2f9a5b"></div></div><div class="qfb sp-r"></div></div>`;
+   const T=st.querySelector('.sp-t'),B=st.querySelector('.sp-bar'),Rr=st.querySelector('.sp-r'),I=st.querySelector('.sp-i');
+   const mk=()=>{list=Array.from({length:n},()=>spBlitzTask(o.rech||'mix',k));i=0;run=false;T.textContent='Bereit?';I.textContent='–';Rr.innerHTML='';B.style.transition='none';B.style.width='100%'};
+   const show=()=>{if(i>=n){run=false;T.textContent='Fertig!';Rr.innerHTML='Vergleicht jetzt mit „Alle Ergebnisse“.';return}const [q]=list[i];T.textContent=q;I.textContent=i+1;B.style.transition='none';B.style.width='100%';B.style.background='#2f9a5b';void B.offsetWidth;B.style.transition=`width ${sec}s linear, background ${sec}s linear`;B.style.width='0%';B.style.background='#e0352b';
+     tm=setTimeout(()=>{i++;if(run)show()},sec*1000+400);TIMERS.push(tm)};
+   act(st,{go(){if(run)return;if(i>=n)mk();run=true;show()},pause(){run=false;clearTimeout(tm);B.style.transition='none'},neu(){clearTimeout(tm);mk()},sol(){run=false;clearTimeout(tm);T.textContent='Ergebnisse';Rr.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${n>10?4:2},auto);gap:.3em 2.4em;justify-content:center;font-size:.9em;text-align:left">${list.map(([q,r],j)=>`<span><b>${j+1}.</b> ${q} = <b>${r}</b></span>`).join('')}</div>`}});mk();return}
+  if(o.spiel==='wer'){let it,step,pool=[];
+   st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="hint">Nächster Hinweis</button><button class="btn" data-a="sol">Auflösen</button><button class="btn" data-a="neu">Neues Rätsel</button></div><div class="canvas col" style="gap:2vh"><div class="qcard" style="font-size:1.8em;font-weight:800">Wer bin ich?</div><div class="sp-h" style="display:flex;flex-direction:column;gap:.6em;font-size:1.35em;text-align:left;min-width:min(90%,800px)"></div><div class="qfb sp-a" style="font-size:2em;font-weight:800;color:#2f9a5b"></div></div>`;
+   const H=st.querySelector('.sp-h'),A=st.querySelector('.sp-a');
+   const neu=()=>{if(!pool.length)pool=shuffle(SPWER.filter(x=>x[0]<=k));it=pool.pop();step=0;H.innerHTML='';A.textContent='';hint()};
+   const hint=()=>{if(step>=it[2].length)return;H.insertAdjacentHTML('beforeend',`<div style="background:#fff;border:3px solid #1d2433;border-radius:14px;padding:.4em .8em"><b>${step+1}.</b> ${it[2][step]}</div>`);step++;if(step>=it[2].length)A.textContent=''};
+   act(st,{hint,neu,sol(){while(step<it[2].length)hint();A.textContent=`Ich bin: ${it[1]}`;try{deSay(it[1])}catch(e){}}});neu();return}
+  // Klassen-Quiz
+  const sc=[0,0];let turn=0,nr=0,q=null,done=false;
+  st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="neu">Nächste Frage</button><button class="btn" data-a="sol">Lösung zeigen</button><button class="btn" data-a="reset">Punkte auf 0</button><span class="score">Frage <b class="sp-nr">1</b></span></div>
+   <div style="display:flex;gap:2vw;justify-content:center;align-items:stretch;margin:.4em 0"><div class="sp-team" data-t="0" style="flex:1;max-width:420px;border:5px solid #e0352b;border-radius:18px;padding:.4em .8em;text-align:center;background:#fff"><div contenteditable="true" spellcheck="false" style="font-weight:800;color:#e0352b;outline:none">Team Rot</div><div class="sp-p" style="font-size:2.6em;font-weight:800;line-height:1">0</div><div style="display:flex;gap:.4em;justify-content:center"><button class="btn" data-p="0,-1">−1</button><button class="btn" data-p="0,1">+1</button></div></div>
+   <div class="sp-team" data-t="1" style="flex:1;max-width:420px;border:5px solid #2f6fd6;border-radius:18px;padding:.4em .8em;text-align:center;background:#fff"><div contenteditable="true" spellcheck="false" style="font-weight:800;color:#2f6fd6;outline:none">Team Blau</div><div class="sp-p" style="font-size:2.6em;font-weight:800;line-height:1">0</div><div style="display:flex;gap:.4em;justify-content:center"><button class="btn" data-p="1,-1">−1</button><button class="btn" data-p="1,1">+1</button></div></div></div>
+   <div class="canvas col"><div class="sp-who" style="font-weight:800"></div><div class="qcard"></div><div class="qch"></div><div class="qfb"></div></div>`;
+  const card=st.querySelector('.qcard'),ch=st.querySelector('.qch'),fb=st.querySelector('.qfb'),who=st.querySelector('.sp-who'),teams=[...st.querySelectorAll('.sp-team')];
+  const paint=()=>{teams.forEach((t,j)=>{t.querySelector('.sp-p').textContent=sc[j];t.style.boxShadow=j===turn?`0 0 0 6px ${j?'#cfe0fb':'#f9d2cf'}`:'none';t.style.transform=j===turn?'scale(1.04)':'none'});const nm=teams[turn].querySelector('[contenteditable]').textContent;who.innerHTML=`<span style="color:${turn?'#2f6fd6':'#e0352b'}">${esc(nm)}</span> ist dran`;st.querySelector('.sp-nr').textContent=nr};
+  const neu=()=>{if(q)turn=1-turn;nr++;q=spQ(o.ber||'mix',k);done=false;card.innerHTML=`<div style="font-size:.6em;color:#5b6578;font-weight:700">${q.f}</div><div style="font-size:1.3em;font-weight:800">${q.q}</div>`;ch.innerHTML=(q.keep?q.c:shuffle(q.c)).map(x=>`<button class="btn qbtn" data-c="${esc(x)}">${x}</button>`).join('');fb.innerHTML='';paint()};
+  const reveal=ok=>{done=true;ch.querySelectorAll('.qbtn').forEach(b=>{if(b.dataset.c===q.a)b.classList.add('ok')});fb.innerHTML=ok?`<b style="color:#2f9a5b">Richtig! Ein Punkt für ${esc(teams[turn].querySelector('[contenteditable]').textContent)}.</b>`:`Richtig ist: <b>${q.a}</b>`;if(q.say)try{enSay(q.say)}catch(e){}};
+  on(st,'click','.qbtn',b=>{if(done)return;if(b.dataset.c===q.a){b.classList.add('ok');sc[turn]++;paint();reveal(true)}else{b.classList.add('no');reveal(false)}});
+  on(st,'click','[data-p]',b=>{const [t,d]=b.dataset.p.split(',').map(Number);sc[t]=Math.max(0,sc[t]+d);paint()});
+  act(st,{neu,sol(){if(!done)reveal(false)},reset(){sc[0]=sc[1]=0;paint()}});neu()}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
