@@ -23,3 +23,8 @@ Die Online-Version verwendet eine nachgezeichnete Ersatz-Schreibschrift. Wer ein
 ## Design der Arbeitsblätter
 
 Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, breites Band, Ecken – in der Farbe des Fachs), ein Aufgabenkasten um Arbeitsauftrag und Aufgaben sowie Lochmarken für den Locher (nur A4 ganz, mit freiem Heftrand) einschalten. Die Auswahl bleibt im Browser gespeichert.
+
+
+**Eigene Aufgaben:** eigene Rechnungen, Lückentexte, Zuordnungen, Richtig/Falsch, Quizfragen und Wer-bin-ich-Rätsel als Blatt und Tafelspiel.
+
+**Jahresplanung:** Vorschlag je Klasse (September bis Juni) für Mathematik, Deutsch, Sachunterricht und Englisch; die Themen eines Monats kommen mit einem Klick in die Mappe.

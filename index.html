@@ -4113,21 +4113,25 @@ T({id:'v-spiele',fach:'V',stufen:[1,2,3,4],t:'Klassenspiele an der Tafel',info:'
   const L=[];for(let t=0;L.length<sz(s,8,4,2)&&t<60;t++){const q=spQ(o.ber||'mix',k);if(q.f==='Englisch'||L.some(x=>x.q===q.q))continue;L.push(q)}
   return {title:'Quizkarten',anw:'Für das Klassen-Quiz ohne Tafel: Karten ausschneiden. Ein Kind liest vor, die Teams antworten.',
    html:`<div class="g" style="grid-template-columns:1fr 1fr;gap:0">${L.map((q,i)=>`<div style="border:.28cqw dashed #9aa3b2;margin:-.14cqw;padding:2cqw 2.2cqw;font-size:${fs}cqw;display:flex;flex-direction:column;gap:1cqw"><span style="font-size:.75em;font-weight:700;color:var(--fc)">${q.f} · Frage ${i+1}</span><b>${q.q}</b><span style="font-size:.9em">${shuffle(q.c).join(' &nbsp;·&nbsp; ')}</span><span style="font-size:.9em">Lösung: ${sol(q.a)}</span></div>`).join('')}</div>`}},
- tafel(st,c){const k=(c&&c.stufe)||S.stufe,o=curOpts();
-  if(o.spiel==='blitz'){const n=+o.anz||10,sec=+o.zeit||8;let i=0,run=false,list=[],tm=null;
+ tafel(st,c){const k=(c&&c.stufe)||S.stufe,o=optsOf(TOPICS.find(t=>t.id==='v-spiele'),(c&&c.stufe)||S.stufe);
+  if(o.spiel==='blitz')return spBlitzTafel(st,()=>spBlitzTask(o.rech||'mix',k),+o.anz||10,+o.zeit||8);
+  if(o.spiel==='wer')return spWerTafel(st,()=>SPWER.filter(x=>x[0]<=k));
+  spQuizTafel(st,()=>spQ(o.ber||'mix',k))}});
+
+function spBlitzTafel(st,gen,n,sec){let i=0,run=false,list=[],tm=null;
    st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="go">Start</button><button class="btn" data-a="pause">Pause</button><button class="btn" data-a="neu">Neu mischen</button><button class="btn" data-a="sol">Alle Ergebnisse</button><span class="score">Aufgabe <b class="sp-i">–</b> von ${n} · ${sec} Sekunden</span></div><div class="canvas col" style="gap:3vh"><div class="qcard sp-t" style="font-size:2.4em;font-weight:800;min-height:1.4em">Bereit?</div><div style="width:min(80%,900px);height:22px;border:3px solid #1d2433;border-radius:12px;overflow:hidden;background:#fff"><div class="sp-bar" style="height:100%;width:100%;background:#2f9a5b"></div></div><div class="qfb sp-r"></div></div>`;
    const T=st.querySelector('.sp-t'),B=st.querySelector('.sp-bar'),Rr=st.querySelector('.sp-r'),I=st.querySelector('.sp-i');
-   const mk=()=>{list=Array.from({length:n},()=>spBlitzTask(o.rech||'mix',k));i=0;run=false;T.textContent='Bereit?';I.textContent='–';Rr.innerHTML='';B.style.transition='none';B.style.width='100%'};
+   const mk=()=>{list=Array.from({length:n},(_,j)=>gen(j));i=0;run=false;T.textContent='Bereit?';I.textContent='–';Rr.innerHTML='';B.style.transition='none';B.style.width='100%'};
    const show=()=>{if(i>=n){run=false;T.textContent='Fertig!';Rr.innerHTML='Vergleicht jetzt mit „Alle Ergebnisse“.';return}const [q]=list[i];T.textContent=q;I.textContent=i+1;B.style.transition='none';B.style.width='100%';B.style.background='#2f9a5b';void B.offsetWidth;B.style.transition=`width ${sec}s linear, background ${sec}s linear`;B.style.width='0%';B.style.background='#e0352b';
      tm=setTimeout(()=>{i++;if(run)show()},sec*1000+400);TIMERS.push(tm)};
-   act(st,{go(){if(run)return;if(i>=n)mk();run=true;show()},pause(){run=false;clearTimeout(tm);B.style.transition='none'},neu(){clearTimeout(tm);mk()},sol(){run=false;clearTimeout(tm);T.textContent='Ergebnisse';Rr.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${n>10?4:2},auto);gap:.3em 2.4em;justify-content:center;font-size:.9em;text-align:left">${list.map(([q,r],j)=>`<span><b>${j+1}.</b> ${q} = <b>${r}</b></span>`).join('')}</div>`}});mk();return}
-  if(o.spiel==='wer'){let it,step,pool=[];
+   act(st,{go(){if(run)return;if(i>=n)mk();run=true;show()},pause(){run=false;clearTimeout(tm);B.style.transition='none'},neu(){clearTimeout(tm);mk()},sol(){run=false;clearTimeout(tm);T.textContent='Ergebnisse';Rr.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${n>10?4:2},auto);gap:.3em 2.4em;justify-content:center;font-size:.9em;text-align:left">${list.map(([q,r],j)=>`<span><b>${j+1}.</b> ${q} = <b>${r}</b></span>`).join('')}</div>`}});mk()}
+function spWerTafel(st,src){let it,step,pool=[];
    st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="hint">Nächster Hinweis</button><button class="btn" data-a="sol">Auflösen</button><button class="btn" data-a="neu">Neues Rätsel</button></div><div class="canvas col" style="gap:2vh"><div class="qcard" style="font-size:1.8em;font-weight:800">Wer bin ich?</div><div class="sp-h" style="display:flex;flex-direction:column;gap:.6em;font-size:1.35em;text-align:left;min-width:min(90%,800px)"></div><div class="qfb sp-a" style="font-size:2em;font-weight:800;color:#2f9a5b"></div></div>`;
    const H=st.querySelector('.sp-h'),A=st.querySelector('.sp-a');
-   const neu=()=>{if(!pool.length)pool=shuffle(SPWER.filter(x=>x[0]<=k));it=pool.pop();step=0;H.innerHTML='';A.textContent='';hint()};
+   const neu=()=>{if(!pool.length)pool=shuffle(src());it=pool.pop();step=0;H.innerHTML='';A.textContent='';hint()};
    const hint=()=>{if(step>=it[2].length)return;H.insertAdjacentHTML('beforeend',`<div style="background:#fff;border:3px solid #1d2433;border-radius:14px;padding:.4em .8em"><b>${step+1}.</b> ${it[2][step]}</div>`);step++;if(step>=it[2].length)A.textContent=''};
-   act(st,{hint,neu,sol(){while(step<it[2].length)hint();A.textContent=`Ich bin: ${it[1]}`;try{deSay(it[1])}catch(e){}}});neu();return}
-  // Klassen-Quiz
+   act(st,{hint,neu,sol(){while(step<it[2].length)hint();A.textContent=`Ich bin: ${it[1]}`;try{deSay(it[1])}catch(e){}}});neu()}
+function spQuizTafel(st,gen){
   const sc=[0,0];let turn=0,nr=0,q=null,done=false;
   st.innerHTML=`<div class="ctl"><button class="btn pri" data-a="neu">Nächste Frage</button><button class="btn" data-a="sol">Lösung zeigen</button><button class="btn" data-a="reset">Punkte auf 0</button><span class="score">Frage <b class="sp-nr">1</b></span></div>
    <div style="display:flex;gap:2vw;justify-content:center;align-items:stretch;margin:.4em 0"><div class="sp-team" data-t="0" style="flex:1;max-width:420px;border:5px solid #e0352b;border-radius:18px;padding:.4em .8em;text-align:center;background:#fff"><div contenteditable="true" spellcheck="false" style="font-weight:800;color:#e0352b;outline:none">Team Rot</div><div class="sp-p" style="font-size:2.6em;font-weight:800;line-height:1">0</div><div style="display:flex;gap:.4em;justify-content:center"><button class="btn" data-p="0,-1">−1</button><button class="btn" data-p="0,1">+1</button></div></div>
@@ -4135,11 +4139,139 @@ T({id:'v-spiele',fach:'V',stufen:[1,2,3,4],t:'Klassenspiele an der Tafel',info:'
    <div class="canvas col"><div class="sp-who" style="font-weight:800"></div><div class="qcard"></div><div class="qch"></div><div class="qfb"></div></div>`;
   const card=st.querySelector('.qcard'),ch=st.querySelector('.qch'),fb=st.querySelector('.qfb'),who=st.querySelector('.sp-who'),teams=[...st.querySelectorAll('.sp-team')];
   const paint=()=>{teams.forEach((t,j)=>{t.querySelector('.sp-p').textContent=sc[j];t.style.boxShadow=j===turn?`0 0 0 6px ${j?'#cfe0fb':'#f9d2cf'}`:'none';t.style.transform=j===turn?'scale(1.04)':'none'});const nm=teams[turn].querySelector('[contenteditable]').textContent;who.innerHTML=`<span style="color:${turn?'#2f6fd6':'#e0352b'}">${esc(nm)}</span> ist dran`;st.querySelector('.sp-nr').textContent=nr};
-  const neu=()=>{if(q)turn=1-turn;nr++;q=spQ(o.ber||'mix',k);done=false;card.innerHTML=`<div style="font-size:.6em;color:#5b6578;font-weight:700">${q.f}</div><div style="font-size:1.3em;font-weight:800">${q.q}</div>`;ch.innerHTML=(q.keep?q.c:shuffle(q.c)).map(x=>`<button class="btn qbtn" data-c="${esc(x)}">${x}</button>`).join('');fb.innerHTML='';paint()};
+  const neu=()=>{if(q)turn=1-turn;nr++;q=gen();done=false;card.innerHTML=`<div style="font-size:.6em;color:#5b6578;font-weight:700">${q.f}</div><div style="font-size:1.3em;font-weight:800">${q.q}</div>`;ch.innerHTML=(q.keep?q.c:shuffle(q.c)).map(x=>`<button class="btn qbtn" data-c="${esc(x)}">${x}</button>`).join('');fb.innerHTML='';paint()};
   const reveal=ok=>{done=true;ch.querySelectorAll('.qbtn').forEach(b=>{if(b.dataset.c===q.a)b.classList.add('ok')});fb.innerHTML=ok?`<b style="color:#2f9a5b">Richtig! Ein Punkt für ${esc(teams[turn].querySelector('[contenteditable]').textContent)}.</b>`:`Richtig ist: <b>${q.a}</b>`;if(q.say)try{enSay(q.say)}catch(e){}};
   on(st,'click','.qbtn',b=>{if(done)return;if(b.dataset.c===q.a){b.classList.add('ok');sc[turn]++;paint();reveal(true)}else{b.classList.add('no');reveal(false)}});
   on(st,'click','[data-p]',b=>{const [t,d]=b.dataset.p.split(',').map(Number);sc[t]=Math.max(0,sc[t]+d);paint()});
-  act(st,{neu,sol(){if(!done)reveal(false)},reset(){sc[0]=sc[1]=0;paint()}});neu()}});
+  act(st,{neu,sol(){if(!done)reveal(false)},reset(){sc[0]=sc[1]=0;paint()}});neu()}
+// ---------- Eigene Aufgaben ----------
+const egLines=t=>String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+const egOp=c=>({'+':'+','-':'−','−':'−','*':'·','·':'·','x':'·','X':'·','×':'·',':':':','/':':','÷':':'}[c]);
+function egCalc(a,op,b){return op==='+'?a+b:op==='−'?a-b:op==='·'?a*b:(b?a/b:NaN)}
+// "12 + 5", "12+5=", "12 + ? = 17", "? · 4 = 28"
+function egParse(line){const t=line.replace(/\s+/g,'').replace(/,/g,'.');const m=t.match(/^(\d+(?:\.\d+)?|\?)([+\-−*·xX×:/÷])(\d+(?:\.\d+)?|\?)(?:=(\d+(?:\.\d+)?|\?)?)?$/);if(!m)return null;
+  const op=egOp(m[2]);let [a,b,c]=[m[1],m[3],m[4]];const q=[a,b,c].filter(x=>x==='?').length;if(q>1)return null;
+  const fmt=v=>String(Math.round(v*1000)/1000).replace('.',',');
+  if(q===0||c==null||c==='?'){if(a==='?'||b==='?')return null;const r=egCalc(+a,op,+b);if(!isFinite(r))return null;return {l:`${fmt(+a)} ${op} ${fmt(+b)} =`,gap:'r',ans:fmt(r),parts:[fmt(+a),op,fmt(+b),fmt(r)]}}
+  const C=+c;let ans;if(a==='?'){ans=op==='+'?C-(+b):op==='−'?C+(+b):op==='·'?C/(+b):C*(+b)}else{ans=op==='+'?C-(+a):op==='−'?(+a)-C:op==='·'?C/(+a):(+a)/C}
+  if(!isFinite(ans))return null;return {gap:a==='?'?'a':'b',ans:fmt(ans),parts:[a==='?'?null:fmt(+a),op,b==='?'?null:fmt(+b),fmt(C)]}}
+const egSplit=l=>l.split('|').map(x=>x.trim());
+const EGDEF={r:'12 + 7\n35 − 18\n6 · 7\n48 : 6\n25 + ? = 40\n? · 4 = 36',
+ l:'Der *Igel* hält im Winter Winterschlaf.\nIm *Herbst* fallen die Blätter von den Bäumen.\nDas *Eichhörnchen* sammelt Nüsse.\nDie Sonne geht im *Osten* auf.',
+ z:'dog = Hund\ncat = Katze\nhouse = Haus\napple = Apfel\nbook = Buch',
+ f:'r: Ein Jahr hat zwölf Monate.\nf: Eine Spinne hat sechs Beine.\nr: Der Igel hat Stacheln.\nf: Im Sommer schneit es oft.\nr: Wien ist die Hauptstadt von Österreich.',
+ q:'Wie viele Beine hat ein Käfer? | 6 | 4 | 8\nWelche Farbe hat ein Laubfrosch? | grün | rot | blau\nWas brauchen Pflanzen zum Wachsen? | Licht und Wasser | nur Sand | Milch',
+ w:'Igel | Ich habe Stacheln. | Ich halte Winterschlaf. | Ich rolle mich zusammen.\nSchneemann | Ich bin aus Schnee. | Ich habe eine Karottennase. | Im Frühling schmelze ich.'};
+let egH='';const egMore=(n,max)=>{if(n>max)egH=`Auf diese Größe passen ${max} von ${n} Aufgaben. Wähle A4 ganz für alle.`;return ''};
+T({id:'v-eigen',fach:'V',stufen:[1,2,3,4],t:'Eigene Aufgaben',info:'Tippe deine eigenen Aufgaben ein: Rechnungen, Lückentexte, Zuordnungen, Richtig oder falsch, Quizfragen und Wer-bin-ich-Rätsel. Daraus entstehen Blätter mit Lösung und Spiele für die Tafel. Eigene Lernwörter gibt es bei „Lernwörter üben“, eigene Sätze bei „Eigene Sätze“.',
+ opts:[opt('art','Art',[['r','Rechnungen'],['l','Lückentext'],['z','Zuordnen (Paare verbinden)'],['f','Richtig oder falsch'],['q','Quizfragen'],['w','Wer bin ich?']],'r'),
+  {...opt('rt','Rechnungen (eine pro Zeile, z. B. 12 + 7 oder 25 + ? = 40; Zeichen + − · : oder * /)',[],EGDEF.r),type:'text',rows:6,whenKey:'art',when:['r']},
+  {...opt('rsp','Spalten',[['2','2'],['3','3'],['1','1']],'2'),whenKey:'art',when:['r']},
+  {...opt('lt','Lückentext (ein Satz pro Zeile, Lückenwort in *Sternchen*)',[],EGDEF.l),type:'text',rows:6,whenKey:'art',when:['l']},
+  {...opt('lbox','Wörterkasten',[['j','anzeigen'],['n','weglassen (schwerer)']],'j'),whenKey:'art',when:['l']},
+  {...opt('zt','Paare (eins pro Zeile, mit = getrennt, z. B. dog = Hund)',[],EGDEF.z),type:'text',rows:6,whenKey:'art',when:['z']},
+  {...opt('ft','Sätze (eine Zeile pro Satz, beginnt mit r: für richtig oder f: für falsch)',[],EGDEF.f),type:'text',rows:6,whenKey:'art',when:['f']},
+  {...opt('qt','Quizfragen (Frage | richtige Antwort | falsche Antwort | …)',[],EGDEF.q),type:'text',rows:6,whenKey:'art',when:['q']},
+  {...opt('wt','Rätsel (Lösung | Hinweis 1 | Hinweis 2 | …)',[],EGDEF.w),type:'text',rows:5,whenKey:'art',when:['w']},
+  {...opt('mix','Reihenfolge',[['j','mischen'],['n','wie eingegeben']],'n'),whenKey:'art',when:['r','l','f','q']}],
+ def:{},
+ blatt(o,s,k){egH='';const r=this._b(o,s,k);if(egH)r.hinweis=(r.hinweis?r.hinweis+' ':'')+egH;return r},
+ _b(o,s,k){const fs=3.1,ord=L=>o.mix==='j'?shuffle(L):L,box=v=>`<span class="bx" style="min-width:2.6em;justify-content:center">${sol(v)}</span>`,leer=t=>({title:'Eigene Aufgaben',anw:'',html:`<p class="hint">${t}</p>`});
+  if(o.art==='l'){const all=egLines(o.lt).filter(x=>/\*[^*]+\*/.test(x)),max=sz(s,10,5,3),L=ord(all).slice(0,max);if(!L.length)return leer('Schreib Sätze und setze das Lückenwort in *Sternchen*, z. B. Der *Igel* schläft.');
+   const W=shuffle(L.flatMap(x=>[...x.matchAll(/\*([^*]+)\*/g)].map(m=>m[1])));
+   return {title:'Lückentext',anw:o.lbox==='n'?'Setze die fehlenden Wörter ein.':'Setze die Wörter aus dem Kasten richtig ein.',
+    html:`${o.lbox==='n'?'':`<div style="border:.28cqw dashed var(--fc);border-radius:1.6cqw;padding:1cqw 2cqw;font-size:${fs}cqw;display:flex;flex-wrap:wrap;gap:.6em 2.2em;justify-content:center;margin-bottom:${sz(s,2.4,1.4,1)}cqw">${W.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}${L.map((x,i)=>`<div style="font-size:${fs}cqw;line-height:2.1;display:flex;gap:1.2cqw"><b style="flex:none;width:1.4em">${i+1}.</b><span>${esc(x).replace(/\*([^*]+)\*/g,(_,w)=>`<span style="display:inline-block;min-width:${Math.max(4,w.length*.75)}em;border-bottom:.22cqw solid #1d2433;text-align:center;line-height:1.3">${sol(w)}</span>`)}</span></div>`).join('')}${egMore(all.length,max)}`}}
+  if(o.art==='z'){const all=egLines(o.zt).map(x=>x.split('=').map(y=>y.trim())).filter(x=>x.length>=2&&x[0]&&x[1]),max=sz(s,8,4,3),L=shuffle(all).slice(0,max);if(L.length<2)return leer('Schreib mindestens zwei Paare, z. B. dog = Hund.');
+   const R2=shuffle(L.map((_,i)=>i)),dot=`<span style="width:1.8cqw;height:1.8cqw;border-radius:50%;background:#1d2433;display:inline-block;flex:none"></span>`;
+   return {title:'Was gehört zusammen?',anw:'Verbinde, was zusammengehört.',
+    html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:${sz(s,2.6,1.6,1)}cqw 18cqw;font-size:${fs*1.05}cqw">${L.map((x,i)=>`<div style="display:flex;align-items:center;justify-content:flex-end;gap:1.6cqw;text-align:right"><span>${esc(x[0])}</span>${dot}</div><div style="display:flex;align-items:center;gap:1.6cqw">${dot}<span>${esc(L[R2[i]][1])}</span><span style="font-size:.7em;white-space:nowrap">${sol('← '+(R2[i]+1)+'.')}</span></div>`).join('')}</div>${egMore(all.length,max)}`}}
+  if(o.art==='f'){const all=egLines(o.ft).map(x=>{const m=x.match(/^([rfRF])\s*[:.)-]\s*(.+)$/);return m?[m[1].toLowerCase()==='r',m[2]]:null}).filter(Boolean),max=sz(s,10,5,3),L=ord(all).slice(0,max);if(!L.length)return leer('Beginne jede Zeile mit r: (richtig) oder f: (falsch).');
+   const ck=on=>`<span class="bx" style="min-width:1.3em;height:1.3em;justify-content:center">${on?sol('✗'):''}</span>`;
+   return {title:'Richtig oder falsch?',anw:'Lies genau. Kreuze an: richtig oder falsch?',
+    html:`<table class="t" style="font-size:${fs}cqw;table-layout:fixed"><tr><th style="width:6%"></th><th style="text-align:left">Satz</th><th style="width:12%">richtig</th><th style="width:12%">falsch</th></tr>${L.map((x,i)=>`<tr style="height:${sz(s,8,7,6)}cqw"><td><b>${i+1}.</b></td><td style="text-align:left;padding:.2em .6em">${esc(x[1])}</td><td>${ck(x[0])}</td><td>${ck(!x[0])}</td></tr>`).join('')}</table>${egMore(all.length,max)}`}}
+  if(o.art==='q'){const all=egLines(o.qt).map(egSplit).filter(x=>x.length>=3&&x[0]&&x[1]),max=sz(s,8,4,2),L=ord(all).slice(0,max);if(!L.length)return leer('Schreib Frage | richtige Antwort | falsche Antwort.');
+   const ck=on=>`<span class="bx" style="min-width:1.1em;height:1.1em;justify-content:center">${on?sol('✗'):''}</span>`;
+   return {title:'Quiz',anw:'Kreuze die richtige Antwort an.',
+    html:`<div class="g" style="grid-template-columns:${L.length>3&&s>0.9?'1fr 1fr':'1fr'};gap:${sz(s,3,1.6,1)}cqw 3cqw">${L.map((x,i)=>`<div style="font-size:${fs}cqw;line-height:1.5"><b>${i+1}. ${esc(x[0])}</b><div style="display:flex;flex-wrap:wrap;margin-left:1.6em;row-gap:.2em">${shuffle(x.slice(1).filter(Boolean).map((a,j)=>[a,j===0])).map(([a,ok])=>`<span style="display:inline-flex;gap:1cqw;align-items:center;margin-right:2.4em">${ck(ok)} ${esc(a)}</span>`).join('')}</div></div>`).join('')}</div>${egMore(all.length,max)}`}}
+  if(o.art==='w'){const all=egLines(o.wt).map(egSplit).filter(x=>x.length>=2&&x[0]),max=sz(s,4,2,1),L=all.slice(0,max);if(!L.length)return leer('Schreib Lösung | Hinweis 1 | Hinweis 2.');
+   return {title:'Wer bin ich?',anw:'Lies die Hinweise der Reihe nach. Wer bin ich? Schreibe es auf.',
+    html:`<div class="g" style="grid-template-columns:repeat(${L.length>1?2:1},1fr);gap:${sz(s,3,2,1.2)}cqw 3cqw">${L.map(x=>`<div style="border:.3cqw solid var(--fc);border-radius:1.8cqw;padding:1.6cqw 2cqw;font-size:${fs}cqw;line-height:1.45">${x.slice(1).filter(Boolean).map((c,i)=>`<div><b>${i+1}.</b> ${esc(c)}</div>`).join('')}<div style="margin-top:1.2cqw;display:flex;gap:1.2cqw;align-items:flex-end"><b>Ich bin</b><span style="flex:1;border-bottom:.22cqw solid #1d2433;text-align:center">${sol(esc(x[0]))}</span></div></div>`).join('')}</div>${egMore(all.length,max)}`}}
+  const lines=egLines(o.rt),P=lines.map(egParse),bad=lines.filter((_,i)=>!P[i]),all=ord(P.filter(Boolean)),cols=+o.rsp||2,max=sz(s,cols*10,cols*5,cols*3),L=all.slice(0,max);
+  if(!L.length)return leer('Schreib Rechnungen, eine pro Zeile, z. B. 12 + 7 oder 25 + ? = 40.');
+  return {title:'Rechnen',anw:'Rechne. Schreibe das Ergebnis ins Kästchen.',
+   html:`<div class="g" style="grid-template-columns:repeat(${cols},1fr);gap:${sz(s,3,2,1.2)}cqw 4cqw;font-size:${fs*1.08}cqw">${L.map(p=>`<div style="display:flex;align-items:center;gap:.5em;white-space:nowrap">${p.gap==='r'?`${p.parts[0]} ${p.parts[1]} ${p.parts[2]} = ${box(p.ans)}`:p.gap==='a'?`${box(p.ans)} ${p.parts[1]} ${p.parts[2]} = ${p.parts[3]}`:`${p.parts[0]} ${p.parts[1]} ${box(p.ans)} = ${p.parts[3]}`}</div>`).join('')}</div>${egMore(all.length,max)}`,
+   hinweis:bad.length?`Diese Zeilen konnte ich nicht lesen: ${bad.slice(0,3).map(esc).join(' · ')}${bad.length>3?' …':''}`:''}},
+ tafel(st,c){const o=optsOf(TOPICS.find(t=>t.id==='v-eigen'),(c&&c.stufe)||S.stufe),empty=()=>{st.innerHTML='<div class="canvas col"><p class="hint" style="font-size:1.2em">Für dieses Spiel fehlen noch Aufgaben. Tippe sie links bei den Einstellungen ein.</p></div>'};
+  if(o.art==='w'){const L=egLines(o.wt).map(egSplit).filter(x=>x.length>=2);if(!L.length)return empty();return spWerTafel(st,()=>L.map(x=>[1,x[0],x.slice(1).filter(Boolean)]))}
+  if(o.art==='q'){const L=egLines(o.qt).map(egSplit).filter(x=>x.length>=3);if(!L.length)return empty();let pool=[];return spQuizTafel(st,()=>{if(!pool.length)pool=shuffle(L);const x=pool.pop();return {f:'Quiz',q:esc(x[0]),a:x[1],c:x.slice(1).filter(Boolean)}})}
+  if(o.art==='r'){const L=egLines(o.rt).map(egParse).filter(Boolean);if(!L.length)return empty();return spBlitzTafel(st,j=>{const p=L[j%L.length];return [p.gap==='r'?`${p.parts[0]} ${p.parts[1]} ${p.parts[2]}`:p.gap==='a'?`? ${p.parts[1]} ${p.parts[2]} = ${p.parts[3]}`:`${p.parts[0]} ${p.parts[1]} ? = ${p.parts[3]}`,p.ans]},Math.max(1,L.length),8)}
+  if(o.art==='f'){const L=egLines(o.ft).map(x=>{const m=x.match(/^([rfRF])\s*[:.)-]\s*(.+)$/);return m?[m[1].toLowerCase()==='r'?'richtig':'falsch',m[2]]:null}).filter(Boolean);if(!L.length)return empty();let pool=[];
+   return spQuizTafel(st,()=>{if(!pool.length)pool=shuffle(L);const x=pool.pop();return {f:'Richtig oder falsch?',q:esc(x[1]),a:x[0],c:['richtig','falsch'],keep:true}})}
+  if(o.art==='z'){const L=egLines(o.zt).map(x=>x.split('=').map(y=>y.trim())).filter(x=>x.length>=2);if(L.length<2)return empty();let pool=[];
+   return spQuizTafel(st,()=>{if(!pool.length)pool=shuffle(L);const x=pool.pop();return {f:'Was gehört zusammen?',q:esc(x[0]),a:x[1],c:[x[1],...shuffle(L.filter(y=>y[1]!==x[1])).slice(0,3).map(y=>y[1])]}})}
+  const L=egLines(o.lt).filter(x=>/\*[^*]+\*/.test(x)),W=[...new Set(L.flatMap(x=>[...x.matchAll(/\*([^*]+)\*/g)].map(m=>m[1])))];if(!L.length)return empty();let pool=[];
+  return spQuizTafel(st,()=>{if(!pool.length)pool=shuffle(L);const x=pool.pop(),w=x.match(/\*([^*]+)\*/)[1];return {f:'Lückentext',q:esc(x.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'')),a:w,c:[w,...shuffle(W.filter(y=>y!==w)).slice(0,3)]}})}});
+
+// ---------- Jahresplanung ----------
+const JPM=['September','Oktober','November','Dezember','Jänner','Februar','März','April','Mai','Juni'];
+const JP={
+1:[[['m-ziffern','m-mengen'],['d-anlaute','d-buchstaben'],['s-verkehr','s-gefuehle'],['e-talk']],
+   [['m-vergleich','m-nachbar'],['d-buchstaben','d-reime'],['s-wald'],['e-colours']],
+   [['m-zahlenhaus','m-basis'],['d-lesen','d-silben'],['s-jahreszeiten','s-jause'],['e-woerter']],
+   [['m-zr20','m-formen'],['d-lesen','d-artikel'],['s-feste'],['e-jahr']],
+   [['m-zr20','m-zahlenstrahl'],['d-silben','d-lernw'],['s-zeit','s-drinnen'],['e-woerter']],
+   [['m-geld','m-vergleich1'],['d-lesen-verstehen','d-woerterrakete'],['s-koerper','s-sinne'],['e-talk']],
+   [['m-zr20','m-uhr'],['d-silbe','d-rechtschreibung'],['s-kraefte','s-muell'],['e-colours']],
+   [['m-geo','m-daten'],['d-gesch','d-diktat'],['s-pflanzen'],['e-woerter']],
+   [['m-zahlenhaus','m-knobel'],['d-lesen-verstehen','d-lernw'],['s-stadtland','s-berufe'],['e-druck']],
+   [['m-knobel','m-loesungswort'],['d-gesch','d-reime'],['s-wuensche','s-medien'],['e-zuhause']]],
+2:[[['m-zr100','m-nachbar'],['d-abc','d-silben'],['s-verkehr','s-gefuehle'],['e-talk']],
+   [['m-ezh','m-zahlenstrahl'],['d-artikel','d-mehrzahl'],['s-wald','s-pflanzen'],['e-colours']],
+   [['m-zr100','m-vergleich'],['d-wortarten','d-satzzeichen'],['s-jahreszeiten','s-jause'],['e-woerter']],
+   [['m-einmaleins','m-geld'],['d-texte','d-lernw'],['s-feste'],['e-jahr']],
+   [['m-einmaleins','m-1x1fs'],['d-nomen-zus','d-satzgrenzen'],['s-zeit','s-wetter'],['e-story']],
+   [['m-laenge','m-uhr'],['d-gegensaetze','d-schreibschrift'],['s-koerper','s-sinne'],['e-talk']],
+   [['m-einmaleins','m-formen'],['d-wortfam','d-wortschlange'],['s-kraefte','s-technik'],['e-monster']],
+   [['m-gewicht','m-geo'],['d-lesen-verstehen','d-diktat'],['s-gemeinde','s-muell'],['e-woerter']],
+   [['m-daten','m-zr100'],['d-gesch','d-rechtschreibung'],['s-stadtland','s-berufe','s-essen'],['e-druck']],
+   [['m-knobel','m-loesungswort'],['d-texte','d-silbe'],['s-drinnen','s-medien'],['e-zuhause']]],
+3:[[['m-ezh','m-stellenwert'],['d-wortarten','d-lesestrat'],['s-gemeinde'],['e-talk']],
+   [['m-zahlenstrahl','m-runden'],['d-satzglieder','d-satzzeichen'],['s-wald','s-pflanzen'],['e-woerter']],
+   [['m-schriftlich','m-einmaleins'],['d-zeitformen','d-rede'],['s-himmel','s-wetter'],['e-colours']],
+   [['m-schriftlich','m-geld'],['d-texte','d-lernw'],['s-feste'],['e-jahr']],
+   [['m-einmaleins','m-schluss'],['d-wortfeld','d-textsorten'],['s-oesterreich','s-zeit'],['e-story']],
+   [['m-laenge','m-gewicht'],['d-wortfam','d-ueberarb'],['s-stoffe','s-wasser'],['e-monster']],
+   [['m-schriftlich','m-uhr'],['d-satzglieder','d-schreibschrift'],['s-strom','s-technik'],['e-talk']],
+   [['m-flaeche','m-geo'],['d-lesen-verstehen','d-diktat'],['s-rad','s-muell'],['e-woerter']],
+   [['m-plan','m-daten'],['d-gesch','d-rechtschreibung'],['s-kinderrechte','s-essen'],['e-druck']],
+   [['m-knobel','m-1x1fs'],['d-texte','d-nomen-zus'],['s-frueher','s-medien'],['e-zuhause']]],
+4:[[['m-stellenwert','m-runden'],['d-wortarten','d-lesestrat'],['s-oesterreich','s-demokratie'],['e-talk']],
+   [['m-schriftlich','m-daten'],['d-satzglieder','d-faelle'],['s-nachbarn','s-himmel'],['e-woerter']],
+   [['m-schriftlich','m-schluss'],['d-zeitformen','d-rede'],['s-wasser','s-wetter'],['e-colours']],
+   [['m-gewicht','m-laenge'],['d-texte','d-lernw'],['s-kinderrechte','s-stoffe'],['e-jahr']],
+   [['m-flaeche','m-geo'],['d-wortfeld','d-textsorten'],['s-strom','s-robotik'],['e-story']],
+   [['m-brueche','m-uhr'],['d-wortfam','d-ueberarb'],['s-veraendern','s-technik'],['e-monster']],
+   [['m-schriftlich','m-plan'],['d-satzglieder','d-faelle'],['s-rad','s-frueher'],['e-talk']],
+   [['m-schluss','m-runden'],['d-lesen-verstehen','d-diktat'],['s-rad','s-essen'],['e-woerter']],
+   [['m-flaeche','m-daten'],['d-gesch','d-nomen-zus'],['s-demokratie','s-erfind'],['e-druck']],
+   [['m-knobel','m-loesungswort'],['d-texte','d-silbe'],['s-muell','s-medien'],['e-zuhause']]]};
+const JPF=[['M','Mathematik'],['D','Deutsch'],['S','Sachunterricht'],['E','Englisch']];
+const jpTopic=(id,k)=>TOPICS.find(t=>t.id===id&&t.stufen.includes(k));
+function jpAdd(k,mi){let n=0;JP[k][mi].flat().forEach(id=>{const t=jpTopic(id,k);if(!t)return;const o=JSON.parse(JSON.stringify(optsOf(t,k)));MAPPE.push({pf:'p',st:0,id,k,o,fmt:1,seed:Math.floor(Math.random()*100000),t:t.t});n++});
+  MOPT.open=true;saveMappe();renderBar();renderMappe();return n}
+T({id:'v-jahr',fach:'V',stufen:[1,2,3,4],t:'Jahresplanung',info:'Ein Vorschlag, welche Themen der Werkstatt in welchem Monat passen, für Mathematik, Deutsch, Sachunterricht und Englisch. Wähle einen Monat und lege alle seine Themen mit einem Klick in die Mappe. Daraus machst du dann Wochenplan und „Was kann ich schon?“.',
+ opts:[opt('monat','Ansicht',[['alle','ganzes Schuljahr'],...JPM.map((m,i)=>[String(i),m])],'alle')],
+ def:{},
+ barExtra(o){return o.monat!=='alle'?`<button class="btn pri" id="b-jmappe" type="button">Themen im ${JPM[+o.monat]} in die Mappe</button>`:`<span class="hint">Wähle einen Monat, um seine Themen in die Mappe zu legen.</span>`},
+ blatt(o,s,k){const name=id=>{const t=jpTopic(id,k);return t?esc(t.t):''};
+  if(o.monat==='alle'&&s<0.4)return {hinweis:'Auf ⅓ A4 steht die Planung nur kurz. Für die volle Übersicht wähle A4 ganz.',title:`Jahresplanung ${k}. Klasse`,anw:'',
+    html:`<div style="font-size:1.15cqw;line-height:1.35">${JP[k].map((row,i)=>`<div style="display:flex;gap:1cqw"><b style="flex:none;width:9%">${JPM[i]}</b><span>${row.map((ids,j)=>ids.map(id=>{const t=jpTopic(id,k);return t?`<span style="color:${FCOL[JPF[j][0]]}">■</span> ${esc(t.t)}`:''}).filter(Boolean).join(' &nbsp;')).join(' &nbsp;')}</span></div>`).join('')}</div>`};
+  if(o.monat==='alle'){
+   return {title:`Jahresplanung ${k}. Klasse`,anw:'Ein Vorschlag zum Anpassen. Die Reihenfolge innerhalb des Monats ist frei.',
+    html:`<table class="t" style="font-size:${sz(s,2.05,1.5,1.2)}cqw;table-layout:fixed;width:100%"><tr><th style="width:11%">Monat</th>${JPF.map(([f,n])=>`<th style="color:${FCOL[f]}">${n}</th>`).join('')}</tr>${JP[k].map((row,i)=>`<tr><td style="font-weight:800;height:${sz(s,10.5,5,3.4)}cqw">${JPM[i]}</td>${row.map(ids=>`<td style="text-align:left;padding:.25em .5em;line-height:1.3">${ids.map(name).filter(Boolean).join('<br>')}</td>`).join('')}</tr>`).join('')}</table>`}}
+  const mi=+o.monat,row=JP[k][mi];
+  return {title:`${JPM[mi]} · ${k}. Klasse`,anw:'Diese Themen passen in diesem Monat. Ein Klick auf „in die Mappe“ legt sie alle hinein.',
+   html:`<div class="g" style="grid-template-columns:repeat(${s<0.4?4:2},1fr);gap:${s<0.4?1:2}cqw ${s<0.4?1.4:3}cqw">${row.map((ids,j)=>`<div style="border:.3cqw solid ${FCOL[JPF[j][0]]};border-radius:1.6cqw;padding:1.2cqw 1.8cqw"><div style="font-weight:800;font-size:${sz(s,2.4,2,1.7)}cqw;color:${FCOL[JPF[j][0]]}">${JPF[j][1]}</div>${ids.map(id=>{const t=jpTopic(id,k);return t?s<0.4?`<div style="font-size:1.5cqw"><b>${esc(t.t)}</b></div>`:`<div style="margin-top:.8cqw;font-size:${sz(s,1.8,1.55,1.35)}cqw;line-height:1.35"><b>${esc(t.t)}</b><br><span style="color:#5b6578">${esc((String(t.info||'').match(/^.*?[a-zäöüß)]{2,}[.!?](?=\s|$)/)||[String(t.info||'')])[0])}</span></div>`:''}).join('')}</div>`).join('')}</div>`}}});
 
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
@@ -4479,7 +4611,7 @@ $('klassen').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.stu
 $('side').onclick=e=>{const b=e.target.closest('[data-t]');if(b){selectTopic(b.dataset.t);if(innerWidth<860)$('ttl').scrollIntoView({behavior:'smooth'})}};
 $('tab-ab').onclick=()=>{S.view='ab';render()};$('tab-tf').onclick=()=>{S.view='tf';render()};
 $('bar').addEventListener('change',e=>{const el=e.target;
-  if(el.dataset.o&&el.tagName==='SELECT'){curOpts()[el.dataset.o]=el.value;if(S.topic.opts.some(x=>x.when))renderBar();renderSheet()}
+  if(el.dataset.o&&el.tagName==='SELECT'){curOpts()[el.dataset.o]=el.value;if(S.topic.opts.some(x=>x.when)||S.topic.barExtra)renderBar();renderSheet()}
   else if(el.dataset.f){S.fmt=+el.value;renderSheet()}
   else if(el.id==='o-sol'){S.sol=el.checked;$('page').classList.toggle('show-sol',S.sol)}
   else if(el.id==='o-rahmen'){DESIGN.rahmen=el.value;saveDesign();renderSheet()}
@@ -4662,7 +4794,7 @@ $('mappe').addEventListener('change',e=>{const el=e.target;if(el.id==='m-sol'){M
   else if(el.dataset.st!=null){MAPPE[+el.dataset.st].st=+el.value;saveMappe();if(S.topic===PLAN_T)renderSheet()}});
 $('page').addEventListener('input',e=>{const el=e.target.closest('[data-kz]');if(!el)return;const i=+el.dataset.kz;if(MAPPE[i]){MAPPE[i].lz=el.textContent.trim();saveMappe()}});
 $('mappe').addEventListener('input',e=>{const el=e.target;if(el.id==='m-ptitle'||el.id==='m-pzeit'){MOPT[el.id.slice(2)]=el.value;saveMappe();if(S.topic===PLAN_T){clearTimeout(TXT_T);TXT_T=setTimeout(renderSheet,300)}}});
-$('bar').addEventListener('click',e=>{if(e.target.id==='b-madd')mappeAdd();else if(e.target.id==='b-mopen'){MOPT.open=!MOPT.open;saveMappe();renderMappe();if(MOPT.open)$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('bar').addEventListener('click',e=>{if(e.target.id==='b-jmappe'){const n=jpAdd(S.stufe,+curOpts().monat);mSay(`${n} Themen aus dem ${JPM[+curOpts().monat]} liegen jetzt in der Mappe.`);$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'});return}if(e.target.id==='b-madd')mappeAdd();else if(e.target.id==='b-mopen'){MOPT.open=!MOPT.open;saveMappe();renderMappe();if(MOPT.open)$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 renderMappe();
 
 function fromHash(){const m=location.hash.match(/^#k([1-4])-([a-z0-9-]+?)(-tafel)?$/);if(m){S.stufe=+m[1];S.view=m[3]?'tf':'ab';selectTopic(m[2])}else selectTopic('m-zr20')}
