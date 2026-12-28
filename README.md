@@ -31,3 +31,6 @@ Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, 
 
 
 **Für Schnelle:** Sternchenaufgabe auf jedem Blatt (Häkchen „★ Sternchenaufgabe für Schnelle“) und die „Ich bin fertig!“-Kartei mit Karten für Mathe, Deutsch, Forscheraufträge, Kreativ und Englisch samt Sammelpass.
+
+
+**Blatt-Baukasten:** Eigene Blätter aus Bausteinen verschiedener Themen zusammenstellen – Reihenfolge, Größe, Überschrift und neue Aufgaben je Baustein frei wählbar.

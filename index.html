@@ -112,6 +112,8 @@ button,select,input{font:inherit;color:inherit}
 .ws-head .ws-foot{display:block;border:none;padding:0 .8cqw 0 0;margin-left:1.4cqw;align-self:center;font-size:1.35cqw;line-height:1.7;white-space:nowrap}.ws-head .ws-foot .fl{display:block}.ws-foot .amp{background:#fff;vertical-align:middle}.d-st-band .ws-head .ws-foot{color:#fff}
 .ws-head .ws-foot .ln{width:9cqw}.ws-head .ws-foot .ln.xs{width:4.5cqw}
 .sf-stern{margin-top:2.4cqw;border:.3cqw dashed #c9970e;border-radius:1.6cqw;padding:1.1cqw 1.8cqw;font-size:2.3cqw;line-height:1.45;background:#fffbea;position:relative}.sf-stern b{color:#a07400}.sf-heft{float:right;font-size:.75em;color:#7a8599;margin-left:1em}.compact .sf-stern{margin-top:1.2cqw;padding:.6cqw 1.2cqw;font-size:1.9cqw}.d-st-sachlich .sf-stern{border-color:#1d2433;background:#fff;border-radius:0}.d-st-sachlich .sf-stern b{color:#1d2433}
+.bz-sec{min-height:0;display:flex;flex-direction:column;gap:.8cqw}.bz-sec+.bz-sec{border-top:.2cqw dashed #c7cfdd;padding-top:1.4cqw}.bz-n{display:inline-flex;width:3cqw;height:3cqw;border-radius:50%;background:var(--fc);color:#fff;align-items:center;justify-content:center;font-size:1.8cqw;font-weight:800;margin-right:1cqw;flex:none}.bz .bz-anw{display:flex;align-items:center}.bz-nr .bz-anw::before{display:none}
+.d-st-sachlich .bz-n{background:#1d2433;border-radius:0}
 /* Was kann ich schon? */
 .kz-secs{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.8cqw}
 .kz-sec{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.8cqw;border:.28cqw solid var(--fc);border-radius:1.8cqw;padding:1.2cqw 1.8cqw 1cqw;overflow:hidden}
@@ -4359,6 +4361,28 @@ T({id:'v-fertig',fach:'V',stufen:[1,2,3,4],t:'Ich bin fertig! – Karten für Sc
   return {title:'Ich bin fertig!',anw:'Schneide die Karten aus. Wer fertig ist, zieht eine Karte und arbeitet im Heft.',
    html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:0">${cards.map(([c,t,a],i)=>`<div style="border:.28cqw dashed #9aa3b2;margin:-.14cqw;padding:${sz(s,1.8,1.4,1)}cqw;display:flex;flex-direction:column;gap:1cqw;min-height:${sz(s,30,24,18)}cqw"><div style="display:flex;justify-content:space-between;align-items:center;background:${CL[c][1]};color:#fff;border-radius:1.2cqw;padding:.5cqw 1.2cqw;font-weight:800;font-size:${fs}cqw"><span>★ ${CL[c][0]}</span><span style="font-size:.8em">Nr. ${i+1}</span></div><div style="font-size:${fs*1.12}cqw;line-height:1.45;flex:1">${esc(t)}</div>${a?`<div style="font-size:${fs*.9}cqw">${sol('Lösung: '+a)}</div>`:''}</div>`).join('')}</div>`}}});
 
+// ---------- Blatt-Baukasten ----------
+let BAU=[];try{BAU=JSON.parse(localStorage.getItem('vsw-bau')||'[]')}catch(e){BAU=[]}
+const BAUO={title:'Mein Arbeitsblatt',nr:true};try{Object.assign(BAUO,JSON.parse(localStorage.getItem('vsw-bauo')||'{}'))}catch(e){}
+const saveBau=()=>{try{localStorage.setItem('vsw-bau',JSON.stringify(BAU));localStorage.setItem('vsw-bauo',JSON.stringify(BAUO))}catch(e){}};
+const BSZ={k:['klein',0.33,1],m:['mittel',0.5,1.6],g:['groß',1,3]};
+function bauAdd(){const t=S.topic;if(!t||t.id.startsWith('v-'))return;BAU.push({id:t.id,k:S.stufe,o:JSON.parse(JSON.stringify(curOpts())),seed:S.seed,t:(OVR[ovKey()]&&OVR[ovKey()].title)||t.t,sz:'k'});saveBau();renderBar();
+  const b=$('b-bau');if(b){b.textContent=`✓ Baustein ${BAU.length} gespeichert`;setTimeout(()=>{const b2=$('b-bau');if(b2)b2.textContent='＋ Als Baustein'},1400)}}
+const BAU_T={id:'v-bau',fach:'V',stufen:[1,2,3,4],t:'Blatt-Baukasten',info:'Stelle dein eigenes Arbeitsblatt zusammen: Öffne ein Thema, stelle die Aufgaben ein und klicke auf „＋ Als Baustein“. Hier ordnest du die Bausteine, wählst ihre Größe und gibst dem Blatt eine Überschrift.',opts:[],def:{},
+ blatt(){return {title:'Blatt-Baukasten',anw:'',html:''}},
+ barExtra(){const L=BAU.map((e,i)=>{const t=TOPICS.find(x=>x.id===e.id);return `<li><span class="mp-dot" style="background:${t?FACH[t.fach][1]:'#999'}"></span><span class="mp-t"><b>${esc(e.t)}</b><small>${t?FACH[t.fach][0]:''} · ${e.k}. Klasse</small></span><span class="mp-b"><select data-bs="${i}" title="Größe auf dem Blatt">${Object.entries(BSZ).map(([v,[l]])=>`<option value="${v}" ${e.sz===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn" type="button" data-bm="seed" data-i="${i}" title="Neue Aufgaben für diesen Baustein">Neu</button><button class="btn" type="button" data-bm="up" data-i="${i}" ${i?'':'disabled'}>↑</button><button class="btn" type="button" data-bm="down" data-i="${i}" ${i<BAU.length-1?'':'disabled'}>↓</button><button class="btn" type="button" data-bm="del" data-i="${i}">✕</button></span></li>`}).join('');
+  return `<div class="bau-ed" style="flex-basis:100%;display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="fld" style="flex:1;min-width:240px">Überschrift des Blattes<input id="bau-title" value="${esc(BAUO.title)}" style="font-size:15px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px"></label><label class="chk"><input type="checkbox" id="bau-nr" ${BAUO.nr?'checked':''}> Aufgaben nummerieren</label><button class="btn" type="button" data-bm="clear" ${BAU.length?'':'disabled'}>Alle Bausteine entfernen</button></div>
+   ${BAU.length?`<ol class="mp-list">${L}</ol>`:`<p class="hint" style="margin:0">Noch keine Bausteine. Öffne links ein Thema, stelle es ein und klicke auf „＋ Als Baustein“. Du kannst Themen aus allen Fächern und Klassen mischen.</p>`}
+   ${BAU.length>4?`<p class="hint" style="margin:0">Tipp: Mit mehr als vier Bausteinen wird alles kleiner. Wähle „klein“ oder verteile die Bausteine auf zwei Blätter.</p>`:''}</div>`},
+ page(){const k=S.stufe;window.__FOE=false;let secs='';
+  BAU.forEach((e,i)=>{const t=TOPICS.find(x=>x.id===e.id&&x.stufen.includes(e.k));if(!t)return;const [,size,w]=BSZ[e.sz]||BSZ.k;let r;
+   try{rng=mulberry(e.seed||1);r=t.blatt(JSON.parse(JSON.stringify(e.o)),size,e.k)}catch(err){r={html:'<p class="hint">Dieser Baustein lässt sich nicht darstellen.</p>'}}finally{rng=Math.random}
+   secs+=`<div class="bz-sec" style="flex:${w} 1 0">${r.anw?`<div class="ws-anw bz-anw">${BAUO.nr?`<span class="bz-n">${i+1}</span>`:''}${r.anw}</div>`:''}<div class="ws-body"><div class="fit">${r.html}</div></div></div>`});
+  if(!secs)secs='<div class="bz-sec" style="flex:1;display:flex;align-items:center;justify-content:center"><p class="hint" style="font-size:2.4cqw;text-align:center;max-width:70%">Hier entsteht dein Blatt. Öffne ein Thema, stelle es ein und klicke auf „＋ Als Baustein“.</p></div>';
+  const ks=[...new Set(BAU.map(e=>e.k))],kl=ks.length===1?ks[0]+'. Klasse':'';
+  return `<div class="part kz bz${BAUO.nr?' bz-nr':''}">${DESIGN.rahmen!=='kein'?'<div class="frm"></div>':''}<div class="ws-head"><div class="ws-tt"><div class="ws-kl">${kl}</div><div class="ws-title">${esc(BAUO.title||'Mein Arbeitsblatt')}</div></div>${wsNameHTML()}${qrHead()}</div><div class="kz-secs">${secs}</div>${wsFootHTML()}</div>`}};
+T(BAU_T);
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
@@ -4649,7 +4673,7 @@ function renderBar(){const t=S.topic,o=curOpts();
   ${['M','D','S','E','Z'].includes(S.topic.fach)?`<label class="chk" title="Unten auf dem Blatt erscheint eine passende Zusatzaufgabe für Kinder, die schnell fertig sind. Bei A4 und ½ A4."><input type="checkbox" data-d="stern" ${DESIGN.stern?'checked':''}> ★ Sternchenaufgabe für Schnelle</label>`:''}
   <span class="sp"></span>
   <button class="btn" id="b-neu">Neue Aufgaben</button>
-  <button class="btn" id="b-madd" title="Dieses Blatt mit genau diesen Aufgaben in die Mappe legen">＋ Zur Mappe</button><button class="btn" id="b-mopen" title="Gesammelte Blätter ansehen, ordnen und als eine PDF speichern">Mappe (${MAPPE.length})</button>
+  <button class="btn" id="b-madd" title="Dieses Blatt mit genau diesen Aufgaben in die Mappe legen">＋ Zur Mappe</button>${S.topic.id.startsWith('v-')?'':'<button class="btn" id="b-bau" title="Diese Aufgaben als Baustein für ein eigenes Blatt merken">＋ Als Baustein</button>'}${S.topic.id!=='v-bau'&&BAU.length?`<button class="btn" id="b-bauopen" title="Eigenes Blatt aus den Bausteinen ansehen">Baukasten (${BAU.length})</button>`:''}<button class="btn" id="b-mopen" title="Gesammelte Blätter ansehen, ordnen und als eine PDF speichern">Mappe (${MAPPE.length})</button>
   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Bild einfügen<input type="file" accept="image/*" id="b-img" hidden></label>${S.img?'<button class="btn" id="b-noimg">Bild entfernen</button>':''}
   ${['d-schreibschrift','d-eigen'].includes(t.id)?(SF.flip||!FONT_EMBEDDED?(SGLY?'<button class="btn" id="b-fontx" title="Gespeicherte Schulschrift aus diesem Browser entfernen">Schulschrift entfernen</button>':`<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Schulschrift laden<input type="file" accept=".ttf,.otf,.woff" id="b-font" hidden></label>`):''):''}
   ${t.barExtra?t.barExtra(o):''}${OVR[ovKey()]&&(OVR[ovKey()].title!=null||OVR[ovKey()].anw!=null)?'<button class="btn" id="b-ovr">Überschrift zurücksetzen</button>':''}
@@ -4882,6 +4906,12 @@ $('mappe').addEventListener('change',e=>{const el=e.target;if(el.id==='m-sol'){M
   else if(el.dataset.st!=null){MAPPE[+el.dataset.st].st=+el.value;saveMappe();if(S.topic===PLAN_T)renderSheet()}});
 $('page').addEventListener('input',e=>{const el=e.target.closest('[data-kz]');if(!el)return;const i=+el.dataset.kz;if(MAPPE[i]){MAPPE[i].lz=el.textContent.trim();saveMappe()}});
 $('mappe').addEventListener('input',e=>{const el=e.target;if(el.id==='m-ptitle'||el.id==='m-pzeit'){MOPT[el.id.slice(2)]=el.value;saveMappe();if(S.topic===PLAN_T){clearTimeout(TXT_T);TXT_T=setTimeout(renderSheet,300)}}});
+$('bar').addEventListener('click',e=>{const bb=e.target.closest('button');if(!bb)return;
+  if(bb.id==='b-bau'){bauAdd();return}
+  if(bb.id==='b-bauopen'){location.hash='#k'+S.stufe+'-v-bau';return}
+  if(bb.dataset.bm){const i=+bb.dataset.i,m=bb.dataset.bm;if(m==='del')BAU.splice(i,1);else if(m==='up'&&i>0)[BAU[i-1],BAU[i]]=[BAU[i],BAU[i-1]];else if(m==='down'&&i<BAU.length-1)[BAU[i+1],BAU[i]]=[BAU[i],BAU[i+1]];else if(m==='seed')BAU[i].seed=Math.floor(Math.random()*1e6);else if(m==='clear')BAU.length=0;saveBau();renderBar();renderSheet()}});
+$('bar').addEventListener('change',e=>{const el=e.target;if(el.dataset.bs!=null){BAU[+el.dataset.bs].sz=el.value;saveBau();renderSheet()}else if(el.id==='bau-nr'){BAUO.nr=el.checked;saveBau();renderSheet()}});
+$('bar').addEventListener('input',e=>{if(e.target.id==='bau-title'){BAUO.title=e.target.value;saveBau();clearTimeout(TXT_T);TXT_T=setTimeout(renderSheet,300)}});
 $('bar').addEventListener('click',e=>{if(e.target.id==='b-jmappe'){const n=jpAdd(S.stufe,+curOpts().monat);mSay(`${n} Themen aus dem ${JPM[+curOpts().monat]} liegen jetzt in der Mappe.`);$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'});return}if(e.target.id==='b-madd')mappeAdd();else if(e.target.id==='b-mopen'){MOPT.open=!MOPT.open;saveMappe();renderMappe();if(MOPT.open)$('mappe').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 renderMappe();
 
