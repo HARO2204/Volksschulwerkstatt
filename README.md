@@ -28,3 +28,6 @@ Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, 
 **Eigene Aufgaben:** eigene Rechnungen, Lückentexte, Zuordnungen, Richtig/Falsch, Quizfragen und Wer-bin-ich-Rätsel als Blatt und Tafelspiel.
 
 **Jahresplanung:** Vorschlag je Klasse (September bis Juni) für Mathematik, Deutsch, Sachunterricht und Englisch; die Themen eines Monats kommen mit einem Klick in die Mappe.
+
+
+**Für Schnelle:** Sternchenaufgabe auf jedem Blatt (Häkchen „★ Sternchenaufgabe für Schnelle“) und die „Ich bin fertig!“-Kartei mit Karten für Mathe, Deutsch, Forscheraufträge, Kreativ und Englisch samt Sammelpass.

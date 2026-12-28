@@ -111,6 +111,7 @@ button,select,input{font:inherit;color:inherit}
 
 .ws-head .ws-foot{display:block;border:none;padding:0 .8cqw 0 0;margin-left:1.4cqw;align-self:center;font-size:1.35cqw;line-height:1.7;white-space:nowrap}.ws-head .ws-foot .fl{display:block}.ws-foot .amp{background:#fff;vertical-align:middle}.d-st-band .ws-head .ws-foot{color:#fff}
 .ws-head .ws-foot .ln{width:9cqw}.ws-head .ws-foot .ln.xs{width:4.5cqw}
+.sf-stern{margin-top:2.4cqw;border:.3cqw dashed #c9970e;border-radius:1.6cqw;padding:1.1cqw 1.8cqw;font-size:2.3cqw;line-height:1.45;background:#fffbea;position:relative}.sf-stern b{color:#a07400}.sf-heft{float:right;font-size:.75em;color:#7a8599;margin-left:1em}.compact .sf-stern{margin-top:1.2cqw;padding:.6cqw 1.2cqw;font-size:1.9cqw}.d-st-sachlich .sf-stern{border-color:#1d2433;background:#fff;border-radius:0}.d-st-sachlich .sf-stern b{color:#1d2433}
 /* Was kann ich schon? */
 .kz-secs{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.8cqw}
 .kz-sec{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.8cqw;border:.28cqw solid var(--fc);border-radius:1.8cqw;padding:1.2cqw 1.8cqw 1cqw;overflow:hidden}
@@ -4287,6 +4288,77 @@ T({id:'v-jahr',fach:'V',stufen:[1,2,3,4],t:'Jahresplanung',info:'Ein Vorschlag, 
   return {title:`${JPM[mi]} · ${k}. Klasse`,anw:'Diese Themen passen in diesem Monat. Ein Klick auf „in die Mappe“ legt sie alle hinein.',
    html:`<div class="g" style="grid-template-columns:repeat(${s<0.4?4:2},1fr);gap:${s<0.4?1:2}cqw ${s<0.4?1.4:3}cqw">${row.map((ids,j)=>`<div style="border:.3cqw solid ${FCOL[JPF[j][0]]};border-radius:1.6cqw;padding:1.2cqw 1.8cqw"><div style="font-weight:800;font-size:${sz(s,2.4,2,1.7)}cqw;color:${FCOL[JPF[j][0]]}">${JPF[j][1]}</div>${ids.map(id=>{const t=jpTopic(id,k);return t?s<0.4?`<div style="font-size:1.5cqw"><b>${esc(t.t)}</b></div>`:`<div style="margin-top:.8cqw;font-size:${sz(s,1.8,1.55,1.35)}cqw;line-height:1.35"><b>${esc(t.t)}</b><br><span style="color:#5b6578">${esc((String(t.info||'').match(/^.*?[a-zäöüß)]{2,}[.!?](?=\s|$)/)||[String(t.info||'')])[0])}</span></div>`:''}).join('')}</div>`).join('')}</div>`}}});
 
+// ---------- Für Schnelle: Sternchenaufgaben und Ich-bin-fertig-Kartei ----------
+const SFW={lang:['Schneemann','Regenbogen','Sonnenblume','Weihnachtsbaum','Fußballplatz','Gartenhaus','Erdbeere','Wasserfall','Bauernhof','Feuerwehrauto','Marienkäfer','Haustür'],
+ anagr:['Elefant','Kartoffel','Krokodil','Schokolade','Tannenbaum','Laterne','Rakete','Banane'],
+ reim:['Haus','Hand','Ball','Kanne','Nase','Hose','Tisch','Bein'],
+ geschw:[['Drache','Schlüssel','Pizza'],['Pirat','Regenschirm','Schnecke'],['Hexe','Fahrrad','Kuchen'],['Roboter','Wald','Geburtstag'],['Einhorn','Bus','Sturm'],['Igel','Rakete','Schatz'],['Zauberer','Schule','Pfütze'],['Hund','Mond','Leiter']],
+ gegen:[['groß','klein'],['hell','dunkel'],['laut','leise'],['schnell','langsam'],['warm','kalt'],['alt','neu'],['voll','leer'],['dick','dünn']],
+ saetze:['Heute scheint die Sonne','Der Hund spielt im Garten','Wir lesen ein spannendes Buch','Im Winter fällt viel Schnee','Mein Freund hat Geburtstag']};
+const SFS=['Wie viele Schritte brauchst du vom Platz bis zur Tür? Schätze zuerst, dann zähle. Wie nah warst du dran?',
+ 'Frage fünf Kinder nach ihrem Lieblingsobst. Mach eine Strichliste. Welches Obst gewinnt?',
+ 'Sammle fünf Dinge aus der Klasse. Welche hält ein Magnet fest? Schätze zuerst, dann probiere es aus.',
+ 'Zeichne einen Plan von deinem Klassenzimmer von oben. Wo steht dein Tisch?',
+ 'Schreibe zehn Tiere auf, die im Wald leben. Wer frisst Pflanzen, wer frisst andere Tiere?',
+ 'Beobachte das Wetter eine Woche lang. Zeichne jeden Tag ein Wetterzeichen in dein Heft.',
+ 'Welche Dinge in der Klasse sind aus Holz, Metall oder Kunststoff? Finde von jedem drei.',
+ 'Miss mit deiner Handspanne: Wie breit ist dein Tisch? Wie breit ist die Tafel?',
+ 'Was möchtest du noch über ein Tier wissen? Schreibe drei Forscherfragen auf.',
+ 'Erfinde eine Maschine, die dir im Alltag hilft. Zeichne sie und erkläre, wie sie funktioniert.',
+ 'Schreibe auf, was du heute gegessen hast. Was davon ist gesund, was ist eine Nascherei?',
+ 'Wie viele Fenster hat dein Klassenzimmer? Wie viele hat das ganze Stockwerk? Schätze und zähle.'];
+const SFK=['Erfinde ein Fantasietier aus zwei echten Tieren. Zeichne es und gib ihm einen Namen.',
+ 'Zeichne dein Traumhaus mit genau 5 Fenstern und 2 Türen.',
+ 'Erfinde ein Rätsel für deine Klasse. Schreibe die Lösung auf die Rückseite.',
+ 'Schreibe einen kurzen Brief an dein Lieblingstier.',
+ 'Schreibe das Wort SONNE so, dass es selbst wie eine Sonne aussieht.',
+ 'Zeichne ein Muster, das sich immer wiederholt, über eine ganze Zeile.',
+ 'Erfinde ein neues Spiel für die Pause. Schreibe drei Spielregeln auf.',
+ 'Zeichne, wie deine Schule in 100 Jahren aussehen könnte.',
+ 'Denke dir einen Superhelden aus. Was kann er besonders gut?',
+ 'Zeichne eine Schatzkarte mit mindestens fünf Orten und einem Weg zum Schatz.'];
+const SFE=[k=>['Write five words for things in your classroom.',''],k=>['Draw your family. Write: mum, dad, sister, brother …',''],k=>['Count from 1 to '+(k<=2?10:20)+' in English. Write the numbers as words.',''],k=>['Draw three animals and write their English names.',''],k=>['Write the colours of the rainbow in English.','red, orange, yellow, green, blue, purple'],k=>['Write the days of the week in English.','Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday']];
+const sfRev=t=>t.split(' ').map(w=>[...w].reverse().join('')).join(' ');
+function sfMathe(k,ty){const T=['zerl','raetsel','folge','mal','text'],tt=ty||pick(T),r=tt==='zerl'?.1:tt==='raetsel'?.3:tt==='folge'?.5:tt==='mal'?(k>=2?.7:.9):.9;
+  if(r<.25){const n=k<=1?R(6,10):k===2?R(12,20):R(20,40);return [`Zerlege ${n} in zwei Zahlen. Finde so viele Möglichkeiten wie du kannst.`,k<=1?`${n+1} Möglichkeiten (mit 0)`:'z. B. '+[1,2,3].map(i=>`${i} + ${n-i}`).join(', ')+' …']}
+  if(r<.45){const lo=k<=1?R(3,8):k===2?R(20,60):R(100,600),hi=lo+(k<=1?6:10);const c=[];for(let x=lo+1;x<hi;x++)c.push(x);const ans=pick(c),ev=ans%2===0;
+   const cand=c.filter(x=>(x%2===0)===ev&&x%10===ans%10);if(cand.length===1)return [`Zahlenrätsel: Ich bin größer als ${lo} und kleiner als ${hi}. Ich bin ${ev?'gerade':'ungerade'}. Meine letzte Ziffer ist ${ans%10}. Wer bin ich?`,String(ans)];
+   return [`Zahlenrätsel: Ich bin größer als ${lo} und kleiner als ${hi}. Ich bin ${ev?'gerade':'ungerade'}. Wie viele Zahlen passen?`,String(c.filter(x=>(x%2===0)===ev).length)]}
+  if(r<.65){const f=knFolge(k);return [`Wie geht die Zahlenfolge weiter? ${f[0].slice(0,5).join(', ')}, … Schreibe drei Zahlen und die Regel.`,`${f[0].slice(5,8).join(', ')} (${f[1]})`]}
+  if(r<.8&&k>=2){const n=pick(k===2?[12,18,20,24]:[24,36,48,60]);const d=[];for(let a=1;a<=n;a++)if(n%a===0&&a<=n/a)d.push(`${a} · ${n/a}`);return [`Finde alle Malrechnungen mit dem Ergebnis ${n}.`,d.join(', ')]}
+  const [t,a,u]=pick(KNTX(k))[1]();return [t,`${a}${u?' '+u:''}`]}
+function sfDeutsch(k,ty){const D=['woerter','anagr','reim','gesch','geheim','gegen'],tt=ty||pick(D),r={woerter:.1,anagr:.25,reim:.4,gesch:.55,geheim:.7,gegen:.9}[tt];
+  if(r<.18)return [`Wörter im Wort: Welche kleinen Wörter stecken in „${pick(SFW.lang)}“? Schreibe sie auf.`,''];
+  if(r<.33)return [`Bilde aus den Buchstaben von „${pick(SFW.anagr).toUpperCase()}“ neue Wörter.`,''];
+  if(r<.48)return [`Finde fünf Wörter, die sich auf „${pick(SFW.reim)}“ reimen.`,''];
+  if(r<.63){const w=pick(SFW.geschw);return [`Schreibe eine kurze Geschichte mit diesen drei Wörtern: ${w.join(', ')}.`,'']}
+  if(r<.78){const s=pick(SFW.saetze);return [`Geheimschrift! Jedes Wort ist rückwärts geschrieben: „${sfRev(s)}.“ Schreibe den Satz richtig.`,s+'.']}
+  if(k<=2){const g=shuffle(SFW.gegen).slice(0,4);return [`Finde das Gegenteil: ${g.map(x=>x[0]).join(', ')}.`,g.map(x=>x[1]).join(', ')]}
+  return [`Wortkette: Haustür – Türschloss – Schlosspark – … Wie lang wird deine Kette?`,'']}
+function sternHTML(t,o,k){const f=t.fach;let txt;
+  if(f==='M'){const x=sfMathe(k);txt=x[0]+(x[1]?` <span style="font-weight:400">${sol('→ '+x[1])}</span>`:'')}
+  else if(f==='D'||f==='Z'){const x=sfDeutsch(k);txt=x[0]+(x[1]?` ${sol('→ '+x[1])}`:'')}
+  else if(f==='S')txt=pick(['Was möchtest du noch über dieses Thema wissen? Schreibe zwei Forscherfragen auf.','Erkläre das Thema in drei Sätzen so, dass es ein Kindergartenkind versteht.','Zeichne ein Bild zum Thema und beschrifte fünf Dinge darauf.',pick(SFS)]);
+  else if(f==='E')txt=pick(['Write three more English words to this topic and draw them.','Make a mini dictionary: five words in English and German.','Write a sentence with “I like …” about this topic.']);
+  else return '';
+  return `<div class="sf-stern"><b>★ Für Schnelle:</b> ${txt}<span class="sf-heft">ins Heft</span></div>`}
+T({id:'v-fertig',fach:'V',stufen:[1,2,3,4],t:'Ich bin fertig! – Karten für Schnelle',info:'Karten für Kinder, die schon fertig sind: Rechenrätsel und offene Aufgaben, Wortspiele, Forscheraufträge, kreative Aufträge und Englisch. Ausschneiden, laminieren und in eine Kiste legen. Mit Sammelpass zum Abhaken.',
+ opts:[opt('art','Vorlage',[['karten','Karten zum Ausschneiden'],['pass','Sammelpass']],'karten'),
+  {...opt('ber','Bereich',[['mix','gemischt'],['mathe','Mathematik'],['deutsch','Deutsch'],['forscher','Forscheraufträge'],['kreativ','Kreativ'],['englisch','Englisch']],'mix'),whenKey:'art',when:['karten']}],
+ def:{},
+ blatt(o,s,k){const fs=sz(s,2.4,2.1,1.9);
+  if(o.art==='pass'){const n=sz(s,24,12,8);
+   return {title:'Mein Ich-bin-fertig-Pass',anw:'Male für jede Karte, die du geschafft hast, einen Stern an. Schreibe die Nummer der Karte hinein.',
+    html:`<div class="g" style="grid-template-columns:repeat(${s<0.4?8:6},1fr);gap:${sz(s,2.4,1.4,1)}cqw">${Array.from({length:n},(_,i)=>`<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative"><svg viewBox="0 0 24 24" style="position:absolute;inset:0;width:100%;height:100%"><path d="M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3l-6.4 3.6 1.5-7.1L1.7 8.9l7.2-.8z" fill="#fff" stroke="#c9970e" stroke-width="1.1" stroke-linejoin="round"/></svg></div>`).join('')}</div>${s>0.9?`<div style="margin-top:3cqw;font-size:${fs}cqw;display:flex;gap:2cqw;align-items:flex-end">Meine Lieblingskarte war Nummer <span class="ln xs"></span>, weil <span style="flex:1;border-bottom:.22cqw solid #1d2433"></span></div>`:''}`}}
+  const N=sz(s,6,4,2),cats=o.ber==='mix'?['mathe','deutsch','forscher','kreativ','mathe','englisch']:Array(6).fill(o.ber),
+   CL={mathe:['Rechen-Profi','#2f6fd6'],deutsch:['Wort-Profi','#d9432f'],forscher:['Forscher-Auftrag','#2f9a5b'],kreativ:['Kreativ','#c9970e'],englisch:['English','#7b4bc4']};
+  const fsS=shuffle(SFS),fkS=shuffle(SFK),feS=shuffle(SFE),mT=shuffle(['zerl','raetsel','folge','mal','text','text']),dT=shuffle(['woerter','anagr','reim','gesch','geheim','gegen']),cnt={},seen=new Set();
+  const cards=Array.from({length:N},(_,i)=>{const c=cats[i%cats.length];let t,a='';
+   cnt[c]=(cnt[c]||0)+1;if(c==='mathe'){for(let z=0;z<8;z++){[t,a]=sfMathe(k,mT[(cnt[c]-1)%mT.length]);if(!seen.has(t.slice(0,18)))break}seen.add(t.slice(0,18))}else if(c==='deutsch')[t,a]=sfDeutsch(k,dT[(cnt[c]-1)%dT.length]);else if(c==='forscher')t=fsS[i%fsS.length];else if(c==='kreativ')t=fkS[i%fkS.length];else [t,a]=feS[i%feS.length](k);
+   return [c,t,a]});
+  return {title:'Ich bin fertig!',anw:'Schneide die Karten aus. Wer fertig ist, zieht eine Karte und arbeitet im Heft.',
+   html:`<div class="g" style="grid-template-columns:repeat(2,1fr);gap:0">${cards.map(([c,t,a],i)=>`<div style="border:.28cqw dashed #9aa3b2;margin:-.14cqw;padding:${sz(s,1.8,1.4,1)}cqw;display:flex;flex-direction:column;gap:1cqw;min-height:${sz(s,30,24,18)}cqw"><div style="display:flex;justify-content:space-between;align-items:center;background:${CL[c][1]};color:#fff;border-radius:1.2cqw;padding:.5cqw 1.2cqw;font-weight:800;font-size:${fs}cqw"><span>★ ${CL[c][0]}</span><span style="font-size:.8em">Nr. ${i+1}</span></div><div style="font-size:${fs*1.12}cqw;line-height:1.45;flex:1">${esc(t)}</div>${a?`<div style="font-size:${fs*.9}cqw">${sol('Lösung: '+a)}</div>`:''}</div>`).join('')}</div>`}}});
+
 // ---------- Daten und Zufall ----------
 const DTH=[{t:'Lieblingsobst',f:'Welches Obst essen die Kinder am liebsten?',w:'Obst',i:[['🍎','Apfel'],['🍌','Banane'],['🍓','Erdbeere'],['🍊','Orange'],['🥝','Kiwi']]},
  {t:'Haustiere',f:'Welche Haustiere haben die Kinder?',w:'Tier',i:[['🐕','Hund'],['🐱','Katze'],['🐰','Hase'],['🐟','Fisch'],['🐭','Maus']]},
@@ -4574,6 +4646,7 @@ function renderBar(){const t=S.topic,o=curOpts();
   (t.quer?`<span class="hint" style="align-self:center">A4 quer</span>`:'')+`<label class="fld" ${t.quer?'style="display:none"':''}>Format<select id="o-fmt" data-f="1"><option value="1" ${S.fmt===1?'selected':''}>A4 ganz</option><option value="2" ${S.fmt===2?'selected':''}>½ A4 – 2 gleiche</option><option value="3" ${S.fmt===3?'selected':''}>⅓ A4 – 3 gleiche</option></select></label>
   <label class="chk"><input type="checkbox" id="o-sol" ${S.sol?'checked':''}> Lösungen</label>
   <label class="chk" title="Förderblatt: weniger Aufgaben, größere Schrift und mehr Platz. Nur bei A4 ganz."><input type="checkbox" id="o-foe" ${DESIGN.foe?'checked':''}> Förderblatt</label>
+  ${['M','D','S','E','Z'].includes(S.topic.fach)?`<label class="chk" title="Unten auf dem Blatt erscheint eine passende Zusatzaufgabe für Kinder, die schnell fertig sind. Bei A4 und ½ A4."><input type="checkbox" data-d="stern" ${DESIGN.stern?'checked':''}> ★ Sternchenaufgabe für Schnelle</label>`:''}
   <span class="sp"></span>
   <button class="btn" id="b-neu">Neue Aufgaben</button>
   <button class="btn" id="b-madd" title="Dieses Blatt mit genau diesen Aufgaben in die Mappe legen">＋ Zur Mappe</button><button class="btn" id="b-mopen" title="Gesammelte Blätter ansehen, ordnen und als eine PDF speichern">Mappe (${MAPPE.length})</button>
@@ -4595,7 +4668,7 @@ function renderSheet(){S.vi=0;for(;;){const lv=renderSheetOnce(),pg=$('page');if
 function renderSheetOnce(){const t=S.topic,o=curOpts();const F=t.quer?1:S.fmt,foe=DESIGN.foe&&F===1&&!t.quer;window.__FOE=foe;const size=foe?0.5:F===1?1:F===2?0.5:0.33;{const pgs=document.getElementById('pgsize');if(pgs)pgs.textContent=t.quer?'@page{size:A4 landscape;margin:0}@media print{html,body{height:210mm!important}}':'';$('page').classList.toggle('quer',!!t.quer)}let h='',levels=0;
   let hinweis='';if(t.page){h=t.page()}else try{for(let p=0;p<F;p++){rng=mulberry(S.seed);const r=t.blatt(o,size,S.stufe);hinweis=r.hinweis||'';levels=r.levels||0;
     const head=r.bare?(r.title?`<div class="ws-title" style="padding-bottom:1cqw">${esc(r.title)}</div>`:''):`<div class="ws-head">${S.img?`<img class="ws-img" src="${S.img}" alt="">`:''}<div class="ws-tt"><div class="ws-kl">${FACH[t.fach][0]==='Vorlagen'?S.stufe+'. Klasse':FACH[t.fach][0]+' · '+S.stufe+'. Klasse'}${o.niv&&o.niv!=='0'?nivStars(o.niv):''}</div><div class="ws-title" data-ed="title" contenteditable="true" spellcheck="false">${esc(OVR[ovKey()]?.title??(r.title||t.t))}</div></div>${wsNameHTML()}${qrHead()}${F>1&&!r.bare?wsFootHTML(1):''}</div>${(OVR[ovKey()]?.anw??r.anw)?`<div class="ws-anw" data-ed="anw" contenteditable="true" spellcheck="false">${OVR[ovKey()]?.anw!=null?esc(OVR[ovKey()].anw):r.anw}</div>`:''}`;
-    const useK=DESIGN.kasten&&!r.bare&&head.includes('ws-anw');let hd=head,bd=`<div class="ws-body"><div class="fit">${foe?`<div class="foe" style="width:75.76%;transform:scale(1.32);transform-origin:top left">${r.html}</div>`:r.html}</div></div>`;
+    const useK=DESIGN.kasten&&!r.bare&&head.includes('ws-anw');let hd=head,st2=DESIGN.stern&&!r.bare&&F<=2&&!t.page?sternHTML(t,o,S.stufe):'',bd=`<div class="ws-body"><div class="fit">${foe?`<div class="foe" style="width:75.76%;transform:scale(1.32);transform-origin:top left">${r.html}</div>`:r.html}${st2}</div></div>`;
     if(useK){const ai=hd.indexOf('<div class="ws-anw"');bd=`<div class="kasten">${hd.slice(ai)}${bd}</div>`;hd=hd.slice(0,ai)}
     h+=`<div class="part">${DESIGN.rahmen!=='kein'?'<div class="frm"></div>':''}${hd}${bd}${r.bare||F>1?'':wsFootHTML()}</div>`}}
   finally{rng=Math.random}
