@@ -34,3 +34,8 @@ Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, 
 
 
 **Blatt-Baukasten:** Eigene Blätter aus Bausteinen verschiedener Themen zusammenstellen – Reihenfolge, Größe, Überschrift und neue Aufgaben je Baustein frei wählbar.
+
+
+**Stationenbetrieb:** Aus der Mappe entstehen Stationsschilder (1 oder 2 pro A4, mit Sozialform) und ein Laufzettel.
+
+**Supplierstunde:** Fertige Vertretungsstunde mit Ablaufplan, Tafelspiel, zwei Blättern aus der Jahresplanung, Karten für Schnelle und Lösungen.
