@@ -39,3 +39,6 @@ Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, 
 **Stationenbetrieb:** Aus der Mappe entstehen Stationsschilder (1 oder 2 pro A4, mit Sozialform) und ein Laufzettel.
 
 **Supplierstunde:** Fertige Vertretungsstunde mit Ablaufplan, Tafelspiel, zwei Blättern aus der Jahresplanung, Karten für Schnelle und Lösungen.
+
+
+**Meine Klasse:** Namen einmal eingeben (bleiben nur im Browser), jedes Blatt für alle Kinder mit Namen, eigenen Aufgaben und Niveau je Kind als eine PDF; Klassenliste zum Abhaken und Beobachtungsliste (sicher / fast / noch nicht).
