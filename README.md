@@ -44,3 +44,5 @@ Für jedes Blatt lassen sich ein Rahmen (Linie, abgerundet, doppelt, gepunktet, 
 **Meine Klasse:** Namen einmal eingeben (bleiben nur im Browser), jedes Blatt für alle Kinder mit Namen, eigenen Aufgaben und Niveau je Kind als eine PDF; Klassenliste zum Abhaken und Beobachtungsliste (sicher / fast / noch nicht).
 
 **Neu:** Hundertertafel-Rätsel (Anmalbilder, Wege, Ausschnitte), Strichlisten zählen, Rechengeschichten mit R.: und A.: (auch „Frage selbst finden“), Einmaleins-Aufgabenpaare und Platzhalter, Schreibschrift-Sätze nach Jahreszeit, aus Druckschrift übertragen und mit Häuschen-Lineatur.
+
+**Ferienmappe:** Herbst-, Weihnachts-, Semester-, Oster- und Sommerferien je Klasse – Deckblatt mit Ferienplan zum Abhaken, Blätter aus dem bisher Gelernten (laut Jahresplanung), Lesetexte, Ferien-Tagebuch, Urkunde; Lösungen hinten oder als eigene PDF.
